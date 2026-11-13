@@ -1,0 +1,192 @@
+schema_version = 1
+
+[[brands]]
+id = "wealthsimple"
+display_name = "Wealthsimple"
+category = "investing"
+keywords = ["wealthsimple"]
+official_domain_names = [
+    { domain_name = "wealthsimple.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "rbc"
+display_name = "RBC Royal Bank"
+category = "bank"
+keywords = ["royalbank", "rbcroyalbank"]
+short_tokens = ["rbc"]
+official_domain_names = [
+    { domain_name = "rbc.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "td"
+display_name = "TD Canada Trust"
+category = "bank"
+keywords = ["tdcanadatrust", "tdbank", "easyweb"]
+short_tokens = ["td"]
+product_words = ["easyweb"]
+official_domain_names = [
+    { domain_name = "td.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+    { domain_name = "tdcanadatrust.com", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "tdsecurities.com", source = "brand home page links", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "scotiabank"
+display_name = "Scotiabank"
+category = "bank"
+keywords = ["scotiabank", "scotiaonline", "scotiaitrade"]
+official_domain_names = [
+    { domain_name = "scotiabank.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+    { domain_name = "scotiaitrade.com", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "scotiafunds.com", source = "brand home page links", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "bmo"
+display_name = "BMO"
+category = "bank"
+keywords = ["bankofmontreal"]
+short_tokens = ["bmo"]
+official_domain_names = [
+    { domain_name = "bmo.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "cibc"
+display_name = "CIBC"
+category = "bank"
+keywords = ["cibconline"]
+short_tokens = ["cibc"]
+official_domain_names = [
+    { domain_name = "cibc.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+    { domain_name = "cibccm.com", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "cibcrewards.com", source = "brand home page links", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "national-bank"
+display_name = "National Bank"
+category = "bank"
+keywords = ["nationalbank", "banquenationale", "natbank"]
+short_tokens = ["nbc", "bnc"]
+official_domain_names = [
+    { domain_name = "nbc.ca", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+    { domain_name = "bnc.ca", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "nbfwm.ca", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "nbinvestments.ca", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "nbdb.ca", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "nbin.ca", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "natbank.com", source = "Wikipedia external links", checked_on = 2026-12-09 },
+    { domain_name = "nbfinancial.com", source = "Wikipedia external links", checked_on = 2026-12-09 },
+    { domain_name = "nbc-insurance.ca", source = "Wikipedia external links", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "desjardins"
+display_name = "Desjardins"
+category = "credit_union"
+keywords = ["desjardins", "accesd"]
+official_domain_names = [
+    { domain_name = "desjardins.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+    { domain_name = "fiduciedesjardins.com", source = "brand home page links", checked_on = 2026-12-09 },
+    { domain_name = "vmd.ca", source = "brand home page links", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "tangerine"
+display_name = "Tangerine"
+category = "bank"
+keywords = ["tangerinebank"]
+short_tokens = ["tangerine"]
+official_domain_names = [
+    { domain_name = "tangerine.ca", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "simplii"
+display_name = "Simplii Financial"
+category = "bank"
+keywords = ["simplii"]
+official_domain_names = [
+    { domain_name = "simplii.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "eq-bank"
+display_name = "EQ Bank"
+category = "bank"
+keywords = ["eqbank", "equitablebank"]
+short_tokens = ["eq"]
+official_domain_names = [
+    { domain_name = "eqbank.ca", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+    { domain_name = "equitablebank.ca", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "questrade"
+display_name = "Questrade"
+category = "investing"
+keywords = ["questrade"]
+official_domain_names = [
+    { domain_name = "questrade.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "interac"
+display_name = "Interac"
+category = "payments"
+keywords = ["etransfer", "interacetransfer"]
+short_tokens = ["interac"]
+official_domain_names = [
+    { domain_name = "interac.ca", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "koho"
+display_name = "KOHO"
+category = "fintech"
+keywords = ["kohofinancial"]
+short_tokens = ["koho"]
+official_domain_names = [
+    { domain_name = "koho.ca", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "neo-financial"
+display_name = "Neo Financial"
+category = "fintech"
+keywords = ["neofinancial"]
+official_domain_names = [
+    { domain_name = "neofinancial.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "atb"
+display_name = "ATB Financial"
+category = "bank"
+keywords = ["atbfinancial", "atbonline"]
+short_tokens = ["atb"]
+official_domain_names = [
+    { domain_name = "atb.com", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "pc-financial"
+display_name = "PC Financial"
+category = "bank"
+keywords = ["pcfinancial"]
+official_domain_names = [
+    { domain_name = "pcfinancial.ca", source = "Wikipedia external links", checked_on = 2026-12-09 },
+]
+
+[[brands]]
+id = "cra"
+display_name = "Canada Revenue Agency"
+category = "government"
+keywords = ["canadarevenue", "revenuecanada"]
+short_tokens = ["cra"]
+official_domain_names = [
+    { domain_name = "canada.ca", source = "Wikipedia infobox", checked_on = 2026-12-09 },
+]
