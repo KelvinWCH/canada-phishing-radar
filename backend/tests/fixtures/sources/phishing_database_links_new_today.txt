@@ -1,0 +1,8 @@
+# Phishing.Database: phishing links first seen today (sanitized fixture, fictional hosts)
+https://examplebank-secure-login.test/
+http://login-examplebank.test/index.html
+northwind-payments-verify.test
+maple-trust-help.test/support
+https://examplebank-secure-login.test/
+#another comment
+ftp://files.example.test/payload

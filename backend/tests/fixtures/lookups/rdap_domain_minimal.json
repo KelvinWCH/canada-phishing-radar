@@ -1,0 +1,11 @@
+{
+  "objectClassName": "domain",
+  "ldhName": "examplebank.example",
+  "events": [
+    {"eventAction": "last update of RDAP database", "eventDate": "2026-12-09T04:59:00Z"}
+  ],
+  "entities": [
+    {"objectClassName": "entity", "roles": ["registrar"], "handle": "1"}
+  ],
+  "rdapConformance": ["rdap_level_0"]
+}

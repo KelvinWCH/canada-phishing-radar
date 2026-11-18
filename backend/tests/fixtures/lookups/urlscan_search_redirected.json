@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "task": {
+        "visibility": "public",
+        "method": "manual",
+        "domain": "examplebank-login.test",
+        "apexDomain": "examplebank-login.test",
+        "time": "2026-12-08T10:00:00.000Z",
+        "uuid": "5d1c2b3a-4f5e-4d6c-8b7a-9a8b7c6d5e4f",
+        "url": "https://examplebank-login.test/"
+      },
+      "page": {
+        "country": "US",
+        "ip": "198.51.100.7",
+        "title": "Example Bank - Personal Banking",
+        "url": "https://www.example.com/personal/",
+        "domain": "www.example.com",
+        "apexDomain": "example.com",
+        "asnname": "EXAMPLE-CDN, US",
+        "asn": "AS64510",
+        "status": "200"
+      },
+      "_id": "5d1c2b3a-4f5e-4d6c-8b7a-9a8b7c6d5e4f",
+      "sort": [1796724000000, "5d1c2b3a-4f5e-4d6c-8b7a-9a8b7c6d5e4f"],
+      "result": "https://urlscan.io/api/v1/result/5d1c2b3a-4f5e-4d6c-8b7a-9a8b7c6d5e4f/",
+      "screenshot": "https://urlscan.io/screenshots/5d1c2b3a-4f5e-4d6c-8b7a-9a8b7c6d5e4f.png"
+    }
+  ],
+  "total": 1,
+  "took": 9,
+  "has_more": false
+}

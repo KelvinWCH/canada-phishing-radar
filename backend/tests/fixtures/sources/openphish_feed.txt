@@ -1,0 +1,6 @@
+https://examplebank-alerts.test/secure/login/
+https://www.northwind-payments.test.verify-session.test/
+http://maple-trust.example.com/idp/
+https://xn--exmplebank-r5a.test/login
+http://[2001:db8::7]/examplebank/
+https://bad host.test/

@@ -1,0 +1,27 @@
+{
+  "description": "RDAP bootstrap file for Domain Name System registrations (test copy in the IANA format, RFC 9224, with reserved names only)",
+  "publication": "2026-12-01T17:00:01Z",
+  "services": [
+    [
+      ["test"],
+      ["https://rdap.example.com/test/v1/"]
+    ],
+    [
+      ["example", "xn--zckzah"],
+      ["http://rdap.example.net/example/", "https://rdap.example.net/example/"]
+    ],
+    [
+      ["co.test"],
+      ["https://rdap.example.org/co-test"]
+    ],
+    [
+      ["Not A Label!", "localhost"],
+      ["https://rdap.example.org/localhost/?token=1", "ftp://rdap.example.org/localhost/", "http://rdap.example.org/localhost/"]
+    ],
+    [
+      ["onion"],
+      []
+    ]
+  ],
+  "version": "1.0"
+}

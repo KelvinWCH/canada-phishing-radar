@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "task": {
+        "visibility": "public",
+        "method": "api",
+        "domain": "examplebank-login.test",
+        "apexDomain": "examplebank-login.test",
+        "time": "2026-12-08T21:14:03.512Z",
+        "uuid": "0b9e6f43-7a51-4c2e-9d3a-2f6f0f1e8a11",
+        "url": "https://examplebank-login.test/secure/",
+        "tags": []
+      },
+      "stats": {
+        "uniqIPs": 3,
+        "uniqCountries": 1,
+        "dataLength": 120345,
+        "encodedDataLength": 40211,
+        "requests": 14
+      },
+      "page": {
+        "country": "CA",
+        "server": "nginx",
+        "ip": "203.0.113.45",
+        "mimeType": "text/html",
+        "title": "Example Bank | Sign In",
+        "url": "https://examplebank-login.test/secure/login.php",
+        "tlsValidDays": 89,
+        "tlsAgeDays": 1,
+        "tlsValidFrom": "2026-12-07T00:00:00.000Z",
+        "domain": "examplebank-login.test",
+        "apexDomain": "examplebank-login.test",
+        "asnname": "EXAMPLE-HOSTING-AS, CA",
+        "asn": "AS64500",
+        "tlsIssuer": "Example Test CA",
+        "status": "200"
+      },
+      "_id": "0b9e6f43-7a51-4c2e-9d3a-2f6f0f1e8a11",
+      "_score": null,
+      "sort": [1796764443512, "0b9e6f43-7a51-4c2e-9d3a-2f6f0f1e8a11"],
+      "result": "https://urlscan.io/api/v1/result/0b9e6f43-7a51-4c2e-9d3a-2f6f0f1e8a11/",
+      "screenshot": "https://urlscan.io/screenshots/0b9e6f43-7a51-4c2e-9d3a-2f6f0f1e8a11.png"
+    }
+  ],
+  "total": 1,
+  "took": 21,
+  "has_more": false
+}

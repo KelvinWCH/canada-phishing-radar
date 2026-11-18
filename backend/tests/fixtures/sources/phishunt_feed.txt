@@ -1,0 +1,9 @@
+https://login.examplebank-secure.test/signin
+https://examplebank.verify-account.test/
+http://203.0.113.7/examplebank/login.php
+https://northwind-payments.test/auth?session=abc123
+https://LOGIN.examplebank-secure.test/signin
+https://maple-trust-online.test/cdn-cgi/
+
+this line is not a url
+https://secure-maple-trust.test:8443/account/verify

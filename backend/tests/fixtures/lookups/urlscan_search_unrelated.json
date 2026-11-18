@@ -1,0 +1,33 @@
+{
+  "results": [
+    {
+      "task": {
+        "visibility": "public",
+        "method": "api",
+        "domain": "news.example.org",
+        "apexDomain": "example.org",
+        "time": "2026-12-08T12:30:00.000Z",
+        "uuid": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+        "url": "https://news.example.org/"
+      },
+      "page": {
+        "country": "US",
+        "ip": "192.0.2.80",
+        "title": "Example News",
+        "url": "https://news.example.org/",
+        "domain": "news.example.org",
+        "apexDomain": "example.org",
+        "asnname": "EXAMPLE-NEWS, US",
+        "asn": "AS64520",
+        "status": "200"
+      },
+      "_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "sort": [1796733000000, "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"],
+      "result": "https://urlscan.io/api/v1/result/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d/",
+      "screenshot": "https://urlscan.io/screenshots/a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d.png"
+    }
+  ],
+  "total": 1,
+  "took": 12,
+  "has_more": false
+}

@@ -1,0 +1,8 @@
+phish_id,url,phish_detail_url,submission_time,verified,verification_time,online,target
+9100001,https://login.examplebank-secure.test/signin,https://phishtank.example.com/phish_detail.php?phish_id=9100001,2026-12-08T21:17:44+00:00,yes,2026-12-08T21:30:12+00:00,yes,Example Bank
+9100002,http://northwind-payments.test/verify,https://phishtank.example.com/phish_detail.php?phish_id=9100002,2026-12-08T20:05:00-05:00,yes,2026-12-08T20:45:00-05:00,yes,Other
+9100003,"https://maple-trust.example.com/login?next=a,b",https://phishtank.example.com/phish_detail.php?phish_id=9100003,2026-12-07T09:00:00+00:00,yes,2026-12-07T09:10:00+00:00,yes,Maple Trust Company
+9100004,ftp://files.example.test/payload,https://phishtank.example.com/phish_detail.php?phish_id=9100004,2026-12-07T08:00:00+00:00,yes,2026-12-07T08:10:00+00:00,yes,Other
+9100005,https://short-row.example.test/
+9100006,https://login.examplebank-secure.test/signin,https://phishtank.example.com/phish_detail.php?phish_id=9100006,2026-12-06T08:00:00+00:00,yes,2026-12-06T08:10:00+00:00,yes,Example Bank
+9100007,https://no-offset.example.test/,https://phishtank.example.com/phish_detail.php?phish_id=9100007,2026-12-06 07:00:00,yes,2026-12-06 07:10:00,yes,
