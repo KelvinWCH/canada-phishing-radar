@@ -1,0 +1,714 @@
+schema_version = 1
+
+unbranded_capture_ids = [
+    "014121784b07cd97",
+    "056c3675628d7278",
+    "0ca920436b9a9d2d",
+    "118127ae3c6e2f5c",
+    "13b3fac4495378c9",
+    "1fdda58bd9222449",
+    "2001ea893279f039",
+    "21675e39755cfb2e",
+    "2224b217d191dbc6",
+    "2997d87562b905d2",
+    "327dae77f58d8aea",
+    "3adcc72cff52272d",
+    "3eef79b4aee3144a",
+    "3fcd31615d3c6009",
+    "40bf0270660d77e0",
+    "51f2a60ec8650a0d",
+    "527ca392f7d79bbc",
+    "556e731c8278a077",
+    "5694e6c00b3eda03",
+    "5a919bea09578338",
+    "64383948fd55c0b0",
+    "6482155be3ac0e7d",
+    "64f9895c0ddbeb91",
+    "69128618db7f8ac8",
+    "6ade16309975e55f",
+    "6e890d5ae37120c9",
+    "7a065e057866d047",
+    "7c9d00bdf77be94c",
+    "7eb0aa6916f2ea22",
+    "804b00aa167eb416",
+    "813ab077d1bd34cb",
+    "81b98f4a650384bb",
+    "8815f2c40c731e3b",
+    "8a7242bf8700d1d8",
+    "8b6469f1809310c2",
+    "9291706a55bded38",
+    "97c413ff92f9bec6",
+    "985b4636bfff28bf",
+    "a12bb3b16945ea22",
+    "a5c212a724fbbde1",
+    "a652eac41e8bbd0e",
+    "aba6ecbab8543ff7",
+    "b332e9d49dd8be17",
+    "b8db03587e1f246a",
+    "b8e9960e57b1dde2",
+    "c6aecebbbc60a801",
+    "c71216acf47bdd0b",
+    "cc043b0ed2d8cd94",
+    "ce305b09690e441a",
+    "d73d9b9e947c0d72",
+    "d7b567e2ae43af03",
+    "da5c1b4002369610",
+    "db68fed351ea3aaf",
+    "e23f4ab735f58c64",
+    "f4ddf44da306958b",
+    "f94cb08730129828",
+    "fbb08ece0c754fb8",
+    "ffac2d797ffde791",
+    "ffccf35252d9910b",
+]
+
+[thresholds]
+min_similarity = 0.75
+min_margin_over_unbranded = 0.15
+min_margin_over_next_brand = 0.08
+min_default_page_similarity = 0.86
+
+[[references]]
+brand_id = "wealthsimple"
+urlscan_scan_id = "01a1e64b-3134-74b6-9d44-34ca946283ea"
+page_url = "https://my.wealthsimple.com/app/signup"
+shows = "Sign-up page of the investing app"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "wealthsimple"
+urlscan_scan_id = "01a24b70-5927-76ed-9bca-8a5067db2bab"
+page_url = "https://www.wealthsimple.com/en-ca"
+shows = "Home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "rbc"
+urlscan_scan_id = "01a23a3d-4a52-71cb-a086-901cbd78d807"
+page_url = "https://ssoa.rbc.com/riam/ui/v2/"
+shows = "Sign-in page (single sign-on)"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "rbc"
+urlscan_scan_id = "01a1c74d-5449-742b-987f-c36b8892fa75"
+page_url = "https://rbcgateway.rbc.com/oauth2/v1/authorize"
+shows = "RBC Clearing & Custody sign-in page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "rbc"
+urlscan_scan_id = "01a25e84-c7aa-728a-842d-0d5c19a7860d"
+page_url = "https://www.plan-administrators.groupinsurance.rbc.com/"
+shows = "RBC Insurance plan administrators sign-in page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "td"
+urlscan_scan_id = "01a254ca-965e-76ea-ad35-0ffee77dbf89"
+page_url = "https://authentication.td.com/uap-ui/"
+shows = "EasyWeb sign-in page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "td"
+urlscan_scan_id = "01a25a18-6008-77f9-a450-58cb0939011e"
+page_url = "https://service.td.com/td100/Default.aspx"
+shows = "TD Portal sign-in page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "td"
+urlscan_scan_id = "01a25870-3c94-700f-94b5-25fc208a0f84"
+page_url = "https://www.td.com/ca/en/personal-banking"
+shows = "Personal banking home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "scotiabank"
+urlscan_scan_id = "01a256dc-49d8-71dc-b1c9-ab6632f97997"
+page_url = "https://auth.scotiaonline.scotiabank.com/online"
+shows = "Scotia OnLine sign-in page, English"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "scotiabank"
+urlscan_scan_id = "01a22daa-db3e-74d1-9d1e-3375f65716cb"
+page_url = "https://auth.scotiaonline.scotiabank.com/online"
+shows = "Scotia OnLine sign-in page, French"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "scotiabank"
+urlscan_scan_id = "01a25caf-88cc-74e5-a366-92f50551db05"
+page_url = "https://www.scotiabank.com/ca/en/personal.html"
+shows = "Personal banking home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "bmo"
+urlscan_scan_id = "01a23d0f-3489-76b9-93f0-7d1dfdbd1463"
+page_url = "https://www1.bmo.com/banking/digital/login"
+shows = "Online banking sign-in page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "bmo"
+urlscan_scan_id = "01a2256b-864d-737f-af51-c444b39aa9e8"
+page_url = "https://www.bmo.com/en-ca/main/personal/"
+shows = "Personal banking home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "cibc"
+urlscan_scan_id = "01a21941-4988-7669-9e62-379bd8d09fe9"
+page_url = "https://pilot2.www.cibconline.cibc.com/ebm-resources/online-banking/client/index.html"
+shows = "CIBC Online Banking sign-on page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "cibc"
+urlscan_scan_id = "01a25db6-8434-711b-842a-5b15ad0a0783"
+page_url = "https://www.cibc.com/en/personal-banking.html"
+shows = "Personal banking home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "national-bank"
+urlscan_scan_id = "01a25259-209b-74fc-8eb3-b1b597a5e161"
+page_url = "https://auth.commercial.bnc.ca/oauth2/ausxa97vwCPQbOl2C696/v1/authorize"
+shows = "Business sign-in page, French"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "national-bank"
+urlscan_scan_id = "01a258bf-f600-72bf-b2c0-5ef64e960e82"
+page_url = "https://www.bnc.ca/"
+shows = "Personal banking home page, French"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "national-bank"
+urlscan_scan_id = "01a24895-70e6-74bd-8838-1f46bb30baff"
+page_url = "https://www.bnc.ca/particuliers/comptes/services/en-ligne.html"
+shows = "Online banking page, French"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "desjardins"
+urlscan_scan_id = "01a25e85-3116-711b-b201-6d915ed61eef"
+page_url = "https://www.desjardins.com/en/insurance/dav-pathway.html"
+shows = "Insurance page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "desjardins"
+urlscan_scan_id = "01a257d7-2b48-7348-9dc4-d66b07c779e2"
+page_url = "https://www.desjardins.com/fr/gestion-patrimoine/service-signature.html"
+shows = "Wealth management page, French"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "desjardins"
+urlscan_scan_id = "01a25e58-92c0-7188-bd89-ee48898f475e"
+page_url = "https://www.desjardins.com/fr/nous-trouver/caisse-desjardins/therese-de-blainville.html"
+shows = "Branch page, French"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "tangerine"
+urlscan_scan_id = "01a25372-7776-70fb-8663-5f7f0c1572d2"
+page_url = "https://www.tangerine.ca/en/personal"
+shows = "Personal banking home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "simplii"
+urlscan_scan_id = "01a258f3-962f-75de-9574-def3f0745e37"
+page_url = "https://www.simplii.com/en/home.html"
+shows = "Home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "questrade"
+urlscan_scan_id = "01a243e3-a8d2-70d8-90c0-7561ab36f6fc"
+page_url = "https://login.questrade.com/Account/Login"
+shows = "Sign-in page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "interac"
+urlscan_scan_id = "01a25e84-4255-74bf-bebc-96c5cb0b29ae"
+page_url = "https://etransfer.interac.ca/"
+shows = "e-Transfer page with its branded frame"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "koho"
+urlscan_scan_id = "01a2334d-80a3-7659-8ba3-7700d6c9d30a"
+page_url = "https://www.koho.ca/"
+shows = "Home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "neo-financial"
+urlscan_scan_id = "01a20208-614b-70ae-9484-e56494344809"
+page_url = "https://www.neofinancial.com/"
+shows = "Home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "atb"
+urlscan_scan_id = "01a201e9-5b73-755a-baec-7d3f35b803d6"
+page_url = "https://login.atb.com/as/authorization.oauth2"
+shows = "Sign-in page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "atb"
+urlscan_scan_id = "01a23efb-a4be-717c-b4a6-a62caeee087a"
+page_url = "https://www.atb.com/personal/"
+shows = "Personal banking home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "pc-financial"
+urlscan_scan_id = "01a1eb13-f757-74fc-a8e6-29db35086ba6"
+page_url = "https://secure.pcfinancial.ca/en/login"
+shows = "Sign-in page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "pc-financial"
+urlscan_scan_id = "01a25d5f-b077-70ce-ab29-cd5162f5d07d"
+page_url = "https://www.pcfinancial.ca/en/"
+shows = "Home page"
+checked_on = 2026-12-10
+
+[[references]]
+brand_id = "cra"
+urlscan_scan_id = "01a25c22-a7d1-733d-9bb1-40cb06467229"
+page_url = "https://www.canada.ca/en/revenue-agency/services/about-canada-revenue-agency-cra/pay-credit-card.html"
+shows = "Canada.ca page on paying the CRA by credit card"
+checked_on = 2026-12-10
+
+[[default_pages]]
+capture_id = "0a3cb9ddc3d99246"
+kind = "parked"
+product_name = "Sedo"
+shows = "Sedo for-sale page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "22478e8abfbce763"
+kind = "parked"
+product_name = "Sedo"
+shows = "Sedo for-sale page with a price"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "11cc499a39ba0a90"
+kind = "parked"
+product_name = "Company.pl"
+shows = "Company.pl for-sale page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "95976faabfc7241e"
+kind = "parked"
+product_name = "iSales"
+shows = "iSales for-sale page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "a019bf8852a7fd56"
+kind = "parked"
+product_name = "Namecheap"
+shows = "Namecheap expired domain page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "6c20923e586f6490"
+kind = "parked"
+product_name = "GoDaddy"
+shows = "GoDaddy free parking page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "00695331103a19e2"
+kind = "parked"
+shows = "Dark 'may be for sale' parking page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "04155e37a9b5c1e3"
+kind = "parked"
+shows = "Dark 'may be for sale' parking page, another name"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "163ece063dc56baf"
+kind = "parked"
+shows = "Dark 'may be for sale' parking page, a longer name"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "8d459e4971d45237"
+kind = "parked"
+shows = "Dark 'may be for sale' parking page, a third name"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "574e4e14b3479b5b"
+kind = "parked"
+shows = "Dark 'may be for sale' parking page, a fourth name"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "1ff05d460f3073d8"
+kind = "parked"
+shows = "Related-searches parking page with a buy-this-domain banner"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "31c2e93a72b0a8aa"
+kind = "parked"
+shows = "Related-searches parking page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "58d0a6712d00eb75"
+kind = "parked"
+shows = "Related-searches parking page with outlined links"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "6b71f372d297c8a2"
+kind = "parked"
+shows = "Related-searches parking page with a renew banner"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "46e86497ec382874"
+kind = "parked"
+shows = "Related-searches parking page before its links load"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "98ffbe4f812cadc7"
+kind = "parked"
+product_name = "ParkLogic"
+shows = "ParkLogic parking page with an available-to-register banner"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "0d6841d4e0725228"
+kind = "parked"
+product_name = "ParkLogic"
+shows = "ParkLogic parking page under a NameSilo banner"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "34b4944021c10790"
+kind = "parked"
+product_name = "ParkLogic"
+shows = "ParkLogic parking page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "97db709e7e97e4bc"
+kind = "parked"
+product_name = "ParkLogic"
+shows = "ParkLogic parking page, second layout"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "9f68869444845df9"
+kind = "parked"
+product_name = "HeadlineLogic"
+shows = "HeadlineLogic news parking page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "0d926d87d341485b"
+kind = "placeholder"
+product_name = "Tilda"
+shows = "Tilda domain-assigned page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "141b33ad4423e0eb"
+kind = "placeholder"
+product_name = "Wix"
+shows = "Wix domain-not-connected page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "12c90feb5eae2887"
+kind = "placeholder"
+product_name = "LWS"
+shows = "LWS new-domain page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "4cc8963e67cbc826"
+kind = "placeholder"
+product_name = "Namecheap"
+shows = "Namecheap website-ready page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "33b0d16c6ca284ac"
+kind = "placeholder"
+product_name = "Cloudflare Pages"
+shows = "Cloudflare Pages nothing-here-yet page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "b319db10903e05c8"
+kind = "placeholder"
+product_name = "Firebase"
+shows = "Firebase App Hosting backend-not-found page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "24975c268cb0dc87"
+kind = "placeholder"
+shows = "Under-construction page over an aerial photo"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "66e52d09e01a3177"
+kind = "server_default"
+product_name = "Apache"
+shows = "Apache2 Debian default page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "015bff295b9708c2"
+kind = "server_default"
+product_name = "Apache"
+shows = "CentOS HTTP Server test page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "2801b83836421da2"
+kind = "server_default"
+product_name = "Fedora"
+shows = "Fedora webserver test page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "175bb243eaa27532"
+kind = "server_default"
+shows = "Empty directory listing"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "3010ca46c1fde6e6"
+kind = "server_default"
+product_name = "LiteSpeed"
+shows = "LiteSpeed directory listing"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "1134e4dc8af9d85b"
+kind = "server_default"
+product_name = "Nuxt"
+shows = "Nuxt welcome page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "16a141f94c644b2a"
+kind = "server_default"
+product_name = "Payara"
+shows = "Payara server-running page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "297f1ba51b65eacb"
+kind = "server_default"
+product_name = "WildFly"
+shows = "WildFly welcome page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "3365c67717d17cf7"
+kind = "server_default"
+product_name = "GlassFish"
+shows = "GlassFish server-running page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "37a025f4e8073dcf"
+kind = "server_default"
+product_name = "Ruby on Rails"
+shows = "Ruby on Rails welcome page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "52ec060b68361d02"
+kind = "server_default"
+product_name = "OpenResty"
+shows = "OpenResty welcome page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "6f34086a7a71a64b"
+kind = "server_default"
+product_name = "Plesk"
+shows = "Plesk default page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "6fbead7432e323ce"
+kind = "server_default"
+product_name = "Django"
+shows = "Django install-worked page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "97e74e70c66d7e15"
+kind = "server_default"
+product_name = "Apache Tomcat"
+shows = "Apache Tomcat default page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "07da481b38d4a288"
+kind = "browser_check"
+product_name = "Cloudflare"
+shows = "Cloudflare security verification"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "1033ea56cbf24d49"
+kind = "browser_check"
+product_name = "Cloudflare"
+shows = "Cloudflare security verification on a short name"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "c0e2acd1d28229c5"
+kind = "browser_check"
+product_name = "Cloudflare"
+shows = "Cloudflare you-have-been-blocked page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "f55f94920a621be8"
+kind = "browser_check"
+product_name = "LWS"
+shows = "LWS DDoS protection page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "0ea3ee948b60f3aa"
+kind = "browser_check"
+product_name = "Akamai"
+shows = "Akamai access-denied page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "9c3c35f755e513f2"
+kind = "phishing_warning"
+product_name = "Cloudflare"
+shows = "Cloudflare suspected-phishing warning"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "0872bb36760b855d"
+kind = "error"
+product_name = "Cloudflare"
+shows = "Cloudflare 502 bad gateway page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "3891b0eebf99dfc6"
+kind = "error"
+product_name = "Cloudflare"
+shows = "Cloudflare 521 web server down page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "627159bc9966a49a"
+kind = "error"
+product_name = "Cloudflare"
+shows = "Cloudflare 522 connection timed out page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "3eb9bd6df8874623"
+kind = "error"
+product_name = "nginx"
+shows = "nginx 403 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "09b400bc10b26596"
+kind = "error"
+product_name = "nginx"
+shows = "nginx 404 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "55adce7bfb838ddb"
+kind = "error"
+product_name = "nginx"
+shows = "nginx 401 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "6fca5c4ce64f1b6f"
+kind = "error"
+product_name = "LiteSpeed"
+shows = "LiteSpeed 404 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "069cac7fd8dd7d54"
+kind = "error"
+product_name = "Netlify"
+shows = "Netlify page-not-found"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "14ed2ea0b61f2c29"
+kind = "error"
+product_name = "HostGator"
+shows = "HostGator 403 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "17068a1b37ed7187"
+kind = "error"
+product_name = "Apache"
+shows = "Apache 403 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "7e7b76dc2669a194"
+kind = "error"
+product_name = "Apache"
+shows = "Apache 404 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "4449297df6356348"
+kind = "error"
+product_name = "per.py"
+shows = "per.py hosting 404 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "a7a840860e9eb5fa"
+kind = "error"
+product_name = "TYPO3"
+shows = "TYPO3 503 page"
+checked_on = 2026-12-13
+
+[[default_pages]]
+capture_id = "a4f99354dd99e707"
+kind = "suspended"
+shows = "Law enforcement seizure notice"
+checked_on = 2026-12-13
