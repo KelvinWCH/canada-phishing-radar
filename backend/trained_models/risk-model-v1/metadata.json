@@ -1,0 +1,1426 @@
+{
+  "schema_version": 1,
+  "model_version": "risk-model-v1",
+  "trained_at": "2026-12-09T11:25:17.721155Z",
+  "description": "Lexical LightGBM risk model: scores a domain name from its own text only. Trained on PhiUSIIL and Tranco (plus feed names when exported).",
+  "features": [
+    {
+      "key": "name_length",
+      "label": "Name length"
+    },
+    {
+      "key": "main_label_length",
+      "label": "Main label length"
+    },
+    {
+      "key": "label_count",
+      "label": "Label count"
+    },
+    {
+      "key": "digit_count",
+      "label": "Digits"
+    },
+    {
+      "key": "hyphen_count",
+      "label": "Hyphens"
+    },
+    {
+      "key": "name_entropy",
+      "label": "Character entropy"
+    },
+    {
+      "key": "longest_consonant_run",
+      "label": "Consonant run"
+    },
+    {
+      "key": "vowel_ratio",
+      "label": "Vowel ratio"
+    },
+    {
+      "key": "top_level_domain",
+      "label": "Top-level domain"
+    },
+    {
+      "key": "punycode",
+      "label": "Punycode"
+    },
+    {
+      "key": "mixed_scripts",
+      "label": "Mixed alphabets"
+    },
+    {
+      "key": "lookalike_letters",
+      "label": "Look-alike letters"
+    },
+    {
+      "key": "character_substitutions",
+      "label": "Digits for letters"
+    },
+    {
+      "key": "brand_similarity",
+      "label": "Brand similarity"
+    },
+    {
+      "key": "brand_in_subdomain",
+      "label": "Brand word in subdomain"
+    },
+    {
+      "key": "disguised_brand_word",
+      "label": "Disguised brand word"
+    },
+    {
+      "key": "phishing_word_count",
+      "label": "Phishing words"
+    },
+    {
+      "key": "brand_with_phishing_word",
+      "label": "Brand word + phishing word"
+    },
+    {
+      "key": "free_hosting_suffix",
+      "label": "Free hosting"
+    }
+  ],
+  "top_level_domains": [
+    "com",
+    "org",
+    "net",
+    "ru",
+    "uk",
+    "app",
+    "de",
+    "io",
+    "co",
+    "jp",
+    "br",
+    "cn",
+    "in",
+    "au",
+    "it",
+    "fr",
+    "nl",
+    "dev",
+    "pl",
+    "info",
+    "ca",
+    "xyz",
+    "top",
+    "site",
+    "eu",
+    "edu",
+    "es",
+    "cc",
+    "us",
+    "cz",
+    "ai",
+    "online",
+    "id",
+    "link",
+    "gov",
+    "be",
+    "ch",
+    "se",
+    "cf",
+    "tv",
+    "me",
+    "ua",
+    "at",
+    "ro",
+    "ga",
+    "gr",
+    "za",
+    "kr",
+    "mx",
+    "ml",
+    "tr",
+    "cloud",
+    "ir",
+    "tw",
+    "shop",
+    "vn",
+    "ar",
+    "hu",
+    "nz",
+    "biz",
+    "pro",
+    "no",
+    "fi",
+    "cl",
+    "live",
+    "ie",
+    "dk",
+    "pt",
+    "il",
+    "my",
+    "tech",
+    "club",
+    "pk",
+    "vip",
+    "sk",
+    "click",
+    "gq",
+    "cfd",
+    "ws",
+    "ph",
+    "sg",
+    "space",
+    "pe",
+    "kz",
+    "sbs",
+    "to",
+    "hr",
+    "lt",
+    "bg",
+    "rs",
+    "store",
+    "by",
+    "gg",
+    "hk",
+    "th",
+    "ee",
+    "si",
+    "icu",
+    "ae",
+    "mobi"
+  ],
+  "calibration": {
+    "raw_scores": [
+      0.0009956583485519843,
+      0.004326694618641731,
+      0.004340655699611179,
+      0.008311925278359894,
+      0.008314077829062391,
+      0.009991221405760666,
+      0.00999646073097919,
+      0.011586925458762535,
+      0.011599449388775093,
+      0.015476577589497633,
+      0.015477886403593065,
+      0.02720988279429365,
+      0.027212817469163174,
+      0.027480945587829254,
+      0.027483061576556594,
+      0.032850339534894586,
+      0.03285142876320064,
+      0.03361266751663679,
+      0.03361484374161074,
+      0.03684021467078538,
+      0.03684388065490882,
+      0.04387094705927214,
+      0.043873764789907094,
+      0.04480354993054097,
+      0.044803719320848964,
+      0.04520630364693124,
+      0.04520655624296475,
+      0.05891203694056865,
+      0.05891839523325875,
+      0.05998069082469514,
+      0.05998338835944008,
+      0.06616314835335227,
+      0.06616760219671239,
+      0.06739236330424676,
+      0.0673959157653704,
+      0.06781133839563794,
+      0.06781867608025255,
+      0.08155286083668575,
+      0.08156152726158923,
+      0.09205504758437758,
+      0.09206234961714077,
+      0.09464074927738182,
+      0.09464165347950046,
+      0.09965749927166155,
+      0.099663758904475,
+      0.10073752491931684,
+      0.10075923751299516,
+      0.1052840563459967,
+      0.10531827640241566,
+      0.11690278082557859,
+      0.1169086037692534,
+      0.12475090656757369,
+      0.1247525959030285,
+      0.13730182424540707,
+      0.13730884278725547,
+      0.1381518512156297,
+      0.1381680951785491,
+      0.1437843414837186,
+      0.14378489272280504,
+      0.1456818191033455,
+      0.14569410003077318,
+      0.15323891691239355,
+      0.15326319765741192,
+      0.16476263545671033,
+      0.16476903098991133,
+      0.17891191058862943,
+      0.17892512537038696,
+      0.19781915510451106,
+      0.1978749745634802,
+      0.21108835721855235,
+      0.21126264216639618,
+      0.2575181925012937,
+      0.2575607346358384,
+      0.2623894003811252,
+      0.26256034694849073,
+      0.2655941081705488,
+      0.2655984447043455,
+      0.3353711431802162,
+      0.3359342589316277,
+      0.3773201599768233,
+      0.37753858337679713,
+      0.41395969569960134,
+      0.4140378893611391,
+      0.4432550470235783,
+      0.44344709878512,
+      0.49055597081338975,
+      0.49172179487912604,
+      0.5073925020195493,
+      0.5078679910858293,
+      0.5179808517133732,
+      0.5183574489994193,
+      0.586142928593777,
+      0.5872940282429325,
+      0.629168841956362,
+      0.6293004308278596,
+      0.6686869866485512,
+      0.6694815439340102,
+      0.6949592027696389,
+      0.6974570612639439,
+      0.7794066401670009,
+      0.7795307434610599,
+      0.7941389241748142,
+      0.7947510502270493,
+      0.8310773520057515,
+      0.8313104411140447,
+      0.9055055768799997,
+      0.9057928626866625,
+      0.918108548755869,
+      0.9187617096446801,
+      0.9406117744551791,
+      0.9406978614572222,
+      0.96897569845237,
+      0.9691151351149824,
+      0.9844323218958734,
+      0.9844820500237101,
+      0.9903373924999535,
+      0.9903471081182,
+      0.9946943432877202,
+      0.9946980588782056,
+      0.9999279083680723
+    ],
+    "calibrated_scores": [
+      0.0,
+      0.0,
+      0.006600660066006601,
+      0.006600660066006601,
+      0.013333333333333334,
+      0.013333333333333334,
+      0.015151515151515152,
+      0.015151515151515152,
+      0.015463917525773196,
+      0.015463917525773196,
+      0.01871157444533547,
+      0.01871157444533547,
+      0.024539877300613498,
+      0.024539877300613498,
+      0.026521060842433702,
+      0.026521060842433702,
+      0.02981029810298103,
+      0.02981029810298103,
+      0.03496503496503497,
+      0.03496503496503497,
+      0.03678678678678678,
+      0.03678678678678678,
+      0.043859649122807015,
+      0.043859649122807015,
+      0.04395604395604396,
+      0.04395604395604396,
+      0.04675453867197214,
+      0.04675453867197214,
+      0.05113636363636364,
+      0.05113636363636364,
+      0.059077809798270896,
+      0.059077809798270896,
+      0.06204379562043796,
+      0.06204379562043796,
+      0.06607929515418502,
+      0.06607929515418502,
+      0.07425742574257425,
+      0.07425742574257425,
+      0.08674834530347839,
+      0.08674834530347839,
+      0.09478371501272266,
+      0.09478371501272266,
+      0.10078232857800276,
+      0.10078232857800276,
+      0.10135135135135133,
+      0.10135135135135133,
+      0.10226576852418859,
+      0.10226576852418859,
+      0.1118421052631579,
+      0.1118421052631579,
+      0.11868390129259693,
+      0.11868390129259693,
+      0.12854251012145748,
+      0.12854251012145748,
+      0.13223140495867766,
+      0.13223140495867766,
+      0.1482059282371295,
+      0.1482059282371295,
+      0.15048543689320387,
+      0.15048543689320387,
+      0.15170278637770895,
+      0.15170278637770895,
+      0.16983695652173914,
+      0.16983695652173914,
+      0.17217391304347826,
+      0.17217391304347826,
+      0.19744318181818177,
+      0.19744318181818177,
+      0.20297029702970298,
+      0.20297029702970298,
+      0.2296983758700696,
+      0.2296983758700696,
+      0.24705882352941178,
+      0.24705882352941178,
+      0.25925925925925924,
+      0.25925925925925924,
+      0.2979942693409741,
+      0.2979942693409741,
+      0.35451505016722407,
+      0.35451505016722407,
+      0.36813186813186816,
+      0.36813186813186816,
+      0.44,
+      0.44,
+      0.4550561797752809,
+      0.4550561797752809,
+      0.4807692307692308,
+      0.4807692307692308,
+      0.5,
+      0.5,
+      0.6180555555555556,
+      0.6180555555555556,
+      0.7142857142857143,
+      0.7142857142857143,
+      0.7301587301587301,
+      0.7301587301587301,
+      0.75,
+      0.75,
+      0.8068181818181818,
+      0.8068181818181818,
+      0.8095238095238095,
+      0.8095238095238095,
+      0.85,
+      0.85,
+      0.9,
+      0.9,
+      0.9210526315789473,
+      0.9210526315789473,
+      0.9247311827956989,
+      0.9247311827956989,
+      0.9441340782122905,
+      0.9441340782122905,
+      0.989010989010989,
+      0.989010989010989,
+      0.9937106918238994,
+      0.9937106918238994,
+      0.9942363112391931,
+      0.9942363112391931,
+      1.0,
+      1.0
+    ]
+  },
+  "thresholds": {
+    "high": 0.35451505016722407,
+    "medium": 0.19744318181818177
+  },
+  "metrics": {
+    "pr_auc": 0.7507,
+    "roc_auc": 0.8621,
+    "precision_at_100": 1.0,
+    "recall_at_precision_90": 0.578,
+    "brier": 0.0688
+  },
+  "raw_metrics": {
+    "pr_auc": 0.7591,
+    "roc_auc": 0.8627,
+    "precision_at_100": 1.0,
+    "recall_at_precision_90": 0.5797,
+    "brier": 0.0688
+  },
+  "validation_metrics": {
+    "pr_auc": 0.7552,
+    "roc_auc": 0.8639,
+    "precision_at_100": 1.0,
+    "recall_at_precision_90": 0.5833,
+    "brier": 0.0688
+  },
+  "threshold_checks": [
+    {
+      "level": "high",
+      "threshold": 0.35451505016722407,
+      "target_precision": 0.9,
+      "validation_precision": 0.9044,
+      "validation_recall": 0.5833,
+      "test_precision": 0.9062,
+      "test_recall": 0.5778
+    },
+    {
+      "level": "medium",
+      "threshold": 0.19744318181818177,
+      "target_precision": 0.7,
+      "validation_precision": 0.717,
+      "validation_recall": 0.6424,
+      "test_precision": 0.7212,
+      "test_recall": 0.6353
+    }
+  ],
+  "baselines": [
+    {
+      "name": "Rules only",
+      "metrics": {
+        "pr_auc": 0.5509,
+        "roc_auc": 0.732,
+        "precision_at_100": 0.98,
+        "recall_at_precision_90": 0.4225,
+        "brier": 0.1267
+      }
+    },
+    {
+      "name": "Logistic regression",
+      "metrics": {
+        "pr_auc": 0.7306,
+        "roc_auc": 0.8405,
+        "precision_at_100": 1.0,
+        "recall_at_precision_90": 0.548,
+        "brier": 0.0735
+      }
+    }
+  ],
+  "input_files": [
+    {
+      "file_name": "phiusiil.zip",
+      "sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a"
+    },
+    {
+      "file_name": "tranco-top-1m.csv.zip",
+      "sha256": "eb0595ebcc8ac819fef7f2886ab590543e303b592b10446e382a9a95bdbefe56"
+    },
+    {
+      "file_name": "feed-domain-names.txt",
+      "sha256": "12625b99715f0805b0bc93281125df0a1d3f43e8cf36428a6344a5ab0dbefb5f"
+    }
+  ],
+  "tranco_list_id": "GQ5JK",
+  "sources": [
+    {
+      "source": "phiusiil",
+      "license": "CC BY 4.0",
+      "rows_read": 235795,
+      "ip_hosts_skipped": 608,
+      "unparseable_rows_skipped": 0,
+      "public_suffix_names_skipped": 772,
+      "official_domain_names_dropped": 4,
+      "conflicting_rows_dropped": 19172,
+      "duplicate_rows_dropped": 19780,
+      "phishing_rows_kept": 63399,
+      "legitimate_rows_kept": 132060
+    },
+    {
+      "source": "tranco",
+      "license": "Free for research; cite Le Pochat et al., NDSS 2019",
+      "rows_read": 250000,
+      "ip_hosts_skipped": 0,
+      "unparseable_rows_skipped": 2,
+      "public_suffix_names_skipped": 665,
+      "official_domain_names_dropped": 20,
+      "conflicting_rows_dropped": 1107,
+      "duplicate_rows_dropped": 21486,
+      "phishing_rows_kept": 0,
+      "legitimate_rows_kept": 226720
+    },
+    {
+      "source": "phishing_feeds",
+      "license": "Each feed's own terms",
+      "rows_read": 14236,
+      "ip_hosts_skipped": 0,
+      "unparseable_rows_skipped": 0,
+      "public_suffix_names_skipped": 0,
+      "official_domain_names_dropped": 0,
+      "conflicting_rows_dropped": 1155,
+      "duplicate_rows_dropped": 2005,
+      "phishing_rows_kept": 11076,
+      "legitimate_rows_kept": 0
+    }
+  ],
+  "conflicting_registrable_domain_names": 1927,
+  "host_mismatch_count": 27,
+  "splits": [
+    {
+      "split": "train",
+      "rows": 303496,
+      "phishing_rows": 52248
+    },
+    {
+      "split": "validation",
+      "rows": 64243,
+      "phishing_rows": 11077
+    },
+    {
+      "split": "test",
+      "rows": 65516,
+      "phishing_rows": 11150
+    }
+  ],
+  "parameters": {
+    "seed": 7,
+    "tranco_row_limit": 250000,
+    "num_threads": 3,
+    "boosting_rounds": 300,
+    "num_leaves": 31,
+    "learning_rate": 0.05,
+    "min_data_in_leaf": 40,
+    "feature_fraction": 0.9,
+    "bagging_fraction": 0.8,
+    "lambda_l2": 1.0,
+    "top_level_domain_min_count": 50,
+    "max_top_level_domains": 100,
+    "validation_share": 0.15,
+    "test_share": 0.15
+  },
+  "site": {
+    "model_version": "risk-model-v1",
+    "trained_at": "2026-12-09T11:25:17.721155Z",
+    "description": "Lexical LightGBM risk model: scores a domain name from its own text only. Trained on PhiUSIIL and Tranco (plus feed names when exported).",
+    "tree_count": 300,
+    "training_rows": 433255,
+    "positive_rows": 74475,
+    "feature_count": 19,
+    "training_parameters": {
+      "seed": 7,
+      "tranco_row_limit": 250000,
+      "num_threads": 3,
+      "boosting_rounds": 300,
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "min_data_in_leaf": 40,
+      "feature_fraction": 0.9,
+      "bagging_fraction": 0.8,
+      "lambda_l2": 1.0,
+      "top_level_domain_min_count": 50,
+      "max_top_level_domains": 100,
+      "validation_share": 0.15,
+      "test_share": 0.15
+    },
+    "metrics": {
+      "pr_auc": 0.7507,
+      "roc_auc": 0.8621,
+      "precision_at_100": 1.0,
+      "recall_at_precision_90": 0.578,
+      "brier": 0.0688
+    },
+    "validation_metrics": {
+      "pr_auc": 0.7552,
+      "roc_auc": 0.8639,
+      "precision_at_100": 1.0,
+      "recall_at_precision_90": 0.5833,
+      "brier": 0.0688
+    },
+    "uncalibrated_metrics": {
+      "pr_auc": 0.7591,
+      "roc_auc": 0.8627,
+      "precision_at_100": 1.0,
+      "recall_at_precision_90": 0.5797,
+      "brier": 0.0688
+    },
+    "baselines": [
+      {
+        "name": "Rules only",
+        "metrics": {
+          "pr_auc": 0.5509,
+          "roc_auc": 0.732,
+          "precision_at_100": 0.98,
+          "recall_at_precision_90": 0.4225,
+          "brier": 0.1267
+        }
+      },
+      {
+        "name": "Logistic regression",
+        "metrics": {
+          "pr_auc": 0.7306,
+          "roc_auc": 0.8405,
+          "precision_at_100": 1.0,
+          "recall_at_precision_90": 0.548,
+          "brier": 0.0735
+        }
+      }
+    ],
+    "thresholds": {
+      "high": 0.35451505016722407,
+      "medium": 0.19744318181818177
+    },
+    "threshold_checks": [
+      {
+        "level": "high",
+        "threshold": 0.35451505016722407,
+        "target_precision": 0.9,
+        "validation_precision": 0.9044,
+        "validation_recall": 0.5833,
+        "test_precision": 0.9062,
+        "test_recall": 0.5778,
+        "test_confusion_counts": {
+          "true_positives": 6443,
+          "false_positives": 667,
+          "false_negatives": 4707,
+          "true_negatives": 53699
+        }
+      },
+      {
+        "level": "medium",
+        "threshold": 0.19744318181818177,
+        "target_precision": 0.7,
+        "validation_precision": 0.717,
+        "validation_recall": 0.6424,
+        "test_precision": 0.7212,
+        "test_recall": 0.6353,
+        "test_confusion_counts": {
+          "true_positives": 7084,
+          "false_positives": 2739,
+          "false_negatives": 4066,
+          "true_negatives": 51627
+        }
+      }
+    ],
+    "pr_curve": [
+      {
+        "recall": 0.418,
+        "precision": 0.9998
+      },
+      {
+        "recall": 0.4488,
+        "precision": 0.9988
+      },
+      {
+        "recall": 0.463,
+        "precision": 0.9985
+      },
+      {
+        "recall": 0.4794,
+        "precision": 0.9976
+      },
+      {
+        "recall": 0.4795,
+        "precision": 0.9976
+      },
+      {
+        "recall": 0.4796,
+        "precision": 0.9976
+      },
+      {
+        "recall": 0.4928,
+        "precision": 0.9966
+      },
+      {
+        "recall": 0.4989,
+        "precision": 0.9962
+      },
+      {
+        "recall": 0.499,
+        "precision": 0.9962
+      },
+      {
+        "recall": 0.4991,
+        "precision": 0.9962
+      },
+      {
+        "recall": 0.4992,
+        "precision": 0.9962
+      },
+      {
+        "recall": 0.4993,
+        "precision": 0.9962
+      },
+      {
+        "recall": 0.5023,
+        "precision": 0.9956
+      },
+      {
+        "recall": 0.5024,
+        "precision": 0.9956
+      },
+      {
+        "recall": 0.5137,
+        "precision": 0.9931
+      },
+      {
+        "recall": 0.5186,
+        "precision": 0.9923
+      },
+      {
+        "recall": 0.5187,
+        "precision": 0.9923
+      },
+      {
+        "recall": 0.5204,
+        "precision": 0.9913
+      },
+      {
+        "recall": 0.528,
+        "precision": 0.9878
+      },
+      {
+        "recall": 0.5281,
+        "precision": 0.9878
+      },
+      {
+        "recall": 0.5282,
+        "precision": 0.9878
+      },
+      {
+        "recall": 0.5282,
+        "precision": 0.9876
+      },
+      {
+        "recall": 0.5283,
+        "precision": 0.9876
+      },
+      {
+        "recall": 0.5308,
+        "precision": 0.9863
+      },
+      {
+        "recall": 0.5308,
+        "precision": 0.9862
+      },
+      {
+        "recall": 0.5338,
+        "precision": 0.9846
+      },
+      {
+        "recall": 0.538,
+        "precision": 0.9814
+      },
+      {
+        "recall": 0.538,
+        "precision": 0.9812
+      },
+      {
+        "recall": 0.5448,
+        "precision": 0.9736
+      },
+      {
+        "recall": 0.5448,
+        "precision": 0.9736
+      },
+      {
+        "recall": 0.5459,
+        "precision": 0.971
+      },
+      {
+        "recall": 0.5459,
+        "precision": 0.9708
+      },
+      {
+        "recall": 0.5459,
+        "precision": 0.9707
+      },
+      {
+        "recall": 0.5484,
+        "precision": 0.968
+      },
+      {
+        "recall": 0.5484,
+        "precision": 0.9679
+      },
+      {
+        "recall": 0.5485,
+        "precision": 0.9679
+      },
+      {
+        "recall": 0.5485,
+        "precision": 0.9677
+      },
+      {
+        "recall": 0.5485,
+        "precision": 0.9676
+      },
+      {
+        "recall": 0.5574,
+        "precision": 0.9551
+      },
+      {
+        "recall": 0.5574,
+        "precision": 0.955
+      },
+      {
+        "recall": 0.5621,
+        "precision": 0.9448
+      },
+      {
+        "recall": 0.5683,
+        "precision": 0.9303
+      },
+      {
+        "recall": 0.5683,
+        "precision": 0.9301
+      },
+      {
+        "recall": 0.5683,
+        "precision": 0.93
+      },
+      {
+        "recall": 0.5778,
+        "precision": 0.9062
+      },
+      {
+        "recall": 0.5778,
+        "precision": 0.9061
+      },
+      {
+        "recall": 0.5778,
+        "precision": 0.9059
+      },
+      {
+        "recall": 0.5778,
+        "precision": 0.9058
+      },
+      {
+        "recall": 0.5779,
+        "precision": 0.9058
+      },
+      {
+        "recall": 0.578,
+        "precision": 0.9058
+      },
+      {
+        "recall": 0.578,
+        "precision": 0.9057
+      },
+      {
+        "recall": 0.596,
+        "precision": 0.8509
+      },
+      {
+        "recall": 0.5966,
+        "precision": 0.8491
+      },
+      {
+        "recall": 0.5967,
+        "precision": 0.8491
+      },
+      {
+        "recall": 0.5967,
+        "precision": 0.849
+      },
+      {
+        "recall": 0.5988,
+        "precision": 0.8437
+      },
+      {
+        "recall": 0.6183,
+        "precision": 0.7863
+      },
+      {
+        "recall": 0.6184,
+        "precision": 0.7863
+      },
+      {
+        "recall": 0.6184,
+        "precision": 0.7862
+      },
+      {
+        "recall": 0.6184,
+        "precision": 0.7861
+      },
+      {
+        "recall": 0.6247,
+        "precision": 0.7603
+      },
+      {
+        "recall": 0.6248,
+        "precision": 0.7603
+      },
+      {
+        "recall": 0.6353,
+        "precision": 0.7212
+      },
+      {
+        "recall": 0.6354,
+        "precision": 0.7212
+      },
+      {
+        "recall": 0.6449,
+        "precision": 0.689
+      },
+      {
+        "recall": 0.656,
+        "precision": 0.6548
+      },
+      {
+        "recall": 0.656,
+        "precision": 0.6547
+      },
+      {
+        "recall": 0.6661,
+        "precision": 0.6237
+      },
+      {
+        "recall": 0.6661,
+        "precision": 0.6236
+      },
+      {
+        "recall": 0.6697,
+        "precision": 0.6154
+      },
+      {
+        "recall": 0.6783,
+        "precision": 0.5921
+      },
+      {
+        "recall": 0.6783,
+        "precision": 0.592
+      },
+      {
+        "recall": 0.6794,
+        "precision": 0.5876
+      },
+      {
+        "recall": 0.6794,
+        "precision": 0.5875
+      },
+      {
+        "recall": 0.7025,
+        "precision": 0.5276
+      },
+      {
+        "recall": 0.7196,
+        "precision": 0.4848
+      },
+      {
+        "recall": 0.7547,
+        "precision": 0.4219
+      },
+      {
+        "recall": 0.7547,
+        "precision": 0.4218
+      },
+      {
+        "recall": 0.7547,
+        "precision": 0.4218
+      },
+      {
+        "recall": 0.7715,
+        "precision": 0.3984
+      },
+      {
+        "recall": 0.7715,
+        "precision": 0.3984
+      },
+      {
+        "recall": 0.7715,
+        "precision": 0.3983
+      },
+      {
+        "recall": 0.7756,
+        "precision": 0.392
+      },
+      {
+        "recall": 0.7756,
+        "precision": 0.392
+      },
+      {
+        "recall": 0.7757,
+        "precision": 0.392
+      },
+      {
+        "recall": 0.7941,
+        "precision": 0.3637
+      },
+      {
+        "recall": 0.8077,
+        "precision": 0.3477
+      },
+      {
+        "recall": 0.8667,
+        "precision": 0.2899
+      },
+      {
+        "recall": 0.8667,
+        "precision": 0.2899
+      },
+      {
+        "recall": 0.8667,
+        "precision": 0.2899
+      },
+      {
+        "recall": 0.9269,
+        "precision": 0.2444
+      },
+      {
+        "recall": 0.9269,
+        "precision": 0.2444
+      },
+      {
+        "recall": 0.9269,
+        "precision": 0.2444
+      },
+      {
+        "recall": 0.9269,
+        "precision": 0.2444
+      },
+      {
+        "recall": 0.927,
+        "precision": 0.2444
+      },
+      {
+        "recall": 0.9285,
+        "precision": 0.2435
+      },
+      {
+        "recall": 0.9285,
+        "precision": 0.2435
+      },
+      {
+        "recall": 0.932,
+        "precision": 0.2402
+      },
+      {
+        "recall": 0.9457,
+        "precision": 0.2279
+      },
+      {
+        "recall": 0.9476,
+        "precision": 0.2266
+      },
+      {
+        "recall": 0.9655,
+        "precision": 0.2123
+      },
+      {
+        "recall": 0.9655,
+        "precision": 0.2119
+      },
+      {
+        "recall": 0.9663,
+        "precision": 0.211
+      },
+      {
+        "recall": 0.9663,
+        "precision": 0.211
+      },
+      {
+        "recall": 0.9752,
+        "precision": 0.2016
+      },
+      {
+        "recall": 0.9752,
+        "precision": 0.2016
+      },
+      {
+        "recall": 0.9814,
+        "precision": 0.195
+      },
+      {
+        "recall": 0.9823,
+        "precision": 0.194
+      },
+      {
+        "recall": 0.9896,
+        "precision": 0.1866
+      },
+      {
+        "recall": 0.9899,
+        "precision": 0.1861
+      },
+      {
+        "recall": 0.9982,
+        "precision": 0.1765
+      },
+      {
+        "recall": 0.9995,
+        "precision": 0.1745
+      },
+      {
+        "recall": 0.9995,
+        "precision": 0.1745
+      },
+      {
+        "recall": 0.9996,
+        "precision": 0.1739
+      },
+      {
+        "recall": 0.9996,
+        "precision": 0.1739
+      },
+      {
+        "recall": 0.9997,
+        "precision": 0.1732
+      },
+      {
+        "recall": 0.9999,
+        "precision": 0.1715
+      },
+      {
+        "recall": 0.9999,
+        "precision": 0.1715
+      },
+      {
+        "recall": 0.9999,
+        "precision": 0.1715
+      },
+      {
+        "recall": 0.9999,
+        "precision": 0.1715
+      },
+      {
+        "recall": 1.0,
+        "precision": 0.1702
+      }
+    ],
+    "calibration": [
+      {
+        "predicted": 0.0554,
+        "observed": 0.0558,
+        "count": 41170
+      },
+      {
+        "predicted": 0.1249,
+        "observed": 0.1244,
+        "count": 15185
+      },
+      {
+        "predicted": 0.2488,
+        "observed": 0.2543,
+        "count": 2045
+      },
+      {
+        "predicted": 0.3591,
+        "observed": 0.3685,
+        "count": 483
+      },
+      {
+        "predicted": 0.4534,
+        "observed": 0.4945,
+        "count": 364
+      },
+      {
+        "predicted": 0.5025,
+        "observed": 0.4333,
+        "count": 30
+      },
+      {
+        "predicted": 0.6184,
+        "observed": 0.5952,
+        "count": 126
+      },
+      {
+        "predicted": 0.7285,
+        "observed": 0.7303,
+        "count": 152
+      },
+      {
+        "predicted": 0.8205,
+        "observed": 0.829,
+        "count": 193
+      },
+      {
+        "predicted": 0.9937,
+        "observed": 0.9931,
+        "count": 5768
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "free_hosting_suffix",
+        "label": "Free hosting",
+        "mean_abs_contribution": 0.7655
+      },
+      {
+        "feature": "top_level_domain",
+        "label": "Top-level domain",
+        "mean_abs_contribution": 0.543
+      },
+      {
+        "feature": "name_length",
+        "label": "Name length",
+        "mean_abs_contribution": 0.3977
+      },
+      {
+        "feature": "label_count",
+        "label": "Label count",
+        "mean_abs_contribution": 0.2146
+      },
+      {
+        "feature": "main_label_length",
+        "label": "Main label length",
+        "mean_abs_contribution": 0.1295
+      },
+      {
+        "feature": "name_entropy",
+        "label": "Character entropy",
+        "mean_abs_contribution": 0.1039
+      },
+      {
+        "feature": "digit_count",
+        "label": "Digits",
+        "mean_abs_contribution": 0.0996
+      },
+      {
+        "feature": "hyphen_count",
+        "label": "Hyphens",
+        "mean_abs_contribution": 0.094
+      },
+      {
+        "feature": "longest_consonant_run",
+        "label": "Consonant run",
+        "mean_abs_contribution": 0.0558
+      },
+      {
+        "feature": "phishing_word_count",
+        "label": "Phishing words",
+        "mean_abs_contribution": 0.0448
+      },
+      {
+        "feature": "vowel_ratio",
+        "label": "Vowel ratio",
+        "mean_abs_contribution": 0.0401
+      },
+      {
+        "feature": "brand_similarity",
+        "label": "Brand similarity",
+        "mean_abs_contribution": 0.0363
+      },
+      {
+        "feature": "character_substitutions",
+        "label": "Digits for letters",
+        "mean_abs_contribution": 0.0041
+      },
+      {
+        "feature": "punycode",
+        "label": "Punycode",
+        "mean_abs_contribution": 0.0008
+      },
+      {
+        "feature": "lookalike_letters",
+        "label": "Look-alike letters",
+        "mean_abs_contribution": 0.0006
+      },
+      {
+        "feature": "mixed_scripts",
+        "label": "Mixed alphabets",
+        "mean_abs_contribution": 0.0
+      },
+      {
+        "feature": "brand_in_subdomain",
+        "label": "Brand word in subdomain",
+        "mean_abs_contribution": 0.0
+      },
+      {
+        "feature": "disguised_brand_word",
+        "label": "Disguised brand word",
+        "mean_abs_contribution": 0.0
+      },
+      {
+        "feature": "brand_with_phishing_word",
+        "label": "Brand word + phishing word",
+        "mean_abs_contribution": 0.0
+      }
+    ],
+    "data_sources": [
+      {
+        "name": "PhiUSIIL phishing URLs",
+        "license": "CC BY 4.0",
+        "rows": 63399
+      },
+      {
+        "name": "PhiUSIIL legitimate URLs",
+        "license": "CC BY 4.0",
+        "rows": 132060
+      },
+      {
+        "name": "Tranco top sites",
+        "license": "Free for research; cite Le Pochat et al., NDSS 2019",
+        "rows": 226720
+      },
+      {
+        "name": "Phishing feeds",
+        "license": "Each feed's own terms",
+        "rows": 11076
+      }
+    ],
+    "source_row_counts": [
+      {
+        "source": "phiusiil",
+        "license": "CC BY 4.0",
+        "rows_read": 235795,
+        "ip_hosts_skipped": 608,
+        "unparseable_rows_skipped": 0,
+        "public_suffix_names_skipped": 772,
+        "official_domain_names_dropped": 4,
+        "conflicting_rows_dropped": 19172,
+        "duplicate_rows_dropped": 19780,
+        "phishing_rows_kept": 63399,
+        "legitimate_rows_kept": 132060
+      },
+      {
+        "source": "tranco",
+        "license": "Free for research; cite Le Pochat et al., NDSS 2019",
+        "rows_read": 250000,
+        "ip_hosts_skipped": 0,
+        "unparseable_rows_skipped": 2,
+        "public_suffix_names_skipped": 665,
+        "official_domain_names_dropped": 20,
+        "conflicting_rows_dropped": 1107,
+        "duplicate_rows_dropped": 21486,
+        "phishing_rows_kept": 0,
+        "legitimate_rows_kept": 226720
+      },
+      {
+        "source": "phishing_feeds",
+        "license": "Each feed's own terms",
+        "rows_read": 14236,
+        "ip_hosts_skipped": 0,
+        "unparseable_rows_skipped": 0,
+        "public_suffix_names_skipped": 0,
+        "official_domain_names_dropped": 0,
+        "conflicting_rows_dropped": 1155,
+        "duplicate_rows_dropped": 2005,
+        "phishing_rows_kept": 11076,
+        "legitimate_rows_kept": 0
+      }
+    ],
+    "conflicting_registrable_domain_names": 1927,
+    "host_mismatch_count": 27,
+    "split_row_counts": [
+      {
+        "split": "train",
+        "rows": 303496,
+        "phishing_rows": 52248
+      },
+      {
+        "split": "validation",
+        "rows": 64243,
+        "phishing_rows": 11077
+      },
+      {
+        "split": "test",
+        "rows": 65516,
+        "phishing_rows": 11150
+      }
+    ],
+    "input_files": [
+      {
+        "file_name": "phiusiil.zip",
+        "sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a"
+      },
+      {
+        "file_name": "tranco-top-1m.csv.zip",
+        "sha256": "eb0595ebcc8ac819fef7f2886ab590543e303b592b10446e382a9a95bdbefe56"
+      },
+      {
+        "file_name": "feed-domain-names.txt",
+        "sha256": "12625b99715f0805b0bc93281125df0a1d3f43e8cf36428a6344a5ab0dbefb5f"
+      }
+    ],
+    "tranco_list_id": "GQ5JK"
+  }
+}
