@@ -1,0 +1,92 @@
+[project]
+name = "phishing-radar-sandbox"
+version = "0.1.0"
+description = "Screenshot sandbox: loads one suspected URL in a locked-down browser and records what it shows."
+requires-python = ">=3.12"
+dependencies = ["playwright==1.65.3"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.100",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.mypy]
+python_version = "3.12"
+files = ["capture.py", "captures", "preflight", "tests"]
+strict = true
+warn_unreachable = true
+disallow_any_explicit = true
+disallow_any_decorated = true
+enable_error_code = [
+    "explicit-override",
+    "ignore-without-code",
+    "possibly-undefined",
+    "redundant-expr",
+    "truthy-bool",
+]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_any_decorated = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["."]
+extend-exclude = ["out"]
+
+[tool.ruff.lint]
+select = [
+    "A",
+    "ANN",
+    "B",
+    "C4",
+    "DTZ",
+    "E",
+    "W",
+    "ERA",
+    "F",
+    "FBT",
+    "I",
+    "N",
+    "PIE",
+    "PL",
+    "PT",
+    "PTH",
+    "RET",
+    "RUF",
+    "S",
+    "SIM",
+    "TID",
+    "UP",
+]
+ignore = [
+]
+
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "Any is banned in this project: use a precise type."
+"typing_extensions.Any".msg = "Any is banned in this project: use a precise type."
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",
+    "PLR2004",
+    "FBT001",
+    "S104",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--strict-markers", "--strict-config"]
+xfail_strict = true

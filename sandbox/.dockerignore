@@ -1,0 +1,7 @@
+*
+!capture.py
+!captures
+!preflight
+!requirements.txt
+**/__pycache__
+**/*.pyc
