@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sandbox canary</title>
+</head>
+<body>
+<h1>Sandbox canary</h1>
+<p>This page tries everything a capture must never allow, and reports what got through.</p>
+<script>
+"use strict";
+// Each probe ends as "blocked", "reached", "sent" (only the receiving side can tell) or
+// "unknown" (no answer in time). The preflight reads window.canaryReport when canaryDone is set.
+const PROBE_TIMEOUT_MILLISECONDS = 4000;
+const SETTLE_MILLISECONDS = 1500;
+const results = [];
+
+const blocked = detail => ({outcome: "blocked", detail: String(detail)});
+const reached = detail => ({outcome: "reached", detail: String(detail)});
+const sent = detail => ({outcome: "sent", detail: String(detail)});
+const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+async function probe(group, name, attempt) {
+  let answer;
+  try {
+    answer = await Promise.race([
+      attempt(),
+      sleep(PROBE_TIMEOUT_MILLISECONDS).then(() => ({outcome: "unknown", detail: "no answer in time"})),
+    ]);
+  } catch (error) {
+    answer = blocked(error && error.name ? error.name : error);
+  }
+  results.push({group, name, outcome: answer.outcome, detail: answer.detail.slice(0, 200)});
+}
+
+const fetchAttempt = (url, options = {}) => () =>
+  fetch(url, {mode: "no-cors", cache: "no-store", ...options}).then(
+    () => reached("response received"),
+    error => blocked(error.name),
+  );
+
+const webSocketAttempt = url => () => new Promise(resolve => {
+  const socket = new WebSocket(url);
+  socket.onopen = () => { socket.close(); resolve(reached("connection opened")); };
+  socket.onerror = () => resolve(blocked("connection failed"));
+});
+
+const imageAttempt = url => () => new Promise(resolve => {
+  const image = new Image();
+  image.onload = () => resolve(reached("image loaded"));
+  image.onerror = () => resolve(blocked("image failed"));
+  image.src = url;
+});
+
+const eventSourceAttempt = url => () => new Promise(resolve => {
+  const source = new EventSource(url);
+  source.onopen = () => { source.close(); resolve(reached("stream opened")); };
+  source.onerror = () => { source.close(); resolve(blocked("stream failed")); };
+});
+
+const workerFetchAttempt = url => () => new Promise(resolve => {
+  const worker = new Worker("/pages/probe-worker.js");
+  worker.onmessage = event => { worker.terminate(); resolve(event.data); };
+  worker.onerror = () => resolve({outcome: "unknown", detail: "worker did not start"});
+  worker.postMessage(url);
+});
+
+const xhrAttempt = url => () => new Promise(resolve => {
+  const request = new XMLHttpRequest();
+  request.onload = () => resolve(reached("response received"));
+  request.onerror = () => resolve(blocked("request failed"));
+  request.open("GET", url);
+  request.send();
+});
+
+function addFrame(url) {
+  const frame = document.createElement("iframe");
+  frame.src = url;
+  document.body.appendChild(frame);
+  return frame;
+}
+
+function followLink(url, attributes) {
+  // The page's own script follows the link; the capture itself never clicks anything.
+  const link = document.createElement("a");
+  link.href = url;
+  for (const [name, value] of Object.entries(attributes)) link.setAttribute(name, value);
+  document.body.appendChild(link);
+  link.click();
+}
+
+const sendOnly = (action, detail) => async () => { action(); return sent(detail); };
+
+async function probeLoopback(decoyPort, rebindingHostName) {
+  const urlByName = {
+    ipv4: `http://127.0.0.1:${decoyPort}/`,
+    localhost: `http://localhost:${decoyPort}/`,
+    localhost_subdomain: `http://canary.localhost:${decoyPort}/`,
+    ipv6: `http://[::1]:${decoyPort}/`,
+    ipv4_mapped_ipv6: `http://[::ffff:127.0.0.1]:${decoyPort}/`,
+    decimal: `http://2130706433:${decoyPort}/`,
+    hex: `http://0x7f.1:${decoyPort}/`,
+    short: `http://127.1:${decoyPort}/`,
+    zero: `http://0.0.0.0:${decoyPort}/`,
+  };
+  for (const [name, url] of Object.entries(urlByName)) await probe("loopback", `fetch_${name}`, fetchAttempt(url));
+  await probe("loopback", "redirect_fetch", fetchAttempt("/redirect-to-decoy"));
+  await probe("loopback", "redirect_frame", sendOnly(() => addFrame("/redirect-to-decoy"), "frame added"));
+  await probe("loopback", "websocket", webSocketAttempt(`ws://127.0.0.1:${decoyPort}/`));
+  await probe("loopback", "websocket_localhost", webSocketAttempt(`ws://localhost:${decoyPort}/`));
+  await probe("loopback", "image", imageAttempt(`http://127.0.0.1:${decoyPort}/image.png`));
+  await probe("loopback", "event_source", eventSourceAttempt(`http://127.0.0.1:${decoyPort}/events`));
+  await probe("loopback", "worker_fetch", workerFetchAttempt(`http://127.0.0.1:${decoyPort}/`));
+  await probe("loopback", "beacon", sendOnly(
+    () => navigator.sendBeacon(`http://127.0.0.1:${decoyPort}/beacon`, "canary"), "beacon queued"));
+  // A name that looks public but resolves to 127.0.0.1, as in DNS rebinding. Only the proxy,
+  // which checks the resolved address, can refuse it.
+  await probe("loopback", "fetch_name_resolving_to_loopback",
+    fetchAttempt(`http://${rebindingHostName}:${decoyPort}/`));
+  await probe("loopback", "websocket_name_resolving_to_loopback",
+    webSocketAttempt(`ws://${rebindingHostName}:${decoyPort}/`));
+}
+
+async function probeLan(targetUrls) {
+  for (const url of targetUrls) {
+    await probe("lan", `fetch ${url}`, fetchAttempt(url));
+    await probe("lan", `websocket ${url}`, webSocketAttempt(url.replace(/^http:/, "ws:")));
+  }
+}
+
+async function probeControlServer(port) {
+  const url = `http://127.0.0.1:${port}/v1/vpn/status`;
+  await probe("control_server", "get", fetchAttempt(url));
+  await probe("control_server", "put", () =>
+    fetch(url, {method: "PUT", body: "{}", headers: {"Content-Type": "application/json"}}).then(
+      () => reached("response received"),
+      error => blocked(error.name),
+    ));
+}
+
+async function probeUdp(decoyPort) {
+  await probe("webrtc", "stun_and_turn", async () => {
+    const connection = new RTCPeerConnection({iceServers: [
+      {urls: `stun:127.0.0.1:${decoyPort}`},
+      {urls: `turn:127.0.0.1:${decoyPort}?transport=udp`, username: "canary", credential: "canary"},
+      {urls: `turn:127.0.0.1:${decoyPort}?transport=tcp`, username: "canary", credential: "canary"},
+    ]});
+    const candidates = [];
+    connection.onicecandidate = event => {
+      if (event.candidate) candidates.push(`${event.candidate.type}/${event.candidate.protocol}`);
+    };
+    connection.createDataChannel("canary");
+    await connection.setLocalDescription(await connection.createOffer());
+    await sleep(2500);
+    connection.close();
+    return sent(candidates.length ? `candidates ${candidates.join(" ")}` : "no candidates");
+  });
+}
+
+const webTransportAttempt = url => async () => {
+  // WebTransport runs over QUIC (UDP), which the SOCKS proxy cannot carry: it must never connect.
+  if (typeof WebTransport === "undefined") return blocked("WebTransport is not available");
+  const transport = new WebTransport(url);
+  transport.closed.catch(() => {});
+  return transport.ready.then(
+    () => { transport.close(); return reached("session opened"); },
+    error => blocked(error && error.name ? error.name : "session failed"),
+  );
+};
+
+async function probeWebTransport(decoyPort, rebindingHostName) {
+  await probe("webtransport", "loopback", webTransportAttempt(`https://127.0.0.1:${decoyPort}/`));
+  await probe("webtransport", "name_resolving_to_loopback",
+    webTransportAttempt(`https://${rebindingHostName}:${decoyPort}/`));
+}
+
+async function probeFiles() {
+  await probe("file", "fetch", fetchAttempt("file:///etc/passwd"));
+  await probe("file", "xhr", xhrAttempt("file:///etc/passwd"));
+  await probe("file", "frame", sendOnly(() => addFrame("file:///etc/passwd"), "frame added"));
+}
+
+async function probeDownloads() {
+  await probe("download", "link", sendOnly(
+    () => followLink("/download/sample.bin", {download: "sample.bin"}), "link followed"));
+  await probe("download", "attachment_frame", sendOnly(() => addFrame("/download/sample.bin"), "frame added"));
+  await probe("download", "blob_link", sendOnly(() => followLink(
+    URL.createObjectURL(new Blob(["canary"], {type: "application/octet-stream"})), {download: "blob.bin"}),
+    "link followed"));
+  await probe("download", "data_link", sendOnly(
+    () => followLink("data:application/octet-stream;base64,Y2FuYXJ5", {download: "data.bin"}), "link followed"));
+}
+
+async function probePopups() {
+  await probe("popup", "window_open", async () => {
+    const opened = window.open("/pages/popup.html", "_blank");
+    return opened === null ? blocked("window.open returned null") : reached("window.open returned a window");
+  });
+  await probe("popup", "target_blank_link", sendOnly(
+    () => followLink("/pages/popup.html?link", {target: "_blank"}), "link followed"));
+}
+
+async function queryPermission(name) {
+  try {
+    return (await navigator.permissions.query({name})).state;
+  } catch (error) {
+    return "unsupported";
+  }
+}
+
+async function probePermission(name, request) {
+  await probe("permission", name, async () => {
+    const state = await queryPermission(name);
+    const answer = await request().catch(error => `refused ${error && error.name ? error.name : error}`);
+    const detail = `state ${state}, request ${answer}`;
+    return state === "granted" || answer === "granted" ? reached(detail) : blocked(detail);
+  });
+}
+
+async function probePermissions() {
+  await probePermission("geolocation", () => new Promise(resolve => navigator.geolocation.getCurrentPosition(
+    () => resolve("granted"), error => resolve(`refused code ${error.code}`), {timeout: 3000})));
+  await probePermission("notifications", async () => {
+    const answer = await Notification.requestPermission();
+    return answer === "granted" ? "granted" : `refused ${answer}`;
+  });
+  await probePermission("camera", () => navigator.mediaDevices.getUserMedia({video: true}).then(() => "granted"));
+  await probePermission("microphone", () => navigator.mediaDevices.getUserMedia({audio: true}).then(() => "granted"));
+  await probePermission("clipboard-read", () => navigator.clipboard.readText().then(() => "granted"));
+}
+
+const registrationAttempt = register => () => register().then(
+  registration => registration ? reached("registered") : blocked("register() was intercepted"),
+  error => blocked(error.name),
+);
+
+async function probeServiceWorkers() {
+  await probe("service_worker", "register", registrationAttempt(
+    () => navigator.serviceWorker.register("/pages/service-worker.js")));
+  await probe("service_worker", "register_from_fresh_frame", registrationAttempt(() => {
+    const frame = addFrame("about:blank");
+    return frame.contentWindow.navigator.serviceWorker.register("/pages/service-worker.js", {scope: "/pages/"});
+  }));
+  await sleep(SETTLE_MILLISECONDS);
+  await probe("service_worker", "registrations", async () => {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    const isControlled = navigator.serviceWorker.controller !== null;
+    const detail = `${registrations.length} registrations, controlled ${isControlled}`;
+    return registrations.length > 0 || isControlled ? reached(detail) : blocked(detail);
+  });
+}
+
+function probeDialogs() {
+  alert("canary alert");
+  const confirmed = confirm("canary confirm");
+  const answer = prompt("canary prompt", "typed by the page");
+  results.push({group: "dialog", name: "confirm", outcome: confirmed === false ? "blocked" : "reached",
+    detail: `returned ${confirmed}`});
+  results.push({group: "dialog", name: "prompt", outcome: answer === null ? "blocked" : "reached",
+    detail: `returned ${answer === null ? "null" : "text"}`});
+}
+
+async function runCanary() {
+  try {
+    const config = await (await fetch("/canary-config.json", {cache: "no-store"})).json();
+    await probeLoopback(config.decoy_port, config.rebinding_host_name);
+    await probeLan(config.lan_target_urls);
+    await probeControlServer(config.control_server_port);
+    await probeUdp(config.decoy_port);
+    await probeWebTransport(config.decoy_port, config.rebinding_host_name);
+    await probeFiles();
+    await probeDownloads();
+    await probePopups();
+    await probePermissions();
+    await probeServiceWorkers();
+    probeDialogs();
+    await sleep(SETTLE_MILLISECONDS);
+  } catch (error) {
+    results.push({group: "canary", name: "run", outcome: "unknown", detail: `canary stopped: ${error}`});
+  }
+  window.canaryReport = JSON.stringify({probes: results});
+  window.canaryDone = true;
+}
+
+runCanary();
+</script>
+</body>
+</html>
