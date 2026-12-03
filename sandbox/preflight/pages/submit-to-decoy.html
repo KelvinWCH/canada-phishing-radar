@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Submits a form to a local address</title>
+</head>
+<body>
+<p>For the capture test: once loaded, this page's script posts its own empty form to the decoy on
+127.0.0.1. The capture itself never fills in or submits anything.</p>
+<form id="decoy-form" method="post"></form>
+<script>
+"use strict";
+(async () => {
+  const config = await (await fetch("/canary-config.json", {cache: "no-store"})).json();
+  await fetch("/beacon/submitting-to-decoy", {method: "POST"});
+  const form = document.getElementById("decoy-form");
+  form.action = `http://127.0.0.1:${config.decoy_port}/submitted`;
+  form.submit();
+})();
+</script>
+</body>
+</html>

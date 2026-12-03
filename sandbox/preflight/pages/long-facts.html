@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Long facts</title>
+</head>
+<body>
+<p>For the capture test: this page makes its address, its title and its form actions as long as it
+can, to swell the capture's result past the size its readers accept. It also has a base address and
+a form action that no URL parser accepts.</p>
+<script>
+"use strict";
+history.replaceState(null, "", `${location.pathname}?${"a".repeat(150000)}#${"b".repeat(50000)}`);
+document.title = "\u{1F512}".repeat(5000);
+
+function addForm(hostName) {
+  const form = document.createElement("form");
+  form.action = `https://${hostName}/session`;
+  document.body.appendChild(form);
+}
+
+// Sixty names of 253 characters, the longest a domain name can be: more than a result lists.
+const longestNameEnding = `${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(61)}`;
+for (let index = 10; index < 70; index += 1) addForm(`${index}${"a".repeat(61)}.${longestNameEnding}`);
+// Ten that are longer than any domain name, and one of megabyte size.
+for (let index = 10; index < 20; index += 1) addForm(`${index}${"e".repeat(61)}.${"a".repeat(63)}.${longestNameEnding}`);
+addForm(`${"f".repeat(1000000)}.example.com`);
+// One action that is not a URL at all. It must cost the result nothing but that one name.
+const brokenForm = document.createElement("form");
+brokenForm.setAttribute("action", "https://[");
+document.body.appendChild(brokenForm);
+// And, last so that nothing above depends on it, a base address that is not a URL either.
+const brokenBase = document.createElement("base");
+brokenBase.setAttribute("href", "https://[");
+document.head.appendChild(brokenBase);
+</script>
+</body>
+</html>

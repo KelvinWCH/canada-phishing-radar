@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canary pop-up</title>
+</head>
+<body>
+<p>If this page ever loads, a pop-up got through.</p>
+<script>
+navigator.sendBeacon("/beacon/popup-ran", "popup");
+</script>
+</body>
+</html>

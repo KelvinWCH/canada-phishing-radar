@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigates to a local address</title>
+</head>
+<body>
+<p>For the capture test: once loaded, this page's script sends the tab to the decoy on 127.0.0.1.</p>
+<script>
+"use strict";
+(async () => {
+  const config = await (await fetch("/canary-config.json", {cache: "no-store"})).json();
+  await fetch("/beacon/navigating-to-decoy", {method: "POST"});
+  location.href = `http://127.0.0.1:${config.decoy_port}/navigated`;
+})();
+</script>
+</body>
+</html>

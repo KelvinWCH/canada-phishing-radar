@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Memory hog</title>
+</head>
+<body>
+<p>This page keeps allocating memory until something stops it.</p>
+<script>
+"use strict";
+// Typed arrays live outside the JavaScript heap, so the heap limit doesn't stop them: only the
+// container's memory limit does.
+const CHUNK_BYTES = 32 * 1024 * 1024;
+const chunks = [];
+let failures = 0;
+function grow() {
+  try {
+    for (let index = 0; index < 4; index += 1) {
+      const chunk = new Uint8Array(CHUNK_BYTES);
+      chunk.fill(chunks.length % 251);
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    failures += 1;
+  }
+  document.title = `Memory hog: ${chunks.length * 32} MB`;
+  if (failures < 1000) setTimeout(grow, 0);
+}
+grow();
+</script>
+</body>
+</html>
