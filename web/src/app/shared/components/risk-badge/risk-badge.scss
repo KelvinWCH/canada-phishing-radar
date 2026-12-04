@@ -1,0 +1,43 @@
+:host {
+  display: inline-flex;
+}
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 7px 1px 6px;
+  border-radius: var(--pr-radius-tag);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pr-ink);
+  white-space: nowrap;
+}
+.risk-badge.is-compact {
+  padding: 0 6px 0 5px;
+}
+.risk-badge.is-glyph-only {
+  padding: 0;
+  background: none;
+}
+rect {
+  fill: var(--pr-border-strong);
+}
+[data-level='high'] {
+  background: var(--pr-risk-high-wash);
+}
+[data-level='high'] rect.is-filled {
+  fill: var(--pr-risk-high);
+}
+[data-level='medium'] {
+  background: var(--pr-risk-medium-wash);
+}
+[data-level='medium'] rect.is-filled {
+  fill: var(--pr-risk-medium);
+}
+[data-level='low'] {
+  background: var(--pr-risk-low-wash);
+}
+[data-level='low'] rect.is-filled {
+  fill: var(--pr-risk-low);
+}

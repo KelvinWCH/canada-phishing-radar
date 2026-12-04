@@ -1,0 +1,7 @@
+@for (dot of dots(); track $index) {
+  <span
+    class="dot"
+    [class.is-filled]="dot.isFilled"
+    [style.animation-delay.ms]="dot.delayMilliseconds"
+  ></span>
+}

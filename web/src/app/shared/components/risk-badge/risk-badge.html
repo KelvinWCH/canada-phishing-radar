@@ -1,0 +1,24 @@
+<span
+  class="risk-badge"
+  [attr.data-level]="level()"
+  [class.is-compact]="isCompact()"
+  [class.is-glyph-only]="isGlyphOnly()"
+  [attr.title]="text().title"
+  data-testid="risk-badge"
+>
+  <svg viewBox="0 0 13 12" width="13" height="12" aria-hidden="true" focusable="false">
+    @for (bar of bars(); track bar.index) {
+      <rect
+        [attr.x]="bar.index * 4.5"
+        [attr.y]="8 - bar.index * 4"
+        width="3.5"
+        [attr.height]="4 + bar.index * 4"
+        rx="1"
+        [class.is-filled]="bar.isFilled"
+      />
+    }
+  </svg>
+  <span class="label" [class.visually-hidden]="isGlyphOnly()"
+    >{{ text().label }}<span class="visually-hidden">{{ text().hiddenSuffix }}</span></span
+  >
+</span>

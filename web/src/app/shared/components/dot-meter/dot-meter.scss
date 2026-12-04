@@ -1,0 +1,28 @@
+:host {
+  display: inline-grid;
+  grid-template-columns: repeat(var(--dot-columns, 10), var(--dot-size, 5px));
+  gap: var(--dot-gap, 3px);
+  line-height: 0;
+}
+
+.dot {
+  width: var(--dot-size, 5px);
+  height: var(--dot-size, 5px);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px currentColor;
+  opacity: 0.34;
+}
+
+.dot.is-filled {
+  background: currentColor;
+  box-shadow: none;
+  opacity: 1;
+}
+
+:host(:not(.is-in-view)) .dot.is-filled {
+  opacity: 0;
+}
+
+:host(.is-in-view) .dot.is-filled {
+  animation: pr-pop 320ms var(--pr-ease-out) backwards;
+}

@@ -1,0 +1,36 @@
+<div class="score-meter" data-testid="score-meter">
+  <div class="value-row">
+    <span class="score">{{ scoreText() }}</span>
+    <app-risk-badge [level]="level()" />
+  </div>
+  <div
+    class="track"
+    role="meter"
+    aria-label="Score"
+    aria-valuemin="0"
+    aria-valuemax="1"
+    [attr.aria-valuenow]="score()"
+    [attr.aria-valuetext]="valueText()"
+    [attr.data-level]="level()"
+  >
+    <span class="fill" [style.width.%]="score() * 100"></span>
+    @for (marker of markers(); track marker.label) {
+      <span class="threshold" [style.left.%]="marker.position * 100"></span>
+    }
+    <span class="rider" [style.width.%]="score() * 100" aria-hidden="true"
+      ><span class="rider-dot"></span
+    ></span>
+  </div>
+  <div class="scale">
+    <span [class.is-replaced]="hasStartMarker()">0</span>
+    @for (marker of markers(); track marker.label) {
+      <span
+        class="threshold-label"
+        [class.is-at-start]="marker.isAtStart"
+        [style.left.%]="marker.isAtStart ? 0 : marker.position * 100"
+        >{{ marker.label }}</span
+      >
+    }
+    <span>1</span>
+  </div>
+</div>
