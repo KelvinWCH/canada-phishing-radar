@@ -1,0 +1,11 @@
+/dist
+/.angular
+/coverage
+/node_modules
+/test-results
+/playwright-report
+/blob-report
+/e2e/screenshots
+package-lock.json
+
+/src/app/shared/models/site-data.models.ts
