@@ -1,0 +1,17 @@
+<ul class="nav-list">
+  @for (item of items; track item.path) {
+    <li>
+      <a
+        class="nav-link"
+        [routerLink]="item.path"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="matchOptions(item)"
+        ariaCurrentWhenActive="page"
+        (click)="navigated.emit()"
+      >
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    </li>
+  }
+</ul>

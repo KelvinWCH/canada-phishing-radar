@@ -1,0 +1,14 @@
+<ul class="links">
+  @for (item of items(); track item.path) {
+    <li>
+      <a
+        class="link"
+        [routerLink]="item.path"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="matchOptions(item)"
+        ariaCurrentWhenActive="page"
+        >{{ item.label }}</a
+      >
+    </li>
+  }
+</ul>
