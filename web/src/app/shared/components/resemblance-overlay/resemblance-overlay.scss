@@ -1,0 +1,46 @@
+:host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 100%;
+  mix-blend-mode: multiply;
+}
+.grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+.cell {
+  box-shadow: inset 0 0 0 0.5px rgba(30, 43, 37, 0.2);
+}
+.cell[data-step='1'] {
+  background: var(--pr-resemblance-step-1);
+}
+.cell[data-step='2'] {
+  background: var(--pr-resemblance-step-2);
+}
+.cell[data-step='3'] {
+  background: var(--pr-resemblance-step-3);
+}
+.cell[data-step='4'] {
+  background: var(--pr-resemblance-step-4);
+}
+.cell:hover {
+  box-shadow: inset 0 0 0 2px var(--pr-resemblance-edge);
+}
+:host(:not(.is-in-view)) .grid {
+  clip-path: inset(0 100% 0 0);
+}
+:host(.is-in-view) .grid {
+  animation: map-sweep 900ms var(--pr-ease-out) both;
+}
+@keyframes map-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

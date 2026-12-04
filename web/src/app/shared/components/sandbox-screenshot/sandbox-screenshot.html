@@ -1,0 +1,37 @@
+@if (source(); as imageSource) {
+  <figure class="capture" data-testid="sandbox-screenshot">
+    <div class="frame">
+      <div class="frame-bar" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <em data-testid="frame-host">
+          @if (displayHost(); as host) {
+            <app-suspected-text [value]="host" />
+          } @else {
+            Sandbox capture
+          }
+        </em>
+      </div>
+      <div class="image">
+        <img
+          [src]="imageSource"
+          [class.is-muted]="isMuted()"
+          width="640"
+          height="400"
+          alt="Screenshot of the suspected page, taken in the isolated sandbox"
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
+        <ng-content select="[screenshotOverlay]" />
+      </div>
+    </div>
+    @if (capturedAt(); as capturedTime) {
+      <figcaption>Captured {{ formatDateTime(capturedTime) }}</figcaption>
+    }
+  </figure>
+} @else {
+  <div class="no-capture">
+    <i class="pi pi-image" aria-hidden="true"></i>
+    <span>No capture</span>
+  </div>
+}

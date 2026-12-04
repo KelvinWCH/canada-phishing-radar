@@ -1,0 +1,68 @@
+<span
+  class="suspected-text"
+  [attr.title]="hasNonAscii() ? 'Contains non-Latin letters (highlighted)' : null"
+  [attr.data-active-tone]="activeTone()"
+  data-testid="suspected-text"
+>
+  @for (run of runs(); track $index) {
+    @if (run.reasonKey; as reasonKey) {
+      <span
+        class="reason-mark"
+        tabindex="0"
+        [attr.data-tone]="run.tone"
+        [attr.data-reason]="reasonKey"
+        [class.is-active]="reasonKey === activeReason()"
+        (mouseenter)="activeReason.set(reasonKey)"
+        (mouseleave)="activeReason.set(null)"
+        (focus)="activeReason.set(reasonKey)"
+        (blur)="activeReason.set(null)"
+      >
+        @for (piece of run.pieces; track $index) {
+          @if (piece.isNonAscii) {
+            <mark
+              class="non-ascii"
+              [class.is-lit]="isLit(piece)"
+              [class.has-omission-before]="piece.hasOmissionBefore"
+              [class.has-omission-after]="piece.hasOmissionAfter"
+              >{{ piece.text }}</mark
+            >
+          } @else {
+            <span
+              [class.is-changed]="piece.isChanged"
+              [class.is-lit]="isLit(piece)"
+              [class.has-omission-before]="piece.hasOmissionBefore"
+              [class.has-omission-after]="piece.hasOmissionAfter"
+              >{{ piece.text }}</span
+            >
+          }
+          @if (piece.hasBreakAfter) {
+            <wbr />
+          }
+        }
+      </span>
+    } @else {
+      @for (piece of run.pieces; track $index) {
+        @if (piece.isNonAscii) {
+          <mark
+            class="non-ascii"
+            [class.is-lit]="isLit(piece)"
+            [class.has-omission-before]="piece.hasOmissionBefore"
+            [class.has-omission-after]="piece.hasOmissionAfter"
+            >{{ piece.text }}</mark
+          >
+        } @else {
+          <span
+            [class.is-changed]="piece.isChanged"
+            [class.is-lit]="isLit(piece)"
+            [class.has-omission-before]="piece.hasOmissionBefore"
+            [class.has-omission-after]="piece.hasOmissionAfter"
+            >{{ piece.text }}</span
+          >
+        }
+        @if (piece.hasBreakAfter) {
+          <wbr />
+        }
+      }
+    }
+  }
+</span>

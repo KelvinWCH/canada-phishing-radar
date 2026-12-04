@@ -1,0 +1,15 @@
+<div
+  class="grid"
+  [style.grid-template-columns]="columnTemplate()"
+  [style.grid-template-rows]="rowTemplate()"
+  data-testid="resemblance-overlay"
+>
+  @for (cell of cells(); track cell.index) {
+    <span
+      class="cell"
+      [attr.data-step]="cell.step"
+      [pTooltip]="cell.description"
+      tooltipPosition="top"
+    ></span>
+  }
+</div>
