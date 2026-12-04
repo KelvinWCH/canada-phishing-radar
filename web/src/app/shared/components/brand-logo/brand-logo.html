@@ -1,0 +1,59 @@
+@switch (brandId()) {
+  @case ('atb') {
+    <img src="/brand-logos/atb.png" alt="" />
+  }
+  @case ('bmo') {
+    <img src="/brand-logos/bmo.svg" alt="" />
+  }
+  @case ('cibc') {
+    <img src="/brand-logos/cibc.png" alt="" class="is-inset" />
+  }
+  @case ('cra') {
+    <img src="/brand-logos/cra.png" alt="" class="is-inset" />
+  }
+  @case ('desjardins') {
+    <img src="/brand-logos/desjardins.svg" alt="" />
+  }
+  @case ('eq-bank') {
+    <img src="/brand-logos/eq-bank.png" alt="" />
+  }
+  @case ('interac') {
+    <img src="/brand-logos/interac.png" alt="" />
+  }
+  @case ('koho') {
+    <img src="/brand-logos/koho.png" alt="" />
+  }
+  @case ('national-bank') {
+    <img src="/brand-logos/national-bank.png" alt="" class="is-inset" />
+  }
+  @case ('neo-financial') {
+    <img src="/brand-logos/neo-financial.png" alt="" />
+  }
+  @case ('pc-financial') {
+    <img src="/brand-logos/pc-financial.svg" alt="" />
+  }
+  @case ('questrade') {
+    <img src="/brand-logos/questrade.png" alt="" />
+  }
+  @case ('rbc') {
+    <img src="/brand-logos/rbc.png" alt="" class="is-inset" />
+  }
+  @case ('scotiabank') {
+    <img src="/brand-logos/scotiabank.png" alt="" />
+  }
+  @case ('simplii') {
+    <img src="/brand-logos/simplii.png" alt="" />
+  }
+  @case ('tangerine') {
+    <img src="/brand-logos/tangerine.png" alt="" class="is-inset" />
+  }
+  @case ('td') {
+    <img src="/brand-logos/td.png" alt="" />
+  }
+  @case ('wealthsimple') {
+    <img src="/brand-logos/wealthsimple.png" alt="" />
+  }
+  @default {
+    <span class="monogram">{{ fallback() }}</span>
+  }
+}

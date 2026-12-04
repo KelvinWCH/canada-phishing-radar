@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  transition: transform 260ms var(--pr-ease-out);
+}
+:host-context(a:hover) {
+  transform: rotate(-5deg);
+}
+.tile {
+  fill: var(--pr-accent-strong);
+}
+.arc {
+  fill: none;
+  stroke: var(--pr-on-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.arc.outer {
+  opacity: 0.5;
+}
+.hub {
+  fill: var(--pr-on-accent);
+}
+.sighting {
+  fill: var(--pr-on-accent);
+}

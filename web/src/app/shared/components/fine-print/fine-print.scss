@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+.fine-print {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--pr-space-6);
+  padding-top: var(--pr-space-4);
+  border-top: 1px solid var(--pr-border);
+  color: var(--pr-ink-secondary);
+  font-size: 0.75rem;
+  line-height: 1.5;
+
+  p {
+    margin: 0;
+  }
+}
+
+.contact {
+  font-family: var(--pr-font-mono);
+  color: var(--pr-ink);
+}
+
+.source {
+  white-space: nowrap;
+}

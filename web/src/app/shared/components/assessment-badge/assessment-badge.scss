@@ -1,0 +1,39 @@
+:host {
+  display: inline-flex;
+}
+.assessment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 7px 1px 6px;
+  border-radius: var(--pr-radius-tag);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pr-ink);
+  white-space: nowrap;
+}
+.assessment-badge.is-compact {
+  padding: 0 6px 0 5px;
+}
+i {
+  font-size: 0.75rem;
+}
+[data-tone='critical'] {
+  background: var(--pr-status-critical-wash);
+}
+[data-tone='critical'] i {
+  color: var(--pr-status-critical);
+}
+[data-tone='good'] {
+  background: var(--pr-status-good-wash);
+}
+[data-tone='good'] i {
+  color: var(--pr-status-good);
+}
+[data-tone='neutral'] {
+  background: var(--pr-status-neutral-wash);
+}
+[data-tone='neutral'] i {
+  color: var(--pr-ink-secondary);
+}

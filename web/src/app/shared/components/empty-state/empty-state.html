@@ -1,0 +1,8 @@
+<section class="empty-state pr-card" data-testid="empty-state">
+  <span class="icon-ring" aria-hidden="true"><i [class]="icon()"></i></span>
+  <h2>{{ heading() }}</h2>
+  @if (message()) {
+    <p class="muted">{{ message() }}</p>
+  }
+  <div class="actions"><ng-content /></div>
+</section>

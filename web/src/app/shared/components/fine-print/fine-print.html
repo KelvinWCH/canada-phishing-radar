@@ -1,0 +1,26 @@
+<footer class="fine-print" data-testid="fine-print">
+  <p data-testid="suspected-notice">
+    Every name here is suspected, never confirmed. An independent project, not affiliated with any
+    brand, regulator or source named.
+    @if (contact; as address) {
+      Corrections: <span class="contact" data-testid="corrections-contact">{{ address }}</span>
+    }
+  </p>
+  @if (manifest.value(); as data) {
+    @if (data.sources.length > 0) {
+      <p class="sources" data-testid="data-sources">
+        Data:
+        @for (source of data.sources; track source.id; let last = $last) {
+          <span class="source"
+            ><app-external-link [url]="source.url" kind="source-page" [label]="source.name" /> ({{
+              source.license
+            }})</span
+          >
+          @if (!last) {
+            <span aria-hidden="true"> · </span>
+          }
+        }
+      </p>
+    }
+  }
+</footer>

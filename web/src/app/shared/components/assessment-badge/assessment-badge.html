@@ -1,0 +1,10 @@
+<span
+  class="assessment-badge"
+  [attr.data-outcome]="outcome()"
+  [attr.data-tone]="presentation().tone"
+  [class.is-compact]="isCompact()"
+  data-testid="assessment-badge"
+>
+  <i [class]="presentation().icon" aria-hidden="true"></i>
+  <span>{{ presentation().label }}</span>
+</span>
