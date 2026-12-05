@@ -1,0 +1,16 @@
+<header class="page-header">
+  <div class="title-block">
+    @if (kicker(); as kickerText) {
+      <p class="pr-kicker">{{ kickerText }}</p>
+    }
+    <ng-content select="[eyebrow]" />
+    <h1>{{ title() }}</h1>
+    @if (subtitle()) {
+      <p class="subtitle">{{ subtitle() }}</p>
+    }
+    <ng-content select="[meta]" />
+  </div>
+  <div class="actions">
+    <ng-content />
+  </div>
+</header>

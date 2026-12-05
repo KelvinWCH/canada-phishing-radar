@@ -1,0 +1,38 @@
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--pr-space-3) var(--pr-space-5);
+  margin: var(--pr-space-2) 0 var(--pr-space-5);
+}
+.title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.subtitle {
+  color: var(--pr-ink-secondary);
+  font-size: 0.9375rem;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+h1 {
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pr-space-2);
+}
+.actions:empty {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .page-header {
+    margin-top: 0;
+    margin-bottom: var(--pr-space-6);
+  }
+}

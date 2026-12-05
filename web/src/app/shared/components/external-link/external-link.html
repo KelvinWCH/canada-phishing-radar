@@ -1,0 +1,48 @@
+@if (safeUrl(); as url) {
+  @switch (appearance()) {
+    @case ('icon') {
+      <a
+        class="external-link is-icon"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerpolicy="no-referrer"
+        data-testid="external-link"
+        [attr.aria-label]="label() + ' (opens in a new tab)'"
+        [attr.title]="label()"
+        ><i [class]="icon() ?? 'pi pi-external-link'" aria-hidden="true"></i
+      ></a>
+    }
+    @case ('button') {
+      <a
+        class="external-link is-button"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerpolicy="no-referrer"
+        data-testid="external-link"
+      >
+        @if (icon(); as iconClass) {
+          <i [class]="iconClass" aria-hidden="true"></i>
+        }
+        <span class="button-label">{{ label() }}</span><span class="visually-hidden">
+          (opens in a new tab)</span
+        ></a
+      >
+    }
+    @default {
+      <a
+        class="external-link"
+        [href]="url"
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerpolicy="no-referrer"
+        data-testid="external-link"
+        >{{ label() }}<i class="pi pi-external-link" aria-hidden="true"></i
+        ><span class="visually-hidden"> (opens in a new tab)</span></a
+      >
+    }
+  }
+} @else if (appearance() !== 'icon') {
+  <span>{{ label() }}</span>
+}

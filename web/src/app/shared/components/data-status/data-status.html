@@ -1,0 +1,28 @@
+@if (manifest.hasValue()) {
+  <div class="data-status" [class.is-inline]="isInline()" data-testid="data-status">
+    @if (manifest.value().dataset_kind === 'synthetic-demo') {
+      <span class="demo-tag" pTooltip="Synthetic demo data: fictional brands and .test names">
+        <i class="pi pi-flag" aria-hidden="true"></i>Demo data
+      </span>
+    }
+    @if (status(); as current) {
+      <span
+        class="freshness"
+        [class.is-paused]="current.isPaused"
+        [pTooltip]="current.title"
+        data-testid="data-freshness"
+      >
+        @if (current.isPaused) {
+          <i class="pi pi-pause-circle" aria-hidden="true"></i>
+        }
+        {{ current.text }}
+      </span>
+    }
+  </div>
+} @else if (manifest.error()) {
+  <div class="data-status">
+    <span class="freshness is-stale"
+      ><i class="pi pi-exclamation-circle" aria-hidden="true"></i>No data</span
+    >
+  </div>
+}

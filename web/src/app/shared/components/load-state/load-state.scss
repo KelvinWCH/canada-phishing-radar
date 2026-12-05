@@ -1,0 +1,33 @@
+.load-error {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.load-error i {
+  color: var(--pr-status-critical);
+  font-size: 1.25rem;
+  margin-top: 2px;
+}
+.load-error h2 {
+  margin-bottom: 4px;
+}
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.skeleton-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.skeleton {
+  height: 140px;
+  border-radius: var(--pr-radius-large);
+  background: var(--pr-surface);
+  border: 1px solid var(--pr-border);
+  opacity: 0.6;
+}
+.skeleton.tall {
+  height: 96px;
+}
