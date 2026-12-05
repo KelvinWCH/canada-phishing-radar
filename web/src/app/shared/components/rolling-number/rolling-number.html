@@ -1,0 +1,9 @@
+@for (character of characters(); track character.place) {
+  @if (character.digit !== null) {
+    <span class="digit" [style.--digit]="character.digit" [style.--place]="character.place">{{
+      character.text
+    }}</span>
+  } @else {
+    <span class="mark">{{ character.text }}</span>
+  }
+}
