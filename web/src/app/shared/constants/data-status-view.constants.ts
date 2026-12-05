@@ -1,0 +1,1 @@
+export const PAUSED_AFTER_MILLISECONDS = 60 * 60 * 1000;

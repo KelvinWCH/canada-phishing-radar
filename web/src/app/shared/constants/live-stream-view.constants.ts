@@ -1,0 +1,3 @@
+export const LIVE_MINUTE_SLOT_COUNT = 60;
+export const LIVE_STALE_AFTER_MILLISECONDS = 120_000;
+export const MAX_LIVE_SIGHTING_ROWS = 5;
