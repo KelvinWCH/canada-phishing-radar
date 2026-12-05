@@ -1,0 +1,2 @@
+export const MAX_NETWORK_CANDIDATES = 1200;
+export const MAX_SIGNAL_SIGHTINGS = 12;
