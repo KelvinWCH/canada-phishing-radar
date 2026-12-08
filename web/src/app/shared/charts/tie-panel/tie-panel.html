@@ -1,0 +1,123 @@
+@let current = table();
+<section class="tie-panel" data-testid="tie-panel" [attr.aria-labelledby]="headingId">
+  <h3 class="tie-title" [id]="headingId">{{ title() }}</h3>
+  <p class="tie-summary">{{ summary() }}</p>
+
+  <div class="table-frame">
+    <table class="ties" data-testid="tie-table">
+      <caption class="visually-hidden">
+        Which names share which signals
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" class="corner">Name</th>
+          @for (signal of current.signals; track signal.id; let column = $index) {
+            <th
+              scope="col"
+              class="column-head"
+              [class.is-active]="column === activeColumn()"
+              [class.is-selected]="signal.id === selectedId()"
+            >
+              <button
+                type="button"
+                class="column-button"
+                [attr.aria-current]="signal.id === selectedId() ? 'true' : null"
+                [title]="columnLabel(signal)"
+                [attr.aria-label]="columnLabel(signal)"
+                (click)="nodeChosen.emit(signal.id)"
+                (pointerenter)="nodePreviewed.emit(signal.id)"
+                (pointerleave)="nodePreviewed.emit(null)"
+                (focus)="nodePreviewed.emit(signal.id)"
+                (blur)="nodePreviewed.emit(null)"
+              >
+                <i [class]="signalIcon(signal.signalKind)" aria-hidden="true"></i>
+                <span class="column-number" aria-hidden="true">{{ signal.number }}</span>
+              </button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (name of current.names; track name.id) {
+          <tr
+            data-testid="tie-row"
+            [class.starts-group]="name.startsGroup"
+            [class.is-active]="name.id === focusId()"
+            [class.is-selected]="name.id === selectedId()"
+          >
+            <th scope="row" class="row-head">
+              <button
+                type="button"
+                class="name-button"
+                [attr.aria-current]="name.id === selectedId() ? 'true' : null"
+                (click)="nodeChosen.emit(name.id)"
+                (pointerenter)="nodePreviewed.emit(name.id)"
+                (pointerleave)="nodePreviewed.emit(null)"
+                (focus)="nodePreviewed.emit(name.id)"
+                (blur)="nodePreviewed.emit(null)"
+              >
+                @if (name.riskLevel; as level) {
+                  <app-risk-badge [level]="level" [isGlyphOnly]="true" />
+                }
+                <span class="name-text"><app-suspected-text [value]="name.label" /></span>
+              </button>
+            </th>
+            @for (isShared of name.shares; track $index; let column = $index) {
+              <td
+                class="cell"
+                [class.is-shared]="isShared"
+                [class.is-active]="column === activeColumn()"
+              >
+                @if (isShared) {
+                  <span class="dot" aria-hidden="true"></span
+                  ><span class="visually-hidden">Shares signal {{ column + 1 }}</span>
+                } @else {
+                  <span class="dash" aria-hidden="true"></span
+                  ><span class="visually-hidden">Does not share signal {{ column + 1 }}</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="signals-title">The shared signals</h3>
+  <ol class="signal-list" data-testid="tie-signals">
+    @for (row of listedSignals(); track row.signal.id) {
+      @let signal = row.signal;
+      <li>
+        <button
+          type="button"
+          class="signal-row"
+          [class.is-active]="signal.id === focusId()"
+          [class.is-selected]="signal.id === selectedId()"
+          [attr.aria-current]="signal.id === selectedId() ? 'true' : null"
+          (click)="nodeChosen.emit(signal.id)"
+          (pointerenter)="nodePreviewed.emit(signal.id)"
+          (pointerleave)="nodePreviewed.emit(null)"
+          (focus)="nodePreviewed.emit(signal.id)"
+          (blur)="nodePreviewed.emit(null)"
+        >
+          <span class="column-number" aria-hidden="true">{{ signal.number ?? '·' }}</span>
+          <span class="signal-text">
+            <span class="signal-head">
+              <span class="signal-kind"
+                ><i [class]="signalIcon(signal.signalKind)" aria-hidden="true"></i
+                >{{ signalLabel(signal.signalKind) }}</span
+              >
+              <span class="signal-count">{{ namesText(signal.memberCount) }}</span>
+            </span>
+            <span class="signal-value pr-mono" [class.is-hash]="row.isHash">{{
+              signal.value
+            }}</span>
+            @if (row.meaning; as meaning) {
+              <span class="signal-meaning">{{ meaning }}</span>
+            }
+          </span>
+        </button>
+      </li>
+    }
+  </ol>
+</section>
