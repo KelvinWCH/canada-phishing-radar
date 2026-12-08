@@ -1,0 +1,117 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.spokes,
+.ties,
+.lit-links {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.spokes {
+  stroke: var(--pr-chart-axis);
+  stroke-width: 1;
+  opacity: 0.85;
+}
+
+.ties {
+  stroke: var(--pr-graph-signal);
+  stroke-width: 1.2;
+  opacity: 0.75;
+}
+
+.lit-links {
+  stroke: var(--pr-chart-ink);
+  stroke-width: 1.5;
+}
+
+.node {
+  vector-effect: non-scaling-stroke;
+}
+
+.candidate {
+  fill: var(--pr-risk-low);
+  stroke: var(--pr-chart-surface);
+  stroke-width: 1;
+
+  &[data-risk='high'] {
+    fill: var(--pr-risk-high);
+  }
+
+  &[data-risk='medium'] {
+    fill: var(--pr-risk-medium);
+  }
+}
+
+.sighting {
+  fill: var(--pr-chart-surface);
+  stroke: var(--pr-chart-ink);
+  stroke-width: 1.4;
+}
+
+.hub {
+  fill: color-mix(in srgb, var(--pr-chart-ink) 9%, var(--pr-chart-surface));
+  stroke: var(--pr-chart-ink);
+  stroke-width: 1.5;
+}
+
+.signal {
+  fill: var(--pr-chart-surface);
+  stroke: var(--pr-graph-signal);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.node[data-state='focus'] {
+  stroke: var(--pr-chart-ink);
+  stroke-width: 2.5;
+}
+
+.flow {
+  fill: none;
+  stroke: var(--pr-chart-ink);
+  stroke-linecap: round;
+  stroke-dasharray: 0.001 200;
+  stroke-dashoffset: 0;
+  opacity: 0;
+  animation: network-flow 2600ms linear infinite both;
+}
+
+@keyframes network-flow {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+
+  5% {
+    opacity: 0.95;
+  }
+
+  33% {
+    opacity: 0.95;
+  }
+
+  38% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -100;
+  }
+}

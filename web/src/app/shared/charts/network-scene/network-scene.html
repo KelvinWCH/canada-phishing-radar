@@ -1,0 +1,51 @@
+<svg class="scene" aria-hidden="true" focusable="false">
+  <g [attr.transform]="transform()">
+    @if (spokes()) {
+      <path class="spokes" [attr.d]="spokes()" />
+    }
+    @if (ties()) {
+      <path class="ties" [attr.d]="ties()" />
+    }
+    @if (litLinks()) {
+      <path class="lit-links" [attr.d]="litLinks()" />
+    }
+    @for (node of nodes(); track node.id) {
+      @if (node.diamond; as diamond) {
+        <path
+          class="node signal"
+          [attr.d]="diamond"
+          [attr.data-kind]="node.signalKind"
+          [attr.data-state]="nodeState(node.id)"
+          [attr.data-testid]="isMarked() ? 'network-node' : null"
+          [attr.data-node-kind]="isMarked() ? 'signal' : null"
+          [attr.data-id]="isMarked() ? node.id : null"
+        />
+      } @else {
+        <circle
+          class="node"
+          [class.hub]="node.kind === 'brand'"
+          [class.candidate]="node.kind === 'candidate'"
+          [class.sighting]="node.kind === 'sighting'"
+          [attr.cx]="node.x"
+          [attr.cy]="node.y"
+          [attr.r]="node.radius"
+          [attr.data-risk]="node.riskLevel"
+          [attr.data-state]="nodeState(node.id)"
+          [attr.data-testid]="isMarked() ? 'network-node' : null"
+          [attr.data-node-kind]="isMarked() ? node.kind : null"
+          [attr.data-id]="isMarked() ? node.id : null"
+          [attr.data-arrival]="isMarked() && isArrival(node.id) ? '' : null"
+        />
+      }
+    }
+    @for (flow of flows(); track flow.key) {
+      <path
+        class="flow"
+        pathLength="100"
+        [attr.d]="flow.path"
+        [attr.stroke-width]="flowWidth()"
+        [style.animation-delay.ms]="flow.delayMilliseconds"
+      />
+    }
+  </g>
+</svg>

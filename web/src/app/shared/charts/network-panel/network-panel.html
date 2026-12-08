@@ -1,0 +1,299 @@
+<ng-template #clearButton>
+  @if (isPinned()) {
+    @if (isMap()) {
+      <button
+        type="button"
+        class="close"
+        data-testid="network-details-close"
+        title="Close the details"
+        aria-label="Close the details"
+        (click)="cleared.emit()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    } @else {
+      <button type="button" class="clear" (click)="cleared.emit()">
+        <i class="pi pi-times" aria-hidden="true"></i><span>Clear</span>
+      </button>
+    }
+  }
+</ng-template>
+
+<div class="readout" aria-live="polite" data-testid="network-readout">
+  @let current = readout();
+  @if (isFocusOutside()) {
+    <section class="block">
+      <p class="readout-empty">
+        <i class="pi pi-minus-circle" aria-hidden="true"></i>
+        Not linked to any other name yet.
+      </p>
+    </section>
+  } @else if (current.kind === 'candidate') {
+    <section class="block is-focus">
+      <div class="block-head">
+        <p class="block-kind" role="heading" [attr.aria-level]="headingLevel()">
+          <i class="pi pi-globe" aria-hidden="true"></i>Candidate
+        </p>
+        <ng-container [ngTemplateOutlet]="clearButton" />
+      </div>
+      <p class="focus-name"><app-suspected-text [value]="current.label" /></p>
+      <div class="focus-facts">
+        @if (current.riskLevel; as level) {
+          <app-risk-badge [level]="level" [isCompact]="true" />
+        }
+        @if (current.riskScore !== null) {
+          <span class="fact" title="Model score"
+            >Score <strong>{{ formatScore(current.riskScore) }}</strong></span
+          >
+        }
+      </div>
+      <p class="readout-line">
+        @if (current.brandName; as brandName) {
+          {{ brandName }} lookalike ·
+        }
+        first seen {{ seenAgo(current.revealAt) }}
+      </p>
+      @if (topReasons().length > 0) {
+        <div class="reasons" data-testid="network-reasons">
+          <p class="reasons-title">Evidence</p>
+          <ul class="reason-list">
+            @for (reason of topReasons(); track $index) {
+              <li class="reason" [attr.data-tone]="reason.direction.tone">
+                <i [class]="reason.direction.icon" aria-hidden="true"></i>
+                <span class="reason-text"
+                  ><span class="visually-hidden">{{ reason.direction.label }}: </span>
+                  @if (reason.label; as label) {
+                    <strong>{{ label }}.</strong>&ngsp;
+                  }
+                  {{ reason.detail }}</span
+                >
+              </li>
+            }
+          </ul>
+          @if (moreReasonCount() > 0) {
+            <p class="reasons-more">+{{ formatCount(moreReasonCount()) }} more</p>
+          }
+        </div>
+      }
+      <div class="readout-actions">
+        <a
+          class="pr-button"
+          data-testid="network-open-record"
+          [class.is-primary]="isMap()"
+          [routerLink]="['/candidates', current.id]"
+          >Full details <i class="pi pi-arrow-right" aria-hidden="true"></i
+        ></a>
+      </div>
+    </section>
+
+    @if (!hasTieTable()) {
+      <section class="block">
+        <p class="block-title" role="heading" [attr.aria-level]="headingLevel()">What it shares</p>
+        @if (current.signals.length > 0) {
+          <ul class="shares" aria-label="What it shares">
+            @for (shared of current.signals; track shared.id) {
+              <li>
+                <button type="button" class="share" (click)="nodeChosen.emit(shared.id)">
+                  <span class="share-kind"
+                    ><i [class]="signalIcon(shared.signalKind)" aria-hidden="true"></i
+                    >{{ signalKindLabel(shared.signalKind) }}</span
+                  >
+                  <span class="share-count">with {{ othersText(shared.memberCount) }}</span>
+                  <span class="share-value pr-mono">{{
+                    signalValue(shared.signalKind, shared.label)
+                  }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="readout-empty">
+            <i class="pi pi-minus-circle" aria-hidden="true"></i>
+            Not tied to any other name yet.
+          </p>
+        }
+      </section>
+
+      @if (current.linked.length > 0) {
+        <section class="block">
+          <p class="block-title" role="heading" [attr.aria-level]="headingLevel()">
+            Names tied to it
+            <span class="title-note">· {{ formatCount(current.linkedCount) }}</span>
+          </p>
+          <ul class="linked-list" aria-label="Linked domains">
+            @for (linked of current.linked; track linked.id) {
+              <li>
+                <a class="linked" [routerLink]="['/candidates', linked.id]">
+                  @if (linked.riskLevel; as level) {
+                    <app-risk-badge [level]="level" [isGlyphOnly]="true" />
+                  }
+                  <app-suspected-text [value]="linked.label" />
+                </a>
+              </li>
+            }
+            @if (current.linkedCount > current.linked.length) {
+              <li class="more">
+                +{{ formatCount(current.linkedCount - current.linked.length) }} more
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  } @else if (current.kind === 'sighting') {
+    <section class="block is-focus">
+      <div class="block-head">
+        <p class="block-kind" role="heading" [attr.aria-level]="headingLevel()">
+          <i class="pi pi-wave-pulse" aria-hidden="true"></i>Just seen
+        </p>
+        <ng-container [ngTemplateOutlet]="clearButton" />
+      </div>
+      <p class="focus-name"><app-suspected-text [value]="current.label" /></p>
+      <p class="readout-line">
+        @if (current.brandName; as brandName) {
+          {{ brandName }} lookalike ·
+        }
+        {{ matchKindLabel(current.matchKind) }} · seen {{ sightingAgo(current.seenAt) }}
+      </p>
+      <p class="readout-empty" data-testid="network-sighting-note">
+        <i class="pi pi-clock" aria-hidden="true"></i>
+        Just flagged; scored at the next publish.
+      </p>
+    </section>
+  } @else if (current.kind === 'brand') {
+    <section class="block is-focus">
+      <div class="block-head">
+        <p class="block-kind" role="heading" [attr.aria-level]="headingLevel()">
+          <i class="pi pi-building" aria-hidden="true"></i>Brand
+        </p>
+        <ng-container [ngTemplateOutlet]="clearButton" />
+      </div>
+      <p class="focus-name">{{ current.label }}</p>
+      <p class="readout-line">
+        {{ candidatesText(current.candidateCount) }} · {{ formatCount(current.highCount) }} high
+        risk · {{ formatCount(current.linkedCount) }} tied to others
+        @if (current.sightingCount > 0) {
+          · {{ formatCount(current.sightingCount) }} just seen
+        }
+      </p>
+    </section>
+    @if (current.members.length > 0) {
+      <section class="block">
+        <p class="block-title" role="heading" [attr.aria-level]="headingLevel()">
+          Its highest scores
+        </p>
+        <ul class="linked-list" aria-label="Its highest scores">
+          @for (member of current.members; track member.id) {
+            <li>
+              <a class="linked" [routerLink]="['/candidates', member.id]">
+                @if (member.riskLevel; as level) {
+                  <app-risk-badge [level]="level" [isGlyphOnly]="true" />
+                }
+                <app-suspected-text [value]="member.label" />
+              </a>
+            </li>
+          }
+          @if (current.candidateCount > current.members.length) {
+            <li class="more">
+              +{{ formatCount(current.candidateCount - current.members.length) }} more
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else if (current.kind === 'signal') {
+    @let parts = signalParts(current.signalKind, current.label);
+    <section class="block is-focus">
+      <div class="block-head">
+        <p class="block-kind" role="heading" [attr.aria-level]="headingLevel()">
+          <i class="pi pi-share-alt" aria-hidden="true"></i>Shared signal
+        </p>
+        <ng-container [ngTemplateOutlet]="clearButton" />
+      </div>
+      <p class="focus-name signal-name">
+        <i [class]="signalIcon(current.signalKind)" aria-hidden="true"></i
+        >{{ signalKindLabel(current.signalKind) }}
+      </p>
+      @if (parts) {
+        <dl class="value-parts" data-testid="network-signal-parts">
+          @for (part of parts; track part.label) {
+            <div class="value-part">
+              <dt>{{ part.label }}</dt>
+              <dd class="pr-mono">{{ part.value }}</dd>
+            </div>
+          }
+        </dl>
+      } @else {
+        <p class="signal-value pr-mono" data-testid="network-signal-value">
+          {{ signalValue(current.signalKind, current.label) }}
+        </p>
+      }
+      @if (signalMeaning(current.signalKind); as meaning) {
+        <p class="meaning">{{ meaning }}</p>
+      }
+    </section>
+    @if (!hasTieTable()) {
+      <section class="block">
+        <p class="block-title" role="heading" [attr.aria-level]="headingLevel()">
+          Shared by {{ candidatesText(current.memberCount) }}
+        </p>
+        <ul class="linked-list" aria-label="Candidates sharing it">
+          @for (member of current.members; track member.id) {
+            <li>
+              <a class="linked" [routerLink]="['/candidates', member.id]">
+                @if (member.riskLevel; as level) {
+                  <app-risk-badge [level]="level" [isGlyphOnly]="true" />
+                }
+                <app-suspected-text [value]="member.label" />
+              </a>
+            </li>
+          }
+          @if (current.memberCount > current.members.length) {
+            <li class="more">
+              +{{ formatCount(current.memberCount - current.members.length) }} more
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else if (!isMap()) {
+    <p class="summary" data-testid="network-summary">
+      <strong>{{ formatCount(current.candidateCount) }}</strong>
+      {{ current.candidateCount === 1 ? 'domain' : 'domains' }} across
+      <strong>{{ formatCount(current.brandCount) }}</strong>
+      {{ current.brandCount === 1 ? 'brand' : 'brands' }}, tied by
+      <strong>{{ formatCount(current.signalCount) }}</strong> shared
+      {{ current.signalCount === 1 ? 'signal' : 'signals' }}
+    </p>
+    @if (current.omittedCount > 0) {
+      <p class="readout-line">
+        Showing the highest scores; {{ formatCount(current.omittedCount) }} more are left out.
+      </p>
+    }
+    @if (current.topSignals.length > 0) {
+      <section class="block">
+        <p class="block-title" role="heading" [attr.aria-level]="headingLevel()">Most shared</p>
+        <ul class="shares" aria-label="Most shared">
+          @for (shared of current.topSignals; track shared.id) {
+            <li>
+              <button type="button" class="share" (click)="nodeChosen.emit(shared.id)">
+                <span class="share-kind"
+                  ><i [class]="signalIcon(shared.signalKind)" aria-hidden="true"></i
+                  >{{ signalKindLabel(shared.signalKind) }}</span
+                >
+                <span class="share-count">{{ candidatesText(shared.memberCount) }}</span>
+                <span class="share-value pr-mono">{{
+                  signalValue(shared.signalKind, shared.label)
+                }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    <p class="readout-empty hint" data-testid="network-hint">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      {{ emptyHint() }}
+    </p>
+  }
+</div>
