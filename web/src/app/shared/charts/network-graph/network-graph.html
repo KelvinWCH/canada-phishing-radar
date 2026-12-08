@@ -1,0 +1,489 @@
+<div
+  class="graph"
+  [class.is-map]="isMap()"
+  [class.is-wide-map]="isWideMap()"
+  [class.is-panel-closed]="isPanelClosed()"
+  [class.has-details]="hasDetails()"
+>
+  <div class="stage-column">
+    <div
+      class="stage-frame"
+      [style.height.px]="isMap() ? null : height()"
+      [attr.data-reveal]="revealState()"
+    >
+      <div
+        #stage
+        class="stage"
+        data-testid="network-graph"
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="stageLabel()"
+        [attr.data-zoom]="camera().zoom.toFixed(2)"
+        [attr.data-node-count]="sceneNodes().length"
+        [class.is-zoomed]="!isAtRest()"
+        [class.is-over-node]="hoveredId() !== null"
+        [class.is-panning]="isPanning()"
+        [class.is-dragging]="draggedId() !== null"
+        [class.has-focus]="lit() !== null"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerCancel($event)"
+        (pointerleave)="onPointerLeave()"
+        (wheel)="onWheel($event)"
+        (dblclick)="onDoubleClick($event)"
+        (keydown)="onStageKeydown($event)"
+      >
+        <div
+          class="grid"
+          aria-hidden="true"
+          [style.background-size]="gridStyle().size"
+          [style.transform]="gridStyle().transform"
+        ></div>
+        <div class="scene-layer" aria-hidden="true" [style.transform]="sceneShiftText()">
+          <app-network-scene
+            class="base"
+            [class.is-dimmed]="lit() !== null"
+            [nodes]="sceneNodes()"
+            [transform]="drawnTransformText()"
+            [spokes]="linkPaths().spokes"
+            [ties]="linkPaths().ties"
+            [isMarked]="true"
+            [lit]="lit()"
+            [arrivalIds]="arrivalIds()"
+          />
+          @if (lit() !== null) {
+            <app-network-scene
+              class="lit"
+              [nodes]="litNodes()"
+              [transform]="drawnTransformText()"
+              [litLinks]="litLinkPath()"
+              [lit]="lit()"
+              [flows]="flows()"
+              [flowWidth]="flowWidth()"
+            />
+          }
+          @if (pulseRings().length > 0) {
+            <div class="pulses" [class.is-hidden]="lit() !== null">
+              @for (ring of pulseRings(); track ring.id) {
+                <span
+                  class="pulse"
+                  [class.is-arrival]="ring.isArrival"
+                  [attr.data-risk]="ring.riskLevel"
+                  [style.left.px]="ring.left"
+                  [style.top.px]="ring.top"
+                  [style.width.px]="ring.diameter"
+                  [style.height.px]="ring.diameter"
+                  [style.animation-delay.ms]="ring.delayMilliseconds"
+                ></span>
+              }
+            </div>
+          }
+        </div>
+        <div class="overlay">
+          @for (label of hubLabels(); track label.id) {
+            <span
+              class="hub-badge"
+              aria-hidden="true"
+              data-testid="network-hub-badge"
+              [attr.data-state]="nodeState(label.id)"
+              [style.translate]="label.badgeTranslate"
+              [style.width.px]="label.badgeSize"
+              [style.height.px]="label.badgeSize"
+              [style.font-size.px]="label.monogramSize"
+              ><app-brand-logo
+                [brandId]="label.brandId"
+                [fallback]="label.monogramSize > 0 ? label.monogram : ''"
+            /></span>
+          }
+          @for (label of hubLabels(); track label.id) {
+            <button
+              type="button"
+              class="hub-label"
+              data-testid="network-hub-label"
+              [class.is-crowded]="label.isCrowded"
+              [attr.data-state]="nodeState(label.id)"
+              [style.translate]="label.translate"
+              [attr.aria-pressed]="selectedId() === label.id"
+              (click)="selectNode(label.id)"
+              (pointerenter)="onLabelEnter(label.id)"
+              (pointerleave)="onLabelLeave(label.id)"
+              (focus)="onLabelEnter(label.id)"
+              (blur)="onLabelLeave(label.id)"
+            >
+              {{ label.text }}
+              <span class="hub-count"
+                >{{ label.countText
+                }}<span class="visually-hidden"> {{ label.countNoun }}</span></span
+              >
+            </button>
+          }
+          @if (chip(); as chip) {
+            <div
+              class="chip"
+              data-testid="network-chip"
+              aria-hidden="true"
+              [class.is-flipped]="chip.isFlipped"
+              [style.translate]="chip.translate"
+            >
+              @if (chip.kind === 'candidate') {
+                @if (chip.riskLevel; as level) {
+                  <app-risk-badge [level]="level" [isGlyphOnly]="true" />
+                }
+                <app-suspected-text [value]="chip.label" />
+                @if (chip.riskScore !== null) {
+                  <span class="chip-meta">{{ formatScore(chip.riskScore) }}</span>
+                }
+              } @else if (chip.kind === 'sighting') {
+                <span class="ring-glyph" aria-hidden="true"></span>
+                <app-suspected-text [value]="chip.label" />
+                <span class="chip-meta">not scored yet</span>
+              } @else {
+                <i [class]="signalIcon(chip.signalKind)"></i>
+                <span class="chip-value pr-mono">{{
+                  signalValue(chip.signalKind, chip.label)
+                }}</span>
+                <span class="chip-meta">{{ candidatesText(chip.memberCount) }}</span>
+              }
+            </div>
+          }
+          @if (callout(); as callout) {
+            <div
+              class="chip callout"
+              data-testid="network-callout"
+              aria-hidden="true"
+              [class.is-flipped]="callout.isFlipped"
+              [style.translate]="callout.translate"
+            >
+              <span class="pr-kicker">Just seen</span>
+              <app-suspected-text [value]="callout.label" />
+              <span class="chip-meta">{{ callout.brandName }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (!isWideMap()) {
+        <div class="status">
+          @if (updatedText(); as updated) {
+            <span class="updated">{{ updated }}</span>
+          }
+          @if (arrivalIds().size > 0) {
+            <span class="arrivals" role="status" data-testid="network-arrivals"
+              >+{{ formatCount(arrivalIds().size) }} new</span
+            >
+          }
+        </div>
+      }
+
+      <div class="toolbar" role="group" aria-label="View">
+        <button
+          type="button"
+          class="control"
+          title="Zoom in"
+          aria-label="Zoom in"
+          [disabled]="isAtMaxZoom()"
+          (click)="zoomBy(zoomStep)"
+        >
+          <i class="pi pi-plus" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="control"
+          title="Zoom out"
+          aria-label="Zoom out"
+          [disabled]="isAtMinZoom()"
+          (click)="zoomBy(1 / zoomStep)"
+        >
+          <i class="pi pi-minus" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="control"
+          title="Show the whole network"
+          aria-label="Show the whole network"
+          (click)="resetView()"
+        >
+          <i class="pi pi-home" aria-hidden="true"></i>
+        </button>
+        <span class="toolbar-rule" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="control"
+          title="Replay how the network grew"
+          aria-label="Replay how the network grew"
+          data-testid="network-replay"
+          [disabled]="network().candidateCount === 0 || isReplayOpen()"
+          (click)="startReplay()"
+        >
+          <i class="pi pi-history" aria-hidden="true"></i>
+        </button>
+        @if (isMap()) {
+          @if (canFullscreen) {
+            <button
+              type="button"
+              class="control"
+              data-testid="network-fullscreen"
+              [title]="isFullscreen() ? 'Leave full screen' : 'Full screen'"
+              [attr.aria-label]="isFullscreen() ? 'Leave full screen' : 'Full screen'"
+              (click)="toggleFullscreen()"
+            >
+              <i
+                class="pi"
+                aria-hidden="true"
+                [class.pi-expand]="!isFullscreen()"
+                [class.pi-window-minimize]="isFullscreen()"
+              ></i>
+            </button>
+          }
+        } @else {
+          <a
+            class="control"
+            routerLink="/"
+            title="Open the full map"
+            aria-label="Open the full map"
+            data-testid="network-open-map"
+            [queryParams]="mapQueryParams()"
+          >
+            <i class="pi pi-window-maximize" aria-hidden="true"></i>
+          </a>
+        }
+      </div>
+
+      @if (isReplayOpen()) {
+        <div class="replay" data-testid="network-replay-bar">
+          <button
+            type="button"
+            class="control"
+            [attr.aria-label]="
+              revealState() === 'replaying' ? 'Pause the replay' : 'Play the replay'
+            "
+            (click)="toggleReplay()"
+          >
+            <i
+              class="pi"
+              aria-hidden="true"
+              [class.pi-pause]="revealState() === 'replaying'"
+              [class.pi-play]="revealState() !== 'replaying'"
+            ></i>
+          </button>
+          <input
+            type="range"
+            class="scrubber"
+            min="0"
+            max="1000"
+            aria-label="Replay position"
+            data-testid="network-scrubber"
+            [value]="replayStep().toString()"
+            (input)="onScrub($event)"
+          />
+          <span class="replay-time">{{ replayTimeText() }}</span>
+          <span class="replay-count" data-testid="network-replay-count"
+            >{{ formatCount(revealedCount()) }} of {{ formatCount(network().candidateCount) }}</span
+          >
+          <button
+            type="button"
+            class="control"
+            title="Close the replay"
+            aria-label="Close the replay"
+            (click)="stopReplay()"
+          >
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        </div>
+      }
+
+      @if (isGuideShown()) {
+        <div class="map-guide" data-testid="map-guide">
+          <svg class="map-guide-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path d="M5 2.5v13.2l3.4-3.1 2.3 5.1 2.4-1.1-2.3-5h4.6z" />
+          </svg>
+          <p class="map-guide-text">
+            <strong>Each dot is a flagged site.</strong>&ngsp;<span class="on-mouse">Click</span
+            ><span class="on-touch">Tap</span> one to see why.
+          </p>
+          <button
+            type="button"
+            class="map-guide-close"
+            title="Hide this tip"
+            aria-label="Hide this tip"
+            (click)="isGuideClosed.set(true)"
+          >
+            <i class="pi pi-times" aria-hidden="true"></i>
+          </button>
+        </div>
+      }
+
+      @if (isWheelHintShown()) {
+        <p class="wheel-hint" aria-hidden="true">Click the network, then scroll to zoom</p>
+      }
+
+      @if (network().candidateCount === 0) {
+        <p class="empty">No candidates to show yet.</p>
+      }
+    </div>
+  </div>
+
+  @if (isMap()) {
+    <div class="side" data-testid="network-side">
+      <div class="map-head">
+        <div class="map-title-block">
+          <h1 class="map-title">{{ heading() }}</h1>
+          <p class="map-summary" data-testid="network-map-summary">{{ summaryText() }}</p>
+        </div>
+        <button
+          type="button"
+          class="control map-toggle"
+          data-testid="network-panel-toggle"
+          [attr.aria-expanded]="!isPanelClosed()"
+          [attr.aria-controls]="panelBodyId"
+          [attr.aria-label]="isPanelClosed() ? 'Show the panel' : 'Hide the panel'"
+          [title]="isPanelClosed() ? 'Show the panel' : 'Hide the panel'"
+          (click)="togglePanel()"
+        >
+          <i
+            class="pi"
+            aria-hidden="true"
+            [class.pi-chevron-down]="isPanelClosed()"
+            [class.pi-chevron-up]="!isPanelClosed()"
+          ></i>
+        </button>
+      </div>
+      <div class="side-body" [id]="panelBodyId" [hidden]="isPanelClosed()">
+        @if (!isWideMap() && selectedId() !== null) {
+          <ng-container [ngTemplateOutlet]="details" />
+        } @else {
+          <p class="map-hint" data-testid="network-hint">{{ emptyHint() }}</p>
+          <app-map-explorer
+            [network]="network()"
+            [scope]="scope()"
+            [selectedId]="selectedId()"
+            (scopeChange)="setScope($event)"
+            (nodeChosen)="focusNode($event)"
+            (nodePreviewed)="hoveredId.set($event)"
+          />
+        }
+      </div>
+    </div>
+
+    @if (hasDetails()) {
+      <aside class="details" data-testid="network-details" aria-label="Details of the selection">
+        <ng-container [ngTemplateOutlet]="details" />
+      </aside>
+    }
+
+    <section class="band" data-testid="network-band" [attr.aria-labelledby]="bandHeadingId">
+      <div class="band-head">
+        <h2 class="band-title" [id]="bandHeadingId">Newest names</h2>
+      </div>
+      <ol class="band-list" data-testid="network-newest" (wheel)="onBandWheel($event)">
+        @for (row of newestRows(); track row.id) {
+          <li>
+            <button
+              type="button"
+              class="band-item"
+              data-testid="network-newest-item"
+              [attr.aria-pressed]="selectedId() === row.id"
+              (click)="focusNode(row.id)"
+              (pointerenter)="onLabelEnter(row.id)"
+              (pointerleave)="onLabelLeave(row.id)"
+              (focus)="onLabelEnter(row.id)"
+              (blur)="onLabelLeave(row.id)"
+            >
+              @if (row.riskLevel; as level) {
+                <app-risk-badge [level]="level" [isCompact]="true" />
+              }
+              <span class="band-text">
+                <span class="band-name"><app-suspected-text [value]="row.label" /></span>
+                <span class="band-meta">
+                  @if (row.brandName; as brandName) {
+                    {{ brandName }} ·
+                  }
+                  {{ row.seenAgo }}</span
+                >
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="band-empty">No names published yet.</li>
+        }
+      </ol>
+      <div class="band-status">
+        @if (liveStatus(); as stream) {
+          <p class="band-live" data-testid="network-live-status" [attr.data-state]="stream.kind">
+            <i
+              class="pi"
+              aria-hidden="true"
+              [class.pi-wave-pulse]="stream.kind === 'live'"
+              [class.pi-pause-circle]="stream.kind === 'paused'"
+              [class.pi-clock]="stream.kind === 'connecting'"
+            ></i>
+            @if (rateParts(); as rate) {
+              <span
+                >{{ rate.before
+                }}<app-rolling-number [text]="rate.number" inViewRootMargin="0px" />{{
+                  rate.after
+                }}</span
+              >
+            } @else if (stream.kind === 'live') {
+              <span>Certificate stream live</span>
+            } @else {
+              <span>{{ stream.text }}</span>
+            }
+          </p>
+        }
+        <p class="band-updated">
+          @if (updatedText(); as updated) {
+            <span class="band-updated-text">{{ updated }}</span>
+          }
+          @if (arrivalIds().size > 0) {
+            <span class="arrivals" role="status" data-testid="network-arrivals"
+              >+{{ formatCount(arrivalIds().size) }} new</span
+            >
+          }
+        </p>
+      </div>
+    </section>
+  } @else {
+    <div class="side" data-testid="network-side">
+      <app-network-panel
+        [network]="network()"
+        [readout]="readout()"
+        [assessment]="readoutAssessment()"
+        [isFocusOutside]="isFocusOutside()"
+        [isPinned]="isPinned()"
+        [publishedAt]="publishedAt()"
+        [emptyHint]="emptyHint()"
+        (cleared)="clearSelection()"
+        (nodeChosen)="focusNode($event)"
+        (nodePreviewed)="hoveredId.set($event)"
+      />
+    </div>
+  }
+</div>
+
+<ng-template #details>
+  <app-network-panel
+    [network]="network()"
+    [readout]="readout()"
+    [assessment]="readoutAssessment()"
+    [isFocusOutside]="isFocusOutside()"
+    [isPinned]="isPinned()"
+    [isMap]="true"
+    [hasTieTable]="shownTieTable() !== null"
+    [publishedAt]="publishedAt()"
+    [emptyHint]="emptyHint()"
+    (cleared)="clearSelection()"
+    (nodeChosen)="focusNode($event)"
+    (nodePreviewed)="hoveredId.set($event)"
+  />
+  @if (shownTieTable(); as table) {
+    <app-tie-panel
+      [table]="table"
+      [selectedId]="selectedId()"
+      [focusId]="focusId()"
+      (nodeChosen)="focusNode($event)"
+      (nodePreviewed)="hoveredId.set($event)"
+    />
+  }
+</ng-template>

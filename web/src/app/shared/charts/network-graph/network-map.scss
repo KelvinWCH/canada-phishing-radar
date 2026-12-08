@@ -1,0 +1,449 @@
+:host(.is-map) {
+  --map-edge: 12px;
+  --map-band-height: 64px;
+  --map-panel-width: 360px;
+  --map-details-width: 360px;
+
+  height: 100%;
+}
+
+:host(:fullscreen) {
+  background: var(--pr-chart-surface);
+}
+
+.graph.is-map {
+  position: relative;
+  display: block;
+  height: 100%;
+
+  .stage-column {
+    position: absolute;
+    inset: 0 0 var(--map-band-height);
+  }
+
+  .stage-frame {
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .stage {
+    touch-action: none;
+    overscroll-behavior: none;
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 3px var(--pr-focus);
+    }
+  }
+
+  .toolbar {
+    top: auto;
+    right: var(--map-edge);
+    bottom: var(--map-edge);
+    padding: 4px;
+    border-radius: var(--pr-radius);
+  }
+
+  .toolbar-rule {
+    height: 18px;
+  }
+
+  .control {
+    width: 34px;
+    height: 34px;
+
+    i {
+      font-size: 0.8125rem;
+    }
+  }
+
+  &.is-wide-map .map-guide {
+    left: calc(
+      var(--map-panel-width) + var(--map-edge) + (100% - var(--map-panel-width) - var(--map-edge)) /
+        2
+    );
+    max-width: calc(100% - var(--map-panel-width) - var(--map-edge) * 3);
+  }
+
+  .replay {
+    right: calc(var(--map-edge) * 2 + 200px);
+    bottom: var(--map-edge);
+    left: calc(var(--map-panel-width) + var(--map-edge) * 2);
+  }
+
+  .side,
+  .details {
+    position: absolute;
+    z-index: 6;
+    border-radius: var(--pr-radius-large);
+    background: var(--pr-surface);
+    box-shadow:
+      0 0 0 1px var(--pr-border),
+      var(--pr-shadow);
+  }
+
+  .side {
+    top: var(--map-edge);
+    bottom: calc(var(--map-band-height) + var(--map-edge));
+    left: var(--map-edge);
+    display: flex;
+    flex-direction: column;
+    width: var(--map-panel-width);
+    overflow: hidden;
+  }
+
+  &.is-panel-closed .side {
+    bottom: auto;
+  }
+
+  .side-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 18px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      linear-gradient(var(--pr-surface) 30%, transparent) top / 100% 32px no-repeat local,
+      linear-gradient(transparent, var(--pr-surface) 70%) bottom / 100% 32px no-repeat local,
+      radial-gradient(
+          farthest-side at 50% 0,
+          color-mix(in srgb, var(--pr-ink) 14%, transparent),
+          transparent
+        )
+        top / 100% 10px no-repeat scroll,
+      radial-gradient(
+          farthest-side at 50% 100%,
+          color-mix(in srgb, var(--pr-ink) 14%, transparent),
+          transparent
+        )
+        bottom / 100% 10px no-repeat scroll;
+  }
+
+  .details {
+    top: var(--map-edge);
+    right: var(--map-edge);
+    bottom: calc(var(--map-band-height) + var(--map-edge) * 2 + 42px);
+    width: var(--map-details-width);
+    padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: map-details-in 200ms var(--pr-ease-out) both;
+  }
+
+  .details app-tie-panel {
+    margin-top: 6px;
+    padding-top: 20px;
+    border-top: 1px solid var(--pr-border);
+  }
+
+  .side-body app-tie-panel {
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--pr-border);
+  }
+}
+
+@keyframes map-details-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+.map-head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 12px 16px 18px;
+}
+
+.map-title-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.map-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.map-summary {
+  margin: 6px 0 0;
+  color: var(--pr-ink-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-toggle {
+  flex: none;
+}
+
+.map-hint {
+  margin: 0 0 22px;
+  color: var(--pr-ink);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.band {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  align-items: stretch;
+  height: var(--map-band-height);
+  border-top: 1px solid var(--pr-border);
+  background: var(--pr-surface);
+}
+
+.band-head {
+  display: grid;
+  flex: none;
+  align-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: calc(var(--map-panel-width) + var(--map-edge));
+  padding: 0 16px 0 calc(var(--map-edge) + 16px);
+}
+
+.band-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.band-list {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 8px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 8px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.band-list > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.band-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border: 1px solid var(--pr-border);
+  border-radius: var(--pr-radius);
+  background: var(--pr-surface);
+  color: var(--pr-ink);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-pressed='true'] {
+    border-color: var(--pr-border-strong);
+    background: var(--pr-accent-wash);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pr-focus);
+    outline-offset: 1px;
+  }
+}
+
+.band-text {
+  display: grid;
+}
+
+.band-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.band-meta {
+  color: var(--pr-ink-secondary);
+  font-size: 0.75rem;
+}
+
+.band-empty {
+  color: var(--pr-ink-secondary);
+  font-size: 0.8125rem;
+}
+
+.band-status {
+  display: grid;
+  flex: none;
+  align-content: center;
+  justify-items: end;
+  gap: 2px;
+  padding: 0 calc(var(--map-edge) + 8px) 0 16px;
+  border-left: 1px solid var(--pr-border);
+  font-size: 0.75rem;
+}
+
+.band-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--pr-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  i {
+    color: var(--pr-accent);
+    font-size: 0.8125rem;
+  }
+
+  &[data-state='paused'] i,
+  &[data-state='connecting'] i {
+    color: var(--pr-ink-secondary);
+  }
+}
+
+.band-updated {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--pr-ink-secondary);
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// The site header already says when the scores were updated, except in full screen.
+@media (min-width: 1280px) {
+  :host(:not(:fullscreen)) .band-updated-text {
+    display: none;
+  }
+}
+
+@container network-graph (min-width: 1200px) {
+  .graph.is-map {
+    --map-details-width: 400px;
+  }
+}
+
+@container network-graph (max-width: 760px) {
+  .graph.is-map {
+    .stage-column {
+      inset: 0;
+    }
+
+    .side {
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: auto;
+      max-height: 62%;
+      border-radius: 16px 16px 0 0;
+    }
+
+    &.is-panel-closed .side {
+      bottom: 0;
+    }
+
+    // Closed, the sheet keeps to its title so it stays as short as the map's inset expects; the
+    // tip sits just above it, and hides while the open sheet would cover it.
+    &.is-panel-closed .map-summary {
+      display: none;
+    }
+
+    &:not(.is-panel-closed) .map-guide {
+      display: none;
+    }
+
+    .map-head {
+      min-height: 76px;
+      padding: 12px 10px 10px 16px;
+    }
+
+    .toolbar {
+      top: var(--map-edge);
+      right: 10px;
+      bottom: auto;
+      flex-direction: column;
+    }
+
+    .toolbar-rule {
+      width: 18px;
+      height: 1px;
+      margin: 3px 0;
+    }
+
+    .replay {
+      right: 10px;
+      bottom: 86px;
+      left: 10px;
+    }
+
+    .map-guide {
+      top: auto;
+      right: 10px;
+      bottom: 86px;
+      left: 10px;
+      width: auto;
+      max-width: none;
+      transform: none;
+    }
+
+    .band {
+      top: var(--map-edge);
+      right: auto;
+      bottom: auto;
+      left: var(--map-edge);
+      height: auto;
+      border: 0;
+      background: none;
+      pointer-events: none;
+    }
+
+    .band-head,
+    .band-list {
+      display: none;
+    }
+
+    .band-status {
+      justify-items: start;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: var(--pr-radius);
+      background: color-mix(in srgb, var(--pr-surface) 92%, transparent);
+      box-shadow: 0 0 0 1px var(--pr-border);
+    }
+
+    .arrivals {
+      pointer-events: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graph.is-map .details {
+    animation: none;
+  }
+}
