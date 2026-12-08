@@ -1,0 +1,52 @@
+<div class="plot" role="group" [attr.aria-label]="label()" data-testid="similarity-dot-plot">
+  <div class="row needed-row" aria-hidden="true">
+    <span></span>
+    <span class="track">
+      <span class="needed-label" [class]="neededAlignment()" [style.left.%]="neededPosition()">{{
+        neededLabel()
+      }}</span>
+      <span class="needed-line" [style.left.%]="neededPosition()"></span>
+    </span>
+    <span></span>
+  </div>
+  <ul class="rows">
+    @for (row of rows(); track row.key) {
+      <li
+        class="row"
+        [attr.data-kind]="row.kind"
+        [pTooltip]="row.detail"
+        tooltipPosition="top"
+        data-testid="similarity-row"
+      >
+        <span class="label">{{ row.label }}</span>
+        <span class="track" aria-hidden="true">
+          <span class="needed-line" [style.left.%]="neededPosition()"></span>
+          @if (row.kind === 'closest') {
+            <span
+              class="gap"
+              [style.left.%]="axis().gapStart"
+              [style.width.%]="axis().gapEnd - axis().gapStart"
+            ></span>
+          }
+          <span class="dot" [style.left.%]="row.position"></span>
+        </span>
+        <span class="value">{{ row.similarityText }}</span>
+      </li>
+    }
+  </ul>
+  <div class="row axis-row" aria-hidden="true">
+    <span></span>
+    <span class="track axis">
+      @for (tick of axis().ticks; track tick.value) {
+        <span
+          class="tick"
+          [class.is-start]="tick.position === 0"
+          [class.is-end]="tick.position === 100"
+          [style.left.%]="tick.position"
+          >{{ tick.text }}</span
+        >
+      }
+    </span>
+    <span></span>
+  </div>
+</div>
