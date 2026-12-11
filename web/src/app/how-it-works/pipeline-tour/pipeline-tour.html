@@ -1,0 +1,161 @@
+<div class="tabs" role="tablist" aria-label="The pipeline's five steps">
+  @for (item of steps(); track item.verb; let index = $index) {
+    <button
+      #tab
+      type="button"
+      class="tab"
+      role="tab"
+      data-testid="tour-tab"
+      [id]="tabId(index)"
+      [attr.aria-selected]="index === step()"
+      [attr.aria-controls]="idPrefix + '-panel'"
+      [attr.tabindex]="index === step() ? 0 : -1"
+      (click)="select(index)"
+      (keydown)="onTabKey($event)"
+    >
+      <span class="tab-head">
+        <span class="tab-icon" aria-hidden="true"><i [class]="item.icon"></i></span>
+        <span class="tab-title">
+          <span class="tab-number">{{ index + 1 }}.</span> {{ item.verb }}
+        </span>
+      </span>
+      @if (isWide()) {
+        <span class="tab-line">{{ item.line }}</span>
+      }
+    </button>
+  }
+  <span class="tab-indicator" aria-hidden="true" [style.transform]="indicatorTransform()"></span>
+</div>
+
+<div
+  class="panel"
+  role="tabpanel"
+  [id]="idPrefix + '-panel'"
+  [attr.aria-labelledby]="tabId(step())"
+>
+  @let shown = current();
+  @if (shown && !isWide()) {
+    <div #stepCard class="step-card">
+      <h3 class="step-title">{{ shown.index + 1 }}. {{ shown.verb }}</h3>
+      <p class="step-line">{{ shown.line }}</p>
+    </div>
+  }
+
+  <div #frame class="frame">
+    <app-pipeline-diagram
+      [layout]="layout()"
+      [step]="step()"
+      [captions]="captions()"
+      [verbs]="verbs()"
+      [scale]="scale()"
+      [panY]="panY()"
+      [windowHeight]="windowHeight()"
+      (picked)="select($event)"
+    />
+  </div>
+
+  @if (shown) {
+    <div #detail class="detail">
+      @if (isWide()) {
+        <section class="detail-part inside" data-testid="tour-inside">
+          <h3 class="part-title">Parts</h3>
+          <dl class="inside-list">
+            @for (item of shown.inside; track $index) {
+              <div class="inside-item">
+                <dt>{{ item.name }}</dt>
+                <dd>{{ item.line }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+
+      <section class="detail-part happened" data-testid="tour-example">
+        @if (example(); as followed) {
+          <h3 class="part-title">
+            What happened to
+            <app-suspected-text class="example-name" [value]="followed.displayDomainName" />
+          </h3>
+          <dl class="facts">
+            @for (fact of shown.facts; track $index) {
+              <div class="fact" data-testid="tour-fact">
+                <dt>{{ fact.label }}</dt>
+                <dd>
+                  @switch (fact.kind) {
+                    @case ('text') {
+                      {{ fact.text }}
+                    }
+                    @case ('match') {
+                      {{ fact.matchLabel }}:
+                      <app-suspected-text [value]="fact.matchedText" />
+                    }
+                    @case ('score') {
+                      <span class="score">
+                        <span class="pr-mono">{{ fact.scoreText }}</span>
+                        <app-risk-badge [level]="fact.level" [isCompact]="true" />
+                      </span>
+                    }
+                    @case ('outcome') {
+                      <app-assessment-badge [outcome]="fact.outcome" [isCompact]="true" />
+                    }
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+          <a
+            class="example-link"
+            data-testid="tour-example-link"
+            [routerLink]="['/candidates', followed.candidateId]"
+            >Open this name <i class="pi pi-arrow-right" aria-hidden="true"></i
+          ></a>
+        } @else {
+          <h3 class="part-title">An example</h3>
+          <p class="muted">No suspected name to follow yet.</p>
+        }
+      </section>
+
+      <section class="detail-part counts" data-testid="tour-counts">
+        <p class="counts-window">{{ shown.figures.windowLabel }}</p>
+        <p class="counts-main">
+          <strong class="counts-value" data-testid="tour-count">{{
+            shown.figures.main.valueText
+          }}</strong>
+          <span class="counts-label">{{ shown.figures.main.label }}</span>
+        </p>
+        @if (shown.figures.extra; as extra) {
+          <p class="counts-extra">
+            <strong>{{ extra.valueText }}</strong> {{ extra.label }}
+          </p>
+        }
+      </section>
+    </div>
+  }
+
+  <div class="nav">
+    <button
+      type="button"
+      class="pr-button nav-back"
+      data-testid="tour-back"
+      [disabled]="isFirst()"
+      (click)="back()"
+    >
+      <i class="pi pi-arrow-left" aria-hidden="true"></i> Back
+    </button>
+    <button
+      type="button"
+      class="pr-button is-primary nav-next"
+      data-testid="tour-next"
+      (click)="next()"
+    >
+      @if (nextVerb(); as verb) {
+        {{ verb }} <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      } @else {
+        Start again <i class="pi pi-replay" aria-hidden="true"></i>
+      }
+    </button>
+    <span class="nav-step visually-hidden" data-testid="tour-step" aria-live="polite">{{
+      stepText()
+    }}</span>
+  </div>
+</div>

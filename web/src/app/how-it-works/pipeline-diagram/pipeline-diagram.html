@@ -1,0 +1,153 @@
+@let drawn = layout();
+@let near = neighbourhood();
+<div
+  class="window"
+  [style.width.px]="drawn.width * scale()"
+  [style.height.px]="shownHeight() * scale()"
+>
+  <div class="viewport">
+    <div
+      class="stage"
+      [style.width.px]="drawn.width"
+      [style.height.px]="drawn.height"
+      [style.transform]="stageTransform()"
+    >
+      @for (band of bands(); track band.index) {
+        <div
+          class="band"
+          [class.is-current]="band.index === step()"
+          [style.left.px]="band.left"
+          [style.top.px]="band.top"
+          [style.width.px]="band.width"
+          [style.height.px]="band.height"
+        >
+          <span class="band-label" aria-hidden="true">{{ band.label }}</span>
+        </div>
+      }
+
+      <svg
+        class="edges"
+        [attr.width]="drawn.width"
+        [attr.height]="drawn.height"
+        [attr.viewBox]="'0 0 ' + drawn.width + ' ' + drawn.height"
+        aria-hidden="true"
+        focusable="false"
+      >
+        @for (edge of edges(); track edge.id) {
+          <g class="edge-group" [class.is-linked]="edge.isLinked">
+            <path class="edge" [attr.d]="edge.d" />
+            <path class="arrow" [attr.d]="edge.head" />
+          </g>
+        }
+        @for (edge of litEdges(); track edge.key) {
+          <g class="edge-group" [class.is-linked]="edge.isLinked">
+            <g
+              class="lit"
+              data-testid="pipeline-lit-edge"
+              [class.is-new]="edge.isNew"
+              [style.animation-delay.s]="edge.delaySeconds"
+            >
+              <path class="edge is-lit" [attr.d]="edge.d" />
+              <path class="arrow is-lit" [attr.d]="edge.head" />
+            </g>
+          </g>
+        }
+      </svg>
+
+      @for (node of nodes(); track node.id) {
+        <button
+          type="button"
+          class="node"
+          data-testid="pipeline-node"
+          [class.is-near]="near?.has(node.id) ?? false"
+          [class.is-traced]="tipNodeId() === node.id"
+          [attr.data-node]="node.id"
+          [attr.data-kind]="node.kind"
+          [attr.data-state]="node.state"
+          [attr.aria-label]="node.label"
+          [attr.aria-describedby]="tipNodeId() === node.id ? tipId : null"
+          [attr.aria-current]="node.state === 'current' ? 'step' : null"
+          [style.left.px]="node.x"
+          [style.top.px]="node.y"
+          [style.width.px]="node.width"
+          [style.height.px]="node.height"
+          (click)="pick(node)"
+          (pointerenter)="showTip(node.id)"
+          (pointerleave)="hideTipSoon()"
+          (focus)="showTip(node.id)"
+          (blur)="hideTip()"
+        >
+          <span class="node-title">{{ node.title }}</span>
+          @if (node.subtitle) {
+            &ngsp;<span class="node-subtitle">{{ node.subtitle }}</span>
+          }
+          @if (isTall() && node.caption) {
+            &ngsp;<span class="node-caption">{{ node.caption }}</span>
+          }
+        </button>
+        @if (!isTall() && node.caption) {
+          <span
+            class="caption"
+            aria-hidden="true"
+            [class.is-near]="near?.has(node.id) ?? false"
+            [attr.data-node]="node.id"
+            [style.left.px]="node.x - 20"
+            [style.top.px]="node.y + node.height + 6"
+            [style.width.px]="node.width + 40"
+            >{{ node.caption }}</span
+          >
+        }
+      }
+    </div>
+  </div>
+
+  @for (shown of shownTips(); track shown.id) {
+    <div
+      class="tip"
+      role="tooltip"
+      data-testid="pipeline-tip"
+      [id]="tipId"
+      [class.is-above]="shown.isAbove"
+      [style.transform]="tipTransform(shown)"
+      (pointerenter)="keepTip()"
+      (pointerleave)="hideTipSoon()"
+    >
+      <div class="tip-card" [attr.data-node]="shown.id">
+        <p class="tip-step">{{ shown.stepText }}</p>
+        <p class="tip-title">{{ shown.title }}</p>
+        @if (shown.captionText; as captionText) {
+          <p class="tip-count" data-testid="pipeline-tip-count">{{ captionText }}</p>
+        }
+        <p class="tip-text">{{ shown.text }}</p>
+        @if (shown.fromText || shown.toText) {
+          <dl class="tip-flow">
+            @if (shown.fromText; as fromText) {
+              <div class="tip-flow-row">
+                <dt>From</dt>
+                <dd>{{ fromText }}</dd>
+              </div>
+            }
+            @if (shown.toText; as toText) {
+              <div class="tip-flow-row">
+                <dt>Feeds</dt>
+                <dd>{{ toText }}</dd>
+              </div>
+            }
+          </dl>
+        }
+        @if (shown.tools.length > 0) {
+          <p class="tip-tools">
+            @for (tool of shown.tools; track tool) {
+              <span class="pr-chip">{{ tool }}</span>
+            }
+          </p>
+        }
+        @if (shown.hintText; as hintText) {
+          <p class="tip-hint">
+            <i class="pi pi-arrow-right" aria-hidden="true"></i> {{ hintText }}
+          </p>
+        }
+      </div>
+    </div>
+  }
+</div>
