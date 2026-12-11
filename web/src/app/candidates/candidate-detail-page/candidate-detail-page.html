@@ -1,0 +1,190 @@
+@let current = view();
+<a class="pr-back-link" routerLink="/" [queryParams]="mapQueryParams()"
+  ><i class="pi pi-arrow-left" aria-hidden="true"></i> Home</a
+>
+
+@if (current === 'missing') {
+  <h1 class="visually-hidden">Candidate not found</h1>
+  <app-empty-state
+    heading="Candidate not found"
+    message="It may have left the published window, or the link is wrong."
+    icon="pi pi-question-circle"
+  >
+    <a class="pr-button" routerLink="/">Back to home</a>
+  </app-empty-state>
+} @else if (current) {
+  @let candidate = current.candidate;
+  <header class="pr-detail-header">
+    <p class="pr-eyebrow">Suspected lookalike of {{ candidate.brand_display_name }}</p>
+    <h1 class="detail-title" data-testid="candidate-title">
+      <app-suspected-text
+        [value]="candidate.display_domain_name"
+        [marks]="current.annotatedName.marks"
+        [(activeReason)]="activeFeature"
+      />
+    </h1>
+    <div class="summary-line" data-testid="candidate-summary">
+      <app-risk-badge [level]="candidate.risk_level" />
+      <span class="summary-score"
+        >Score <strong>{{ formatScore(candidate.risk_score) }}</strong></span
+      >
+      <app-assessment-badge [outcome]="current.assessment.outcome" />
+      <span class="pr-chip" [pTooltip]="matchKindDescriptions[candidate.match_kind]">
+        {{ matchKindLabels[candidate.match_kind] }}
+      </span>
+      @if (candidate.is_internationalized) {
+        <span class="pr-chip" pTooltip="Uses letters from other alphabets; highlighted in the name">
+          <i class="pi pi-language" aria-hidden="true"></i> Internationalized
+        </span>
+      }
+    </div>
+    @if (current.evidenceSentence; as evidenceSentence) {
+      <p class="evidence-sentence" data-testid="evidence-sentence">{{ evidenceSentence }}</p>
+    }
+  </header>
+
+  <ng-template #variantsCard>
+    <section class="pr-card" aria-labelledby="variants-title" data-testid="name-variants">
+      <h2 id="variants-title" class="card-heading">If the name were…</h2>
+      <div class="pr-table-scroll">
+        <table class="pr-table variants-table">
+          <thead>
+            <tr>
+              <th scope="col">After one edit</th>
+              <th scope="col" class="number">
+                {{ current.isScoreCombined ? 'Name score' : 'Score' }}
+              </th>
+              <th scope="col" class="number">Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (variant of current.nameVariants; track variant.editKind) {
+              <tr data-testid="name-variant" [attr.data-edit-kind]="variant.editKind">
+                <td class="variant-name">
+                  <span class="edit-label">{{ variant.editLabel }}</span>
+                  <app-suspected-text [value]="variant.displayDomainName" />
+                </td>
+                <td class="number">
+                  <span class="variant-score">
+                    {{ variant.scoreText }}
+                    <app-risk-badge
+                      [level]="variant.riskLevel"
+                      [isCompact]="true"
+                      [isSuspected]="false"
+                    />
+                  </span>
+                </td>
+                <td class="number">{{ variant.changeText }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (variantsNote(); as note) {
+        <p class="muted note" data-testid="name-variants-note">{{ note }}</p>
+      }
+    </section>
+  </ng-template>
+
+  @let ties = connections();
+  @let hasVariants = current.nameVariants.length > 0;
+  <div class="pr-stack">
+    <div class="pr-grid pr-grid-wide-narrow detail-grid">
+      <div class="column">
+        <section class="pr-card score-card" aria-labelledby="score-title">
+          <h2 id="score-title" class="card-heading">Score</h2>
+          <app-score-meter
+            [score]="candidate.risk_score"
+            [level]="candidate.risk_level"
+            [thresholds]="current.thresholds"
+          />
+          @if (current.scoreSteps; as scoreSteps) {
+            <div class="sub-heading-row">
+              <h3 class="sub-heading">Facts beyond the name</h3>
+              <app-hint [text]="scoreStepsHint" />
+            </div>
+            <app-score-steps [view]="scoreSteps" />
+          }
+          @let nameScoreHeading =
+            current.isScoreCombined ? 'How the name model scored it' : 'How the model scored it';
+          @if (current.breakdown; as breakdown) {
+            <div class="sub-heading-row">
+              <h3 class="sub-heading">{{ nameScoreHeading }}</h3>
+              <app-hint [text]="waterfallHint" />
+            </div>
+            <app-score-waterfall
+              [breakdown]="breakdown"
+              [scoreLabel]="current.isScoreCombined ? 'Name score' : 'Score'"
+              [(activeFeature)]="activeFeature"
+            />
+          } @else if (candidate.reasons.length > 0) {
+            <h3 class="sub-heading">{{ nameScoreHeading }}</h3>
+            <app-reason-bars [reasons]="candidate.reasons" />
+          }
+        </section>
+
+        @if (hasVariants && ties !== null) {
+          <ng-container [ngTemplateOutlet]="variantsCard" />
+        }
+      </div>
+
+      <div class="column">
+        <app-findings-card [assessment]="current.assessment" [evidence]="current.evidenceFacts" />
+
+        @if (ties !== null) {
+          <app-connections-graph [view]="ties" />
+        } @else if (hasVariants) {
+          <ng-container [ngTemplateOutlet]="variantsCard" />
+        }
+      </div>
+    </div>
+
+    <app-model-shape-notice [displayDomainName]="candidate.display_domain_name" />
+
+    @if (candidate.page !== null) {
+      <app-page-capture-panel
+        [page]="candidate.page"
+        [status]="current.visualCheckStatus"
+        [brandName]="candidate.brand_display_name"
+      />
+    }
+
+    @if (candidate.example_urls.length > 0 || current.warnings.length > 0) {
+      <div class="pr-grid pr-grid-2">
+        @if (candidate.example_urls.length > 0) {
+          <section class="pr-card" aria-labelledby="examples-title">
+            <h2 id="examples-title" class="card-heading">Reported URLs</h2>
+            <ul class="example-list" data-testid="example-urls">
+              @for (url of candidate.example_urls; track $index) {
+                <li><app-suspected-text [value]="url" /></li>
+              }
+            </ul>
+            <p class="muted note">Defanged and never linked.</p>
+          </section>
+        }
+        @if (current.warnings.length > 0) {
+          <section class="pr-card" aria-labelledby="candidate-warnings-title">
+            <h2 id="candidate-warnings-title" class="card-heading">Regulator warnings</h2>
+            <ul class="warning-list">
+              @for (warning of current.warnings; track warning.warning_id) {
+                <li>
+                  <app-external-link
+                    [url]="warning.url"
+                    kind="regulator-page"
+                    [label]="warning.title"
+                  />
+                  <span class="muted warning-meta">
+                    {{ warning.regulator }} · {{ warningKindLabels[warning.kind] }} ·
+                    {{ formatDate(warning.published_on) }}
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <app-load-state [error]="data.error()" />
+}

@@ -1,0 +1,132 @@
+.detail-title {
+  font-size: 1.5rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  view-transition-name: candidate-name;
+}
+
+.summary-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: var(--pr-space-3);
+}
+
+.summary-score {
+  color: var(--pr-ink-secondary);
+  font-size: 0.875rem;
+
+  strong {
+    color: var(--pr-ink);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.evidence-sentence {
+  max-width: 72ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--pr-ink);
+}
+
+.card-heading {
+  font-size: 0.875rem;
+  margin-bottom: var(--pr-space-4);
+}
+
+.sub-heading {
+  margin: var(--pr-space-5) 0 var(--pr-space-3);
+  padding-top: var(--pr-space-4);
+  border-top: 1px solid var(--pr-border);
+  font-size: 0.8125rem;
+  color: var(--pr-ink-secondary);
+}
+
+.sub-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: var(--pr-space-5) 0 var(--pr-space-2);
+  padding-top: var(--pr-space-4);
+  border-top: 1px solid var(--pr-border);
+
+  .sub-heading {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+.detail-grid {
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-space-4);
+  min-width: 0;
+}
+
+.variants-table {
+  .variant-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .edit-label {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.75rem;
+    color: var(--pr-ink-secondary);
+  }
+
+  .variant-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.example-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    padding: 8px 10px;
+    border-radius: var(--pr-radius);
+    background: var(--pr-surface-sunken);
+    font-size: 0.8125rem;
+  }
+}
+
+.note {
+  margin-top: var(--pr-space-3);
+  font-size: 0.75rem;
+}
+
+.warning-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.8125rem;
+  }
+}
+
+.warning-meta {
+  font-size: 0.75rem;
+}
