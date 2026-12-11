@@ -1,0 +1,294 @@
+@let current = view();
+<app-page-header
+  title="Model"
+  subtitle="LightGBM scores each domain from the name alone. Evidence beyond the name adjusts the score, and CLIP checks whether the page looks like the bank’s."
+>
+  @if (current && current !== 'untrained') {
+    <p class="model-meta" meta data-testid="model-meta">
+      @for (part of current.meta; track $index) {
+        <span>{{ part }}</span>
+      }
+    </p>
+  }
+</app-page-header>
+
+@if (current === 'untrained') {
+  <app-empty-state
+    heading="Model not trained yet"
+    message="Scores appear here once the first model is trained on labelled names."
+    icon="pi pi-hourglass"
+  />
+} @else if (current) {
+  @let steps = current.steps;
+  <div class="model">
+    <section class="section" aria-labelledby="score-title" data-testid="score-steps">
+      <h2 id="score-title" class="section-title">How a name gets its score</h2>
+      <div class="pr-card score-card">
+        @let worked = workedExample();
+        @if (worked === 'loading') {
+          <div class="worked is-loading" aria-hidden="true"></div>
+        } @else if (worked) {
+          <div class="worked" appInView data-testid="score-example">
+            <p class="worked-intro">
+              @if (worked.candidateId; as candidateId) {
+                Example:
+                <a [routerLink]="['/candidates', candidateId]" data-testid="score-example-name">
+                  <app-suspected-text [value]="worked.displayDomainName ?? ''" />
+                </a>
+              } @else {
+                A made-up example
+              }
+            </p>
+            <ol class="equation">
+              <li class="term" [style.--order]="0">
+                <span class="term-body">
+                  <span class="term-value">{{ worked.nameScoreText }}</span>
+                  <span class="term-label">Name score</span>
+                  <span class="term-note">LightGBM, name only</span>
+                </span>
+              </li>
+              @for (adjustment of worked.adjustments; track adjustment.kind; let index = $index) {
+                <li
+                  class="term term-adjustment"
+                  [attr.data-direction]="adjustment.direction"
+                  [style.--order]="index + 1"
+                >
+                  <span class="sign">{{ adjustment.direction === 'raises' ? '+' : '−' }}</span>
+                  <span class="term-body">
+                    <span class="term-value">{{ adjustment.changeText }}</span>
+                    <span class="term-label">{{ adjustment.label }}</span>
+                  </span>
+                </li>
+              }
+              <li class="term term-score" [style.--order]="worked.adjustments.length + 1">
+                <span class="sign">=</span>
+                <span class="term-body">
+                  <span class="term-value"
+                    >{{ worked.scoreText }}
+                    <app-risk-badge [level]="worked.level" [isCompact]="true"
+                  /></span>
+                  <span class="term-label">Score</span>
+                </span>
+              </li>
+            </ol>
+            @if (steps.cutOffs; as cutOffs) {
+              <div
+                class="track"
+                aria-hidden="true"
+                [style.--from]="worked.nameScore"
+                [style.--to]="worked.score"
+                [style.--medium]="cutOffs.medium"
+                [style.--high]="cutOffs.high"
+              >
+                <span class="track-bar">
+                  <span class="zone" data-level="low"></span>
+                  <span class="zone" data-level="medium"></span>
+                  <span class="zone" data-level="high"></span>
+                </span>
+                <span class="track-start"></span>
+                <span class="track-run"><span class="track-dot"></span></span>
+              </div>
+            }
+            <table class="numbers" data-testid="score-numbers">
+              <caption class="numbers-caption">
+                The numbers behind it
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Step</th>
+                  <th scope="col" class="numbers-figure">Log-odds</th>
+                  <th scope="col" class="numbers-figure">Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <span class="numbers-label">Name score</span>
+                    <span class="numbers-note"
+                      >LightGBM, from the name alone{{
+                        worked.nameReasons.length > 0 ? '. Its biggest pushes, of many:' : ''
+                      }}</span
+                    >
+                  </th>
+                  <td class="numbers-figure">{{ worked.nameLogOddsText }}</td>
+                  <td class="numbers-figure">{{ worked.nameScoreText }}</td>
+                </tr>
+                @for (reason of worked.nameReasons; track reason.label) {
+                  <tr class="is-part" [attr.data-direction]="reason.direction">
+                    <th scope="row">{{ reason.label }}</th>
+                    <td class="numbers-figure">{{ reason.contributionText }}</td>
+                    <td></td>
+                  </tr>
+                }
+                @for (adjustment of worked.adjustments; track adjustment.kind) {
+                  <tr [attr.data-direction]="adjustment.direction">
+                    <th scope="row">
+                      <span class="numbers-label">{{ adjustment.label }}</span>
+                      @if (adjustment.detail; as detail) {
+                        <span class="numbers-note">{{ detail }}</span>
+                      }
+                    </th>
+                    <td class="numbers-figure">{{ adjustment.pushText }}</td>
+                    <td class="numbers-figure">{{ adjustment.toText }}</td>
+                  </tr>
+                }
+                <tr class="is-sum">
+                  <th scope="row">
+                    <span class="numbers-label">Score</span>
+                    @if (steps.levels[0]; as high) {
+                      <span class="numbers-note">High is {{ high.rangeText }}</span>
+                    }
+                  </th>
+                  <td class="numbers-figure">{{ worked.scoreLogOddsText }}</td>
+                  <td class="numbers-figure">{{ worked.scoreText }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <p class="score-note" data-testid="facts-step">{{ steps.factsText }}</p>
+
+        <div class="levels" data-testid="site-levels">
+          @if (steps.levels.length > 0) {
+            <ul
+              class="levels-list"
+              aria-label="The score range of each level, and the names at it now"
+            >
+              @for (row of steps.levels; track row.level) {
+                <li>
+                  <app-risk-badge [level]="row.level" [isCompact]="true" />
+                  <span class="range">{{ row.rangeText }}</span>
+                  <span class="meaning">{{ row.meaning }}</span>
+                  @if (row.countText; as countText) {
+                    <span class="count"
+                      ><span data-testid="site-level-count">{{ countText }}</span> names</span
+                    >
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (steps.unavailableText; as unavailableText) {
+            <p class="unavailable" data-testid="site-scores-unavailable">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              {{ unavailableText }}
+            </p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="accuracy-title" data-testid="accuracy">
+      <h2 id="accuracy-title" class="section-title">Name model accuracy on held-out names</h2>
+      <ul class="pr-card figures">
+        @for (figure of current.figures; track figure.key) {
+          <li class="figure" [attr.data-figure]="figure.key" data-testid="accuracy-figure">
+            <p class="figure-value">{{ figure.value }}</p>
+            <div class="figure-text">
+              <p class="figure-label">{{ figure.label }}</p>
+              <p class="figure-note">{{ figure.note }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @let features = current.features;
+    <section class="section" aria-labelledby="features-title" data-testid="model-features">
+      <h2 id="features-title" class="section-title">Features of the name model</h2>
+      <p class="section-lede">
+        {{ features.introText }} Weight is each one’s share of the mean absolute SHAP value.
+      </p>
+      <div class="pr-card features-card" appInView>
+        <table class="features-table">
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col" class="weight-column">Weight in the model</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of features.rows; track row.key) {
+              <tr data-testid="model-feature">
+                <th scope="row">
+                  <span class="feature-name">
+                    <span class="feature-label">{{ row.label }}</span>
+                  </span>
+                  @if (row.description; as description) {
+                    <span class="feature-description">{{ description }}</span>
+                  }
+                </th>
+                <td class="weight-column">
+                  <span class="weight">
+                    <span class="weight-track" aria-hidden="true">
+                      <span
+                        class="weight-fill"
+                        [style.width.%]="row.barPercent"
+                        [style.--order]="$index"
+                      ></span>
+                    </span>
+                    <span class="weight-text" data-testid="feature-weight">{{
+                      row.shareText
+                    }}</span>
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="image-title" data-testid="image-model">
+      <h2 id="image-title" class="section-title">
+        The image model: does the page look like the bank?
+      </h2>
+      <p class="section-lede">
+        CLIP ViT-B/32 embeds each sandbox screenshot and compares it with the bank’s real pages. A
+        match raises the score.
+      </p>
+      <div class="pr-card image-card">
+        <div class="image-rules">
+          <h3>A page matches a brand only when it is</h3>
+          <ul class="rule-list">
+            <li>Close enough to one of the brand’s pages</li>
+            <li>Closer to it than to any ordinary page, such as a parking page</li>
+            <li>Closer to it than to any other brand</li>
+          </ul>
+        </div>
+
+        <div class="image-now" data-testid="image-model-now">
+          <h3>Pages checked so far</h3>
+          @if (imageModel(); as image) {
+            <p class="now-figure">
+              <span class="now-value" data-testid="image-match-count">{{ image.matchedText }}</span>
+              <span class="now-of">{{ image.capturedText }}</span>
+            </p>
+            <p class="now-brands">{{ image.brandsText }}</p>
+            @if (image.examples.length > 0) {
+              <ul class="now-examples">
+                @for (example of image.examples; track example.candidateId) {
+                  <li data-testid="image-match">
+                    <a [routerLink]="['/candidates', example.candidateId]">
+                      <app-suspected-text [value]="example.displayDomainName" />
+                    </a>
+                    <span class="now-similarity">{{ example.similarityText }} similar</span>
+                  </li>
+                }
+              </ul>
+            }
+          } @else if (isImageModelUnavailable()) {
+            <p class="unavailable">The captured pages can’t be counted right now.</p>
+          } @else {
+            <p class="unavailable">Counting the captured pages</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <app-fine-print />
+  </div>
+} @else {
+  <app-load-state [error]="data.error()" />
+}
