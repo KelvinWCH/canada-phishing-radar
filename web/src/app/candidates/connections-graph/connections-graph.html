@@ -1,0 +1,147 @@
+@let graph = view();
+@let at = live();
+@let name = hoveredName();
+@let hub = hoveredHub();
+<h2 id="connections-title" class="heading">{{ graph.title }}</h2>
+<p class="intro" data-testid="connections-intro">
+  This site is the ringed dot. Each <span class="intro-diamond" aria-hidden="true"></span> is
+  something it shares, with the other suspected sites that share it around it.
+</p>
+<p class="visually-hidden">Their levels: {{ graph.levelSummary }}.</p>
+
+<div
+  class="stage"
+  [class.is-focused]="name !== null || hub !== null"
+  [class.is-dragging]="isDragging()"
+  [style.aspect-ratio]="graph.stageWidth + ' / ' + graph.stageHeight"
+  data-testid="connections-stage"
+>
+  <svg
+    #svg
+    [attr.viewBox]="viewBox()"
+    aria-hidden="true"
+    focusable="false"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+    (pointerleave)="onPointerLeave()"
+  >
+    <path class="spokes" [attr.d]="at.spokePath" />
+    @if (at.crossTiePath) {
+      <path class="cross-ties" [attr.d]="at.crossTiePath" />
+    }
+    @if (focusPath(); as focus) {
+      <path class="focus-ties" [attr.d]="focus" />
+    }
+    @for (hubNode of graph.hubs; track hubNode.id; let index = $index) {
+      <path
+        class="hub"
+        [attr.d]="at.hubs[index]?.diamondPath"
+        [attr.data-state]="hubState(hubNode.id)"
+        [attr.data-hub-id]="hubNode.id"
+        (pointerenter)="hoverHub(hubNode.id)"
+      />
+    }
+    @for (connected of graph.names; track connected.candidateId; let index = $index) {
+      <a
+        class="name"
+        [routerLink]="['/candidates', connected.candidateId]"
+        tabindex="-1"
+        [attr.data-state]="nameState(connected)"
+        data-testid="connection-name"
+        [attr.data-id]="connected.candidateId"
+        (pointerenter)="hoverName(connected.candidateId)"
+      >
+        <circle
+          [attr.cx]="at.names[index]?.x"
+          [attr.cy]="at.names[index]?.y"
+          [attr.r]="connected.radius"
+          [attr.data-risk]="connected.riskLevel"
+        />
+      </a>
+    }
+    <circle
+      class="center-ring"
+      [attr.cx]="at.center.x"
+      [attr.cy]="at.center.y"
+      [attr.r]="graph.center.radius + 4"
+    />
+    <circle
+      class="center"
+      [attr.cx]="at.center.x"
+      [attr.cy]="at.center.y"
+      [attr.r]="graph.center.radius"
+      [attr.data-risk]="graph.center.riskLevel"
+    />
+  </svg>
+  @for (hubNode of graph.hubs; track hubNode.id; let index = $index) {
+    <span
+      class="stage-label"
+      [attr.data-state]="hubState(hubNode.id)"
+      [class.is-below]="at.hubs[index]?.isLabelBelow"
+      [style.left.%]="at.hubs[index]?.labelLeftPercent"
+      [style.top.%]="at.hubs[index]?.labelTopPercent"
+      aria-hidden="true"
+      >{{ hubNode.stageLabel }}</span
+    >
+  }
+  <span
+    class="stage-label is-center"
+    [attr.data-side]="at.centerLabelSide"
+    [style.left.%]="at.centerLabelLeftPercent"
+    [style.top.%]="at.centerLabelTopPercent"
+    aria-hidden="true"
+    >This site</span
+  >
+</div>
+
+<p class="readout" aria-hidden="true" data-testid="connections-readout">
+  @if (name !== null) {
+    <app-risk-badge [level]="name.riskLevel" [isGlyphOnly]="true" />
+    <span class="readout-name"><app-suspected-text [value]="name.displayDomainName" /></span>
+    <span class="readout-detail">{{ name.scoreText }} · {{ hubLabels(name) }}</span>
+  } @else if (hub !== null) {
+    <i [class]="hub.icon"></i>
+    <span class="readout-name">{{ hub.label }}</span>
+    <span class="readout-detail">{{ hub.othersText }}</span>
+  } @else {
+    <span class="readout-hint"
+      ><span class="on-mouse"
+        >Point at a dot to see its name{{ canDrag() ? ', drag it to move it' : '' }}, or click to
+        open it.</span
+      ><span class="on-touch">Tap a dot to open it.</span></span
+    >
+  }
+</p>
+
+<ul class="hubs" aria-label="What it shares" data-testid="connection-hubs">
+  @for (hubNode of graph.hubs; track hubNode.id) {
+    <li
+      class="hub-row"
+      [attr.data-state]="hubState(hubNode.id)"
+      [attr.data-hub-id]="hubNode.id"
+      data-testid="connection-hub"
+      (pointerenter)="hoverHub(hubNode.id)"
+      (pointerleave)="hoverHub(null)"
+    >
+      <span class="swatch" aria-hidden="true"></span>
+      <span class="hub-text">
+        <span class="hub-label">{{ hubNode.label }}</span>
+        @if (hubNode.valueText; as valueText) {
+          <span class="hub-value">{{ valueText }}</span>
+        }
+      </span>
+      <a
+        class="hub-count"
+        [routerLink]="hubNode.link.path"
+        [queryParams]="hubNode.link.queryParams"
+        data-testid="connection-hub-link"
+        >{{ hubNode.othersText }}</a
+      >
+    </li>
+  }
+</ul>
+@if (graph.limitText; as limitText) {
+  <p class="note">{{ limitText }}</p>
+}
