@@ -1,0 +1,28 @@
+<app-page-header title="How it works" [subtitle]="intro()" />
+
+@if (view(); as loaded) {
+  <div class="page">
+    <section class="section" aria-labelledby="tour-title">
+      <h2 id="tour-title" class="visually-hidden">The pipeline in five steps</h2>
+      <div class="pr-card tour-card">
+        <app-pipeline-tour
+          [steps]="loaded.steps"
+          [captions]="captions() ?? loaded.captions"
+          [example]="loaded.example"
+        />
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="model-title">
+      <h2 id="model-title" class="section-title">The name model</h2>
+      <div class="pr-card results">
+        <app-accuracy-card class="results-part" [accuracy]="loaded.accuracy" />
+        <app-training-card class="results-part" [training]="loaded.training" />
+      </div>
+    </section>
+
+    <app-fine-print />
+  </div>
+} @else {
+  <app-load-state [error]="data.error()" />
+}
