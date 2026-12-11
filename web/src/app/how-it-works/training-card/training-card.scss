@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.part-title {
+  margin: 0 0 10px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.lead {
+  margin: 0;
+  color: var(--pr-ink-secondary);
+  line-height: 1.6;
+}
+
+.more {
+  margin-top: 14px;
+}
+
+.more summary {
+  width: fit-content;
+  list-style: none;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more[open] summary {
+  margin-bottom: 12px;
+}
+
+.pr-table tbody th {
+  color: var(--pr-ink);
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.pr-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.number {
+  white-space: nowrap;
+}
+
+.source-note {
+  display: block;
+  color: var(--pr-ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.split {
+  margin: 10px 0 14px;
+  color: var(--pr-ink-secondary);
+  font-size: 13px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--pr-ink-muted);
+}

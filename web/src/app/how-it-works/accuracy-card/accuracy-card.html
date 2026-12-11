@@ -1,0 +1,36 @@
+<h3 class="part-title" id="accuracy-title">Accuracy on held-out names</h3>
+@if (accuracy(); as summary) {
+  <p class="lead" data-testid="accuracy-lead">
+    On {{ summary.testedText }} held-out names,
+    <strong>{{ summary.flaggedRightInTen }} in 10 high scores were phishing</strong>, and it caught
+    <strong>{{ summary.caughtText }}</strong> of all phishing.
+  </p>
+  <div class="rows" role="img" [attr.aria-label]="summary.label">
+    <p class="row">
+      <app-dot-meter
+        class="dots"
+        [share]="summary.flaggedRightInTen / 10"
+        [dotCount]="10"
+        [columns]="10"
+      />
+      <span>high scores that were phishing</span>
+    </p>
+    <p class="row">
+      <app-dot-meter
+        class="dots"
+        [share]="summary.caughtInTen / 10"
+        [dotCount]="10"
+        [columns]="10"
+      />
+      <span>phishing names it caught</span>
+    </p>
+  </div>
+  <p class="note">
+    Measured on public lists, not live names.
+    <a routerLink="/model" data-testid="accuracy-model-link"
+      >Full results <i class="pi pi-arrow-right" aria-hidden="true"></i
+    ></a>
+  </p>
+} @else {
+  <p class="muted">The model is not trained yet.</p>
+}

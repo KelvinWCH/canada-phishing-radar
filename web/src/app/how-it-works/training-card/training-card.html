@@ -1,0 +1,71 @@
+<h3 class="part-title" id="training-title">Training data</h3>
+@if (training(); as summary) {
+  <p class="lead" data-testid="training-lead">
+    {{ summary.sourcesText }}
+    @if (summary.fineTuningText; as fineTuningText) {
+      {{ fineTuningText }}
+    }
+  </p>
+  <details class="more" data-testid="training-details" (toggle)="onToggle($event)">
+    <summary class="pr-button">
+      {{ isOpen() ? 'Hide sources' : 'Show sources' }}
+    </summary>
+    <div class="pr-table-scroll">
+      <table class="pr-table" data-testid="training-sources">
+        <caption class="visually-hidden">
+          Names the model learned from, by public source
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Public source</th>
+            <th scope="col" class="number">Phishing</th>
+            <th scope="col" class="number">Legitimate</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of summary.sources; track row.name) {
+            <tr>
+              <th scope="row">
+                {{ row.name }}
+                <span class="source-note">{{ row.note }}</span>
+              </th>
+              <td class="number">{{ row.phishingText }}</td>
+              <td class="number">{{ row.legitimateText }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="split">{{ summary.splitText }}</p>
+    @if (summary.fineTuning.length > 0) {
+      <div class="pr-table-scroll">
+        <table class="pr-table" data-testid="training-fine-tuning">
+          <caption class="visually-hidden">
+            Live names the model was fine-tuned on
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Fine-tuned on</th>
+              <th scope="col" class="number">Lookalikes</th>
+              <th scope="col" class="number">Not lookalikes</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of summary.fineTuning; track row.name) {
+              <tr>
+                <th scope="row">
+                  {{ row.name }}
+                  <span class="source-note">{{ row.note }}</span>
+                </th>
+                <td class="number">{{ row.lookalikeText }}</td>
+                <td class="number">{{ row.otherText }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </details>
+} @else {
+  <p class="muted">The model is not trained yet.</p>
+}
