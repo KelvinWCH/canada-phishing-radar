@@ -1,0 +1,28 @@
+<ol class="steps" data-testid="score-steps">
+  @for (step of view().steps; track step.key) {
+    <li
+      class="step"
+      [attr.data-kind]="step.kind"
+      [attr.data-direction]="step.direction"
+      data-testid="score-step"
+    >
+      @if (step.kind === 'signal' || step.kind === 'name_limit') {
+        <i [class]="icons[step.direction]" aria-hidden="true"></i>
+      } @else {
+        <span class="dot" aria-hidden="true"></span>
+      }
+      <p class="text">
+        <span class="label">{{ step.label }}</span>
+        @if (step.detail; as detail) {
+          <span class="detail">{{ detail }}</span>
+        }
+      </p>
+      <span class="value"
+        >{{ step.valueText }}<span class="visually-hidden">{{ step.spokenText }}</span></span
+      >
+    </li>
+  }
+</ol>
+@if (!view().hasMoves) {
+  <p class="no-moves" data-testid="score-steps-none">No fact beyond the name moved it.</p>
+}

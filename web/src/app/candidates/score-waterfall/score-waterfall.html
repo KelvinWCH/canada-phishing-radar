@@ -1,0 +1,97 @@
+<div class="toolbar">
+  <div class="legend" aria-hidden="true">
+    <span class="key"><span class="swatch raises"></span>Raises the score</span>
+    <span class="key"><span class="swatch lowers"></span>Lowers it</span>
+    @if (hasCalibration()) {
+      <span class="key"><span class="swatch calibration"></span>Calibration</span>
+    }
+  </div>
+  <button
+    type="button"
+    class="view-toggle"
+    [attr.aria-pressed]="isTableView()"
+    [attr.aria-label]="isTableView() ? 'Show chart' : 'Show table'"
+    [pTooltip]="isTableView() ? 'Chart' : 'Table'"
+    tooltipPosition="top"
+    (click)="isTableView.set(!isTableView())"
+    data-testid="waterfall-view-toggle"
+  >
+    <i [class]="isTableView() ? 'pi pi-chart-bar' : 'pi pi-table'" aria-hidden="true"></i>
+  </button>
+</div>
+@if (isTableView()) {
+  <div class="pr-table-scroll table-view">
+    <table class="pr-table" data-testid="waterfall-table">
+      <thead>
+        <tr>
+          @for (column of table().columns; track $index) {
+            <th scope="col" [class.number]="$index > 0">{{ column }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table().rows; track $index) {
+          <tr>
+            @for (cell of row; track $index) {
+              <td [class.number]="$index > 0">{{ cell }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <ol class="steps" data-testid="score-waterfall">
+    @for (row of rows(); track row.key) {
+      <li
+        class="step"
+        [attr.data-kind]="row.step.kind"
+        [attr.data-direction]="row.step.direction"
+        [attr.data-feature]="row.step.feature"
+        [class.is-linked]="row.isLinked"
+        [class.is-active]="row.isLinked && row.step.feature === activeFeature()"
+        [attr.tabindex]="row.isLinked ? 0 : null"
+        (mouseenter)="setActive(row)"
+        (mouseleave)="clearActive(row)"
+        (focus)="setActive(row)"
+        (blur)="clearActive(row)"
+        data-testid="waterfall-step"
+      >
+        <span class="label">{{ row.step.label }}</span>
+        <span class="track" aria-hidden="true">
+          @for (tick of tickPercents; track tick) {
+            <span class="gridline" [style.left.%]="tick"></span>
+          }
+          @if ($index > 0) {
+            <span class="connector" [style.left.%]="row.fromPercent"></span>
+          }
+          @if (row.isMarker) {
+            <span
+              class="marker"
+              [style.left.%]="row.fromPercent"
+              [style.animation-delay.ms]="row.delayMilliseconds"
+            ></span>
+          } @else {
+            <span
+              class="bar"
+              [class.grows-leftwards]="row.isGrowingLeftwards"
+              [style.left.%]="row.leftPercent"
+              [style.width.%]="row.widthPercent"
+              [style.animation-delay.ms]="row.delayMilliseconds"
+            ></span>
+          }
+        </span>
+        <span class="value"
+          >{{ row.valueText }}<span class="visually-hidden">{{ row.spokenText }}</span></span
+        >
+      </li>
+    }
+  </ol>
+  <div class="axis" aria-hidden="true">
+    <span class="axis-track">
+      @for (tick of ticks; track tick) {
+        <span class="tick" [style.left.%]="tick * 100">{{ formatScore(tick) }}</span>
+      }
+    </span>
+  </div>
+}
