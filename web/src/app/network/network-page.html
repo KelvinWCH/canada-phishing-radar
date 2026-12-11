@@ -1,0 +1,30 @@
+@if (data.value(); as value) {
+  @if (value.graph !== null || value.candidates !== null) {
+    <app-network-graph
+      class="map"
+      variant="map"
+      heading="Suspected phishing domains"
+      emptyHint="Websites made to look like Canadian banks and payment apps, caught as their certificates are issued."
+      [graph]="value.graph"
+      [candidates]="value.candidates?.candidates ?? null"
+      [publishedAt]="publishedAt()"
+      [isLive]="true"
+      [sightings]="sightings()"
+      [liveStatus]="liveStatus()"
+      [framedId]="focusId()"
+      [scope]="shownScope()"
+      [(selectedId)]="selectedId"
+      (scopeChange)="onScopeChange($event)"
+    />
+  } @else {
+    <div class="notice">
+      <h1>Suspected phishing domains</h1>
+      <p class="muted">The network is not available right now.</p>
+    </div>
+  }
+} @else {
+  <div class="notice">
+    <h1 class="visually-hidden">Suspected phishing domains</h1>
+    <app-load-state [error]="data.error()" />
+  </div>
+}
