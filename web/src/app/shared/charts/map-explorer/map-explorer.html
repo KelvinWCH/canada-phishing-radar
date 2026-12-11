@@ -1,0 +1,157 @@
+<div class="search">
+  <label class="visually-hidden" [for]="searchId">Find a name or a brand</label>
+  <span class="search-box">
+    <i class="pi pi-search" aria-hidden="true"></i>
+    <input
+      type="search"
+      placeholder="Find a name or a brand"
+      autocomplete="off"
+      spellcheck="false"
+      data-testid="network-search"
+      [id]="searchId"
+      [value]="query()"
+      (input)="onQueryInput($event)"
+      (keydown)="onSearchKeydown($event)"
+    />
+  </span>
+  @if (query().trim().length > 0) {
+    @if (searchResults().length > 0) {
+      <ul class="results" aria-label="Matches" data-testid="network-search-results">
+        @for (result of searchResults(); track result.id) {
+          <li>
+            <button
+              type="button"
+              class="result"
+              (click)="nodeChosen.emit(result.id)"
+              (pointerenter)="nodePreviewed.emit(result.id)"
+              (pointerleave)="nodePreviewed.emit(null)"
+            >
+              @if (result.kind === 'brand') {
+                <i class="pi pi-building result-icon" aria-hidden="true"></i>
+                <span class="result-name">{{ result.label }}</span>
+                <span class="result-meta">{{ candidatesText(result.memberCount) }}</span>
+              } @else if (result.kind === 'sighting') {
+                <span class="ring-glyph" aria-hidden="true"></span>
+                <span class="result-name"><app-suspected-text [value]="result.label" /></span>
+                <span class="result-meta">just seen</span>
+              } @else {
+                @if (result.riskLevel; as level) {
+                  <app-risk-badge [level]="level" [isGlyphOnly]="true" />
+                }
+                <span class="result-name"><app-suspected-text [value]="result.label" /></span>
+                @if (result.riskScore !== null) {
+                  <span class="result-meta">{{ formatScore(result.riskScore) }}</span>
+                }
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="no-match">No name or brand matches.</p>
+    }
+  }
+</div>
+
+<div class="tools">
+  <p class="tool-label" aria-hidden="true">Show</p>
+  <div class="scope" role="group" aria-label="Show" data-testid="network-scope">
+    <button
+      type="button"
+      class="scope-option"
+      [attr.aria-pressed]="scope() === 'signal'"
+      (click)="scopeChange.emit('signal')"
+    >
+      Signs of phishing
+    </button>
+    <button
+      type="button"
+      class="scope-option"
+      [attr.aria-pressed]="scope() === 'all'"
+      (click)="scopeChange.emit('all')"
+    >
+      All names
+    </button>
+  </div>
+  <h2 class="tool-label key-title" [id]="keyHeadingId">Key</h2>
+  <ul class="key" [attr.aria-labelledby]="keyHeadingId" data-testid="map-key">
+    <li>
+      <span class="key-glyphs" aria-hidden="true">
+        <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+          <circle class="disc" data-level="high" cx="6" cy="6" r="4.4" />
+        </svg>
+        <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+          <circle class="disc" data-level="medium" cx="6" cy="6" r="4.4" />
+        </svg>
+        <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+          <circle class="disc" data-level="low" cx="6" cy="6" r="4.4" />
+        </svg>
+      </span>
+      <span>Suspected lookalike: high, medium or low risk</span>
+    </li>
+    <li>
+      <span class="key-glyphs" aria-hidden="true">
+        <span class="key-badge"><app-brand-logo brandId="td" fallback="TD" /></span>
+      </span>
+      <span>The brand it copies</span>
+    </li>
+    <li>
+      <span class="key-glyphs" aria-hidden="true">
+        <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+          <path class="signal" d="M6 1.4L10.6 6L6 10.6L1.4 6Z" />
+        </svg>
+      </span>
+      <span>Shared server or record</span>
+    </li>
+    @if (hasSightings()) {
+      <li data-testid="legend-sighting">
+        <span class="key-glyphs" aria-hidden="true">
+          <svg viewBox="0 0 12 12" width="12" height="12" focusable="false">
+            <circle class="sighting" cx="6" cy="6" r="3.8" />
+          </svg>
+        </span>
+        <span>Not scored yet</span>
+      </li>
+    }
+  </ul>
+</div>
+
+@if (brands().length > 0) {
+  <section class="brands" [attr.aria-labelledby]="brandsHeadingId" data-testid="map-brands">
+    <div class="brands-head">
+      <h2 class="tool-label" [id]="brandsHeadingId">Brands</h2>
+      <span class="brands-note">names on the map</span>
+    </div>
+    <ul class="brand-list">
+      @for (brand of brands(); track brand.id) {
+        <li>
+          <button
+            type="button"
+            class="brand"
+            data-testid="map-brand"
+            [attr.aria-pressed]="selectedId() === brand.id"
+            (click)="nodeChosen.emit(brand.id)"
+            (pointerenter)="nodePreviewed.emit(brand.id)"
+            (pointerleave)="nodePreviewed.emit(null)"
+            (focus)="nodePreviewed.emit(brand.id)"
+            (blur)="nodePreviewed.emit(null)"
+          >
+            <span class="brand-logo"
+              ><app-brand-logo [brandId]="brand.brandId" [fallback]="brand.monogram"
+            /></span>
+            <span class="brand-name">{{ brand.label }}</span>
+            <span class="brand-bar" aria-hidden="true"
+              ><span class="brand-fill" [style.width.%]="brand.share * 100"></span
+            ></span>
+            <span class="brand-count"
+              >{{ formatCount(brand.count)
+              }}<span class="visually-hidden">
+                {{ brand.count === 1 ? 'name' : 'names' }}</span
+              ></span
+            >
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
