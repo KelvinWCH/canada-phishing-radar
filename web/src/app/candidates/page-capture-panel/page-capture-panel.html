@@ -1,0 +1,224 @@
+@let capturedPage = page();
+<section class="pr-card capture-panel" aria-labelledby="capture-title" data-testid="page-capture">
+  <h2 id="capture-title" class="card-heading">Page capture</h2>
+
+  @if (!hasMatcherResult()) {
+    @if (codeFindingsPage(); as findingsPage) {
+      <app-page-code-findings class="code-findings" [page]="findingsPage" />
+    } @else {
+      <p class="no-capture" data-testid="no-capture">
+        <i class="pi pi-image" aria-hidden="true"></i>
+        <span>No sandbox capture</span>
+      </p>
+    }
+    @if (capturedPage?.urlscan_result_url; as urlscanUrl) {
+      <p class="urlscan-link" data-testid="no-capture-link">
+        <app-external-link [url]="urlscanUrl" kind="urlscan-result" label="urlscan.io result" />
+      </p>
+    }
+  } @else {
+    <div class="capture-layout" [class.has-image]="hasScreenshot()">
+      @if (hasScreenshot()) {
+        <div class="capture-image">
+          @if (resemblanceMap()) {
+            <div class="pr-segmented image-switch" role="group" aria-label="Show the capture as">
+              @for (option of imageViews; track option.view) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="imageView() === option.view"
+                  (click)="imageView.set(option.view)"
+                  [attr.data-testid]="'capture-view-' + option.view"
+                >
+                  {{ option.label }}
+                </button>
+              }
+            </div>
+          }
+
+          @if (imageView() === 'table' && resemblanceMap(); as tableMap) {
+            <div class="pr-table-scroll">
+              <table class="pr-table map-table" data-testid="resemblance-table">
+                <caption>
+                  Points of similarity lost when each part is covered: rows from the top, columns
+                  from the left
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Row</th>
+                    @for (header of tableMap.table.columnHeaders; track header) {
+                      <th scope="col" class="number">{{ header }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of tableMap.table.rows; track row.header) {
+                    <tr>
+                      <th scope="row">{{ row.header }}</th>
+                      @for (cell of row.cells; track $index) {
+                        <td class="number" [attr.data-step]="cell.step">{{ cell.text }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <app-sandbox-screenshot
+              [path]="capturedPage?.screenshot ?? null"
+              [capturedAt]="capturedPage?.captured_at ?? null"
+              [displayHost]="capturedPage?.destination?.display_host ?? null"
+              [isMuted]="imageView() === 'map' && resemblanceMap() !== null"
+            >
+              @if (imageView() === 'map' && resemblanceMap(); as overlayMap) {
+                <app-resemblance-overlay
+                  screenshotOverlay
+                  [columnCount]="overlayMap.columnCount"
+                  [rowCount]="overlayMap.rowCount"
+                  [cells]="overlayMap.cells"
+                />
+              }
+            </app-sandbox-screenshot>
+          }
+
+          @if (resemblanceMap(); as keyMap) {
+            @if (imageView() !== 'screenshot') {
+              <div class="map-key" data-testid="resemblance-key">
+                <p class="map-summary">{{ keyMap.summary }}</p>
+                <p class="map-legend">
+                  <span class="legend-title">Similarity lost when a part is covered</span>
+                  @for (item of legend; track item.step) {
+                    <span class="legend-item"
+                      ><span class="swatch" [attr.data-step]="item.step" aria-hidden="true"></span
+                      >{{ item.text }}</span
+                    >
+                  }
+                  <span class="legend-unit">points</span>
+                </p>
+                @if (check(); as mappedCheck) {
+                  <p class="map-method">
+                    Each part of the page was covered in turn and the screenshot compared again with
+                    {{ mappedCheck.closestBrandName }}’s page.
+                  </p>
+                }
+              </div>
+            }
+          }
+
+          @if (capturedPage?.urlscan_result_url; as urlscanUrl) {
+            <p class="urlscan-link">
+              <app-external-link
+                [url]="urlscanUrl"
+                kind="urlscan-result"
+                label="urlscan.io result"
+              />
+            </p>
+          }
+        </div>
+      }
+
+      <div class="capture-check" data-testid="visual-check">
+        @if (check(); as currentCheck) {
+          <div
+            class="verdict"
+            [attr.data-match]="currentCheck.isMatch"
+            [attr.data-verdict]="currentCheck.verdict"
+          >
+            <h3 class="verdict-heading" data-testid="visual-verdict">
+              <i [class]="verdictIcons[currentCheck.verdict]" aria-hidden="true"></i>
+              {{ currentCheck.heading }}
+            </h3>
+            <p class="verdict-figure">
+              <span class="figure" data-testid="visual-similarity">{{
+                currentCheck.similarityText
+              }}</span>
+              <span class="figure-label">{{ currentCheck.similarityLabel }}</span>
+            </p>
+            <p class="verdict-needed" data-testid="visual-needed">
+              {{ currentCheck.neededSentence }}
+            </p>
+            @if (otherBrandNote(); as otherBrand) {
+              <p class="verdict-needed" data-testid="visual-other-brand">{{ otherBrand }}</p>
+            }
+          </div>
+
+          <h4 class="check-heading">Closest brands</h4>
+          <app-similarity-dot-plot
+            [rows]="currentCheck.rows"
+            [axis]="currentCheck.axis"
+            [neededText]="currentCheck.neededText"
+          />
+          @if (currentCheck.otherBrandsText; as otherBrandsText) {
+            <p class="more-brands">{{ otherBrandsText }}</p>
+          }
+
+          <h4 class="check-heading">A match needs all three</h4>
+          <ul class="rules" data-testid="match-rules">
+            @for (rule of currentCheck.rules; track rule.kind) {
+              <li class="rule" [attr.data-state]="rule.state" data-testid="match-rule">
+                <i [class]="rulePresentation[rule.state].icon" aria-hidden="true"></i>
+                <p class="rule-text">
+                  <span class="visually-hidden">{{ rulePresentation[rule.state].label }}: </span>
+                  <span class="rule-label">{{ rule.label }}</span>
+                  <span class="rule-detail">{{ rule.detail }}</span>
+                </p>
+              </li>
+            }
+          </ul>
+
+          @if (currentCheck.referencePage; as reference) {
+            <p class="reference" data-testid="reference-page">
+              <span
+                >Compared with {{ reference.brandName }}’s own page:
+                <strong>{{ reference.shows }}</strong></span
+              >
+              <app-external-link
+                [url]="reference.urlscanResultUrl"
+                kind="urlscan-result"
+                label="urlscan.io scan"
+              />
+            </p>
+          }
+
+          <p class="check-note">{{ note }}</p>
+          <p class="check-meta">
+            Checked
+            <time [attr.datetime]="currentCheck.checkedAt">{{
+              formatDateTime(currentCheck.checkedAt)
+            }}</time>
+          </p>
+        } @else if (isNotChecked()) {
+          <h3 class="verdict-heading" data-testid="visual-verdict">
+            <i class="pi pi-clock" aria-hidden="true"></i> Not checked yet
+          </h3>
+          <p class="check-note">CLIP checks it on its next run.</p>
+        } @else if (brandMatchOnly(); as summary) {
+          @if (summary.brandName; as brandName) {
+            <h3 class="verdict-heading" data-testid="visual-verdict">
+              <i class="pi pi-clone" aria-hidden="true"></i> Looks like {{ brandName }}
+            </h3>
+            @if (summary.similarityText; as similarityText) {
+              <p class="verdict-figure">
+                <span class="figure">{{ similarityText }}</span>
+                <span class="figure-label">similar to {{ brandName }}’s own page</span>
+              </p>
+            }
+          } @else {
+            <h3 class="verdict-heading" data-testid="visual-verdict">
+              <i class="pi pi-minus-circle" aria-hidden="true"></i> No brand match
+            </h3>
+          }
+          <p class="check-note">{{ note }}</p>
+        }
+        @if (!hasScreenshot() && capturedPage?.urlscan_result_url; as urlscanUrl) {
+          <p class="urlscan-link">
+            <app-external-link [url]="urlscanUrl" kind="urlscan-result" label="urlscan.io result" />
+          </p>
+        }
+      </div>
+
+      @if (codeFindingsPage(); as findingsPage) {
+        <app-page-code-findings class="code-findings" [page]="findingsPage" />
+      }
+    </div>
+  }
+</section>

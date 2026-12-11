@@ -1,0 +1,123 @@
+@let findings = view();
+@let code = findings.code;
+<section
+  class="page-code"
+  aria-labelledby="page-code-title"
+  data-testid="page-code"
+  [attr.data-state]="code.state"
+>
+  <h3 id="page-code-title" class="code-title">From the page’s code</h3>
+
+  <div class="code-groups">
+    @if (code.state !== 'not_recorded') {
+      <div class="code-group">
+        <h4 class="group-heading">
+          Signs it looks for
+          @if (code.seenCountText; as seenCountText) {
+            <span class="seen-count" data-testid="page-code-seen-count">{{ seenCountText }}</span>
+          }
+        </h4>
+        @if (code.signs.length > 0) {
+          <ul class="sign-list" data-testid="page-code-signs">
+            @for (row of code.signs; track row.sign) {
+              <li
+                class="sign"
+                [attr.data-sign]="row.sign"
+                [attr.data-state]="row.state"
+                data-testid="page-code-sign"
+              >
+                <i [class]="row.icon" aria-hidden="true"></i>
+                <p class="sign-text">
+                  <span class="visually-hidden"
+                    >{{ row.state === 'seen' ? 'Seen' : 'Not seen' }}:
+                  </span>
+                  <span class="sign-label">{{ row.label }}</span>
+                  @if (row.description; as description) {
+                    &ngsp;<span class="sign-description">{{ description }}</span>
+                  }
+                </p>
+              </li>
+            }
+          </ul>
+        } @else if (code.unreadText; as unreadText) {
+          <p class="unread" data-testid="page-code-unread">{{ unreadText }}</p>
+        }
+      </div>
+    }
+
+    @if (
+      findings.redirectSummary !== null ||
+      findings.builders.length > 0 ||
+      findings.formTargets.length > 0 ||
+      code.isLoadedFromShown
+    ) {
+      <div class="code-group">
+        @if (findings.redirectSummary; as redirectSummary) {
+          <h4 class="group-heading">How it got there</h4>
+          <p class="redirect-summary" data-testid="redirect-summary">{{ redirectSummary }}</p>
+          @if (findings.redirects.length > 0) {
+            <ol class="redirect-list" data-testid="redirects">
+              @for (step of findings.redirects; track step.position) {
+                <li [attr.data-kind]="step.kind" data-testid="redirect-step">
+                  <app-suspected-text class="site-host" [value]="step.displayHost" />&ngsp;<span
+                    class="site-kind"
+                    >{{ step.kindLabel }} · {{ step.howText }}</span
+                  >
+                </li>
+              }
+            </ol>
+          }
+        }
+        @if (findings.builders.length > 0) {
+          <h4 class="group-heading">Made with</h4>
+          <ul class="site-list" data-testid="site-builders">
+            @for (row of findings.builders; track row.builder) {
+              <li [attr.data-builder]="row.builder" [attr.data-kind]="row.kind">
+                <span class="builder-name">{{ row.name }}</span>&ngsp;<span class="site-kind"
+                  >{{ row.kindLabel }}, {{ row.clueText }}</span
+                >
+              </li>
+            }
+          </ul>
+        }
+        @if (findings.formTargets.length > 0) {
+          <h4 class="group-heading">Forms send to</h4>
+          <ul class="site-list" data-testid="form-targets">
+            @for (target of findings.formTargets; track target.displayHost) {
+              <li [attr.data-kind]="target.kind">
+                <app-suspected-text class="site-host" [value]="target.displayHost" />&ngsp;<span
+                  class="site-kind"
+                  >{{ target.kindLabel }}</span
+                >
+              </li>
+            }
+          </ul>
+        }
+        @if (code.isLoadedFromShown) {
+          <h4 class="group-heading">Loads files from</h4>
+          @if (code.loadedFrom.length > 0) {
+            <ul class="site-list" data-testid="loaded-from">
+              @for (site of code.loadedFrom; track site.displayHost) {
+                <li [attr.data-kind]="site.kind">
+                  <app-suspected-text class="site-host" [value]="site.displayHost" />
+                  @if (site.kind === 'brand_site') {
+                    &ngsp;<span class="site-kind">{{ site.kindLabel }}</span>
+                  }
+                </li>
+              }
+            </ul>
+            @if (code.moreLoadedFromText; as moreText) {
+              <p class="more-sites" data-testid="loaded-from-more">{{ moreText }}</p>
+            }
+          } @else {
+            <p class="no-sites" data-testid="loaded-from-none">No other site</p>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  @if (code.state === 'recorded') {
+    <p class="code-note">{{ note }}</p>
+  }
+</section>
