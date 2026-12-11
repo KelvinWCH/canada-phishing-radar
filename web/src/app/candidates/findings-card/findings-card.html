@@ -1,0 +1,58 @@
+@let current = assessment();
+@let facts = evidence();
+<header class="findings-header">
+  <h2 id="findings-title" class="card-heading">Evidence</h2>
+  <app-assessment-badge [outcome]="current.outcome" />
+</header>
+
+@if (current.reasons.length > 0) {
+  <ul class="reasons" data-testid="assessment-reasons">
+    @for (reason of current.reasons; track reason.kind) {
+      <li
+        class="reason"
+        [attr.data-points-to]="reason.pointsTo"
+        [attr.data-tone]="reason.direction.tone"
+      >
+        <i [class]="reason.direction.icon" aria-hidden="true"></i>
+        <div class="reason-text">
+          <p class="reason-fact">
+            <span class="visually-hidden">{{ reason.direction.label }}: </span>
+            @if (reason.label; as label) {
+              <strong class="reason-label">{{ label }}. </strong>
+            }
+            <span class="reason-detail">{{ reason.detail }}</span>
+          </p>
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="no-reasons" data-testid="assessment-no-reasons">{{ noReasonsMessage }}</p>
+}
+
+<h3 id="records-title" class="records-title">Records</h3>
+<dl class="facts" aria-labelledby="records-title" data-testid="evidence-facts">
+  @for (row of facts.rows; track row.kind) {
+    <div class="fact" [attr.data-kind]="row.kind" data-testid="evidence-fact">
+      <dt><i [class]="row.icon" aria-hidden="true"></i>{{ row.label }}</dt>
+      <dd>
+        @if (row.isValueSuspected) {
+          <span class="value"><app-suspected-text [value]="row.value" /></span>
+        } @else {
+          <span class="value">{{ row.value }}</span>
+        }
+        @if (row.detail; as detail) {
+          <span class="detail">{{ detail }}</span>
+        }
+        @if (row.shared; as shared) {
+          <span class="shared" data-testid="shared-link" [attr.data-fact]="row.sharedFact">{{
+            shared.text
+          }}</span>
+        }
+      </dd>
+    </div>
+  }
+</dl>
+@if (facts.missingText; as missingText) {
+  <p class="missing" data-testid="evidence-missing">{{ missingText }}</p>
+}

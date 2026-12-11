@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+:host(:empty) {
+  display: none;
+}
+.shape-notice {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: var(--pr-space-3) var(--pr-space-4);
+  border: 1px solid var(--pr-border);
+  border-radius: var(--pr-radius);
+  background: var(--pr-surface-raised);
+  font-size: 0.8125rem;
+  color: var(--pr-ink-secondary);
+}

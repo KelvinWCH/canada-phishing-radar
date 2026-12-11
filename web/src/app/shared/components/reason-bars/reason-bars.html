@@ -1,0 +1,26 @@
+<div class="legend" aria-hidden="true">
+  <span class="key"><span class="swatch raises"></span>Raises risk</span>
+  <span class="key"><span class="swatch lowers"></span>Lowers risk</span>
+</div>
+<ul class="reasons" data-testid="reason-bars">
+  @for (row of rows(); track row.feature) {
+    <li class="reason">
+      <span class="label">{{ row.label }}</span>
+      <span class="bar-area" aria-hidden="true">
+        <span class="zero"></span>
+        <span
+          class="bar"
+          [class.raises]="row.isRaising"
+          [class.lowers]="!row.isRaising"
+          [style.width.%]="row.widthPercent"
+          [style.left.%]="row.isRaising ? 50 : 50 - row.widthPercent"
+          [style.animation-delay.ms]="row.delayMilliseconds"
+        ></span>
+      </span>
+      <span class="value">
+        {{ row.valueText
+        }}<span class="visually-hidden">{{ row.isRaising ? ' raises risk' : ' lowers risk' }}</span>
+      </span>
+    </li>
+  }
+</ul>
