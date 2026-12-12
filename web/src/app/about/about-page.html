@@ -1,0 +1,67 @@
+<div class="about">
+  <app-page-header title="About" />
+
+  <div class="about-grid">
+    <section class="pr-card about-card" aria-label="About Phishing Radar">
+      <div class="lede" data-testid="about-lede">
+        <p>
+          Finds websites made to look like Canadian banks, payment apps and the Canada Revenue
+          Agency, often before anyone reports them. Each name's page shows the evidence behind its
+          score.
+        </p>
+      </div>
+
+      <div class="credit" data-testid="credits">
+        <div>
+          <p class="credit-label">Made by</p>
+          <p class="credit-name">
+            <app-external-link kind="author-profile" label="Kelvin C." [url]="authorUrl" />
+          </p>
+        </div>
+        <app-external-link
+          kind="project-repository"
+          appearance="button"
+          icon="pi pi-github"
+          label="Source code on GitHub"
+          [url]="repositoryUrl"
+        />
+      </div>
+
+      <h2 class="sources-title">Data from</h2>
+      @if (manifest.value(); as data) {
+        <ul class="source-list" data-testid="about-sources">
+          @for (source of data.sources; track source.id) {
+            <li>
+              <app-external-link [url]="source.url" kind="source-page" [label]="source.name" />
+              <span class="license">{{ source.license }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">Loading sources</p>
+      }
+
+      <p class="notice" data-testid="suspected-notice">
+        <strong>Every name here is a suspicion.</strong> An independent site, not affiliated with
+        any bank, broker, regulator or source named here.
+        @if (contact; as address) {
+          Corrections: <span class="contact" data-testid="corrections-contact">{{ address }}</span>
+        }
+      </p>
+    </section>
+
+    <div class="status-column">
+      @if (statusSummary(); as summary) {
+        <p class="status-summary" data-testid="system-summary">
+          <strong>{{ summary.jobs.sentence }}</strong>
+          <span [pTooltip]="summary.checkedAtText">Checked {{ summary.checkedAgoText }}.</span>
+        </p>
+      }
+      <app-system-status />
+    </div>
+  </div>
+
+  @if (buildStamp; as stamp) {
+    <p class="versions" data-testid="build-stamp">{{ stamp }}</p>
+  }
+</div>

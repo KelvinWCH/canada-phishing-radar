@@ -1,0 +1,111 @@
+@let current = view();
+<section class="status" aria-label="Status">
+  @if (current) {
+    @let stream = current.health.certificate_stream;
+    @let rate = streamRate();
+    <div class="tiles">
+      <section class="pr-card tile" aria-labelledby="stream-title" data-testid="status-card">
+        <header class="tile-head">
+          <h2 id="stream-title"><i class="pi pi-bolt" aria-hidden="true"></i>Certificates</h2>
+          @if (rate) {
+            <app-status-badge [status]="rate.status" />
+          }
+        </header>
+        <p class="tile-figure" data-testid="stream-rate">
+          @if (rate?.rateText; as rateText) {
+            {{ rateText }}
+            <span class="tile-figure-unit">a minute</span>
+          } @else {
+            No rate yet
+          }
+        </p>
+        @if (rate) {
+          <p class="tile-line" data-testid="stream-line">{{ rate.line }}</p>
+        }
+        <p class="tile-line">
+          @if (stream.bandwidth_mbps !== null) {
+            {{ stream.bandwidth_mbps }} Mbit/s from
+          } @else {
+            Read from
+          }
+          the public Certificate Transparency logs
+        </p>
+      </section>
+
+      <section class="pr-card tile" aria-labelledby="update-title" data-testid="status-card">
+        <header class="tile-head">
+          <h2 id="update-title"><i class="pi pi-clock" aria-hidden="true"></i>Last update</h2>
+          <app-status-badge [status]="current.updateStatus" />
+        </header>
+        <p class="tile-figure" data-testid="last-update">
+          {{ ago(current.manifest.generated_at) }}
+        </p>
+        <p class="tile-line">Data published {{ formatDateTime(current.manifest.generated_at) }}</p>
+        <p class="tile-line">Published every 15 minutes</p>
+      </section>
+
+      @if (current.memory; as memory) {
+        <section
+          class="pr-card tile tile-wide"
+          aria-labelledby="memory-title"
+          data-testid="status-card"
+        >
+          <header class="tile-head">
+            <h2 id="memory-title"><i class="pi pi-microchip" aria-hidden="true"></i>Memory</h2>
+            <span class="tile-note" data-testid="memory-share">{{ memory.shareText }}</span>
+          </header>
+          <p class="tile-figure" data-testid="memory-used">
+            {{ memory.usedText }} <span class="tile-figure-unit">of {{ memory.totalText }}</span>
+          </p>
+          <div
+            class="meter"
+            role="meter"
+            aria-label="Memory in use"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="memory.percent"
+            [attr.aria-valuetext]="memory.shareText"
+          >
+            <span class="meter-fill" [style.width.%]="memory.percent"></span>
+          </div>
+          @if (memory.deviceName; as deviceName) {
+            <p class="tile-line">
+              Running on <span class="device-name" data-testid="device-name">{{ deviceName }}</span>
+            </p>
+          }
+        </section>
+      }
+
+      <section
+        class="pr-card tile tile-wide"
+        aria-labelledby="jobs-title"
+        data-testid="status-card"
+      >
+        <header class="tile-head">
+          <h2 id="jobs-title"><i class="pi pi-list" aria-hidden="true"></i>Jobs</h2>
+          <app-status-badge [status]="current.jobs.status" />
+        </header>
+        <ul class="job-list" data-testid="job-list">
+          @for (job of current.jobList; track job.name) {
+            <li [attr.data-state]="job.state" data-testid="job-row">
+              <span
+                class="job-name"
+                [pTooltip]="
+                  job.last_finished_at ? 'Last run ' + ago(job.last_finished_at) : 'Never run'
+                "
+                >{{ describeJobName(job.name) }}</span
+              >
+              @if (job.state !== 'ok') {
+                <span class="job-state" [attr.data-tone]="jobStates[job.state].tone">{{
+                  jobStates[job.state].label
+                }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  } @else {
+    <app-load-state [error]="data.error()" />
+  }
+</section>

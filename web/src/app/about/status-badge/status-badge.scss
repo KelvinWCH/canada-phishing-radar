@@ -1,0 +1,28 @@
+:host {
+  display: inline-flex;
+}
+.status-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: var(--pr-radius-tag);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--pr-ink);
+  white-space: nowrap;
+}
+[data-tone='good'] {
+  background: var(--pr-status-good-wash);
+}
+[data-tone='warning'] {
+  background: var(--pr-status-warning-wash);
+}
+[data-tone='critical'] {
+  background: var(--pr-status-critical-wash);
+}
+[data-tone='neutral'] {
+  background: var(--pr-status-neutral-wash);
+}
+[data-tone='active'] {
+  background: var(--pr-status-active-wash);
+}

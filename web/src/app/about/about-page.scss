@@ -1,0 +1,140 @@
+.about {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--pr-ink-secondary);
+  font-size: 0.9375rem;
+
+  strong {
+    color: var(--pr-ink);
+    font-weight: 600;
+  }
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-6);
+}
+
+@media (min-width: 1100px) {
+  .about-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.about-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-space-5);
+  padding: var(--pr-space-6) var(--pr-space-6) var(--pr-space-5);
+}
+
+.lede {
+  display: grid;
+  gap: var(--pr-space-3);
+  padding-bottom: var(--pr-space-5);
+  border-bottom: 1px solid var(--pr-border);
+  color: var(--pr-ink);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+
+  p {
+    margin: 0;
+  }
+}
+
+.status-column {
+  display: grid;
+  align-content: start;
+  gap: var(--pr-space-3);
+  min-width: 0;
+}
+
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pr-space-4);
+}
+
+.credit-label {
+  margin: 0;
+  color: var(--pr-ink-secondary);
+  font-size: 0.8125rem;
+}
+
+.credit-name {
+  margin: 2px 0 0;
+  color: var(--pr-ink);
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.sources-title {
+  margin: 0 0 calc(-1 * var(--pr-space-4));
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.source-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 9px 0;
+    border-top: 1px solid var(--pr-border);
+    font-size: 0.875rem;
+  }
+}
+
+.license {
+  color: var(--pr-ink-secondary);
+  text-align: right;
+}
+
+.notice {
+  margin: auto 0 0;
+  padding-top: var(--pr-space-4);
+  border-top: 1px solid var(--pr-border);
+  color: var(--pr-ink-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+
+  strong {
+    color: var(--pr-ink);
+  }
+
+  .contact {
+    color: var(--pr-ink);
+    font-family: var(--pr-font-mono);
+    font-size-adjust: none;
+    overflow-wrap: anywhere;
+  }
+}
+
+.versions {
+  margin: var(--pr-space-4) 0 0;
+  color: var(--pr-ink-secondary);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 599px) {
+  .about-card {
+    padding: var(--pr-space-5) var(--pr-space-4) var(--pr-space-4);
+  }
+}

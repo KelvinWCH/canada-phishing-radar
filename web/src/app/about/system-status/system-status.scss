@@ -1,0 +1,136 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.status {
+  height: 100%;
+}
+
+.tiles {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-4);
+}
+
+@media (min-width: 600px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: var(--pr-space-3);
+
+  h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 650;
+
+    i {
+      color: var(--pr-ink-secondary);
+      font-size: 0.875rem;
+    }
+  }
+}
+
+.tile-figure {
+  margin: 0 0 6px;
+  color: var(--pr-ink);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-figure-unit {
+  color: var(--pr-ink-secondary);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.tile-note {
+  color: var(--pr-ink-secondary);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  height: 8px;
+  margin: 2px 0 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--pr-border);
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pr-accent);
+}
+
+.device-name {
+  color: var(--pr-ink);
+  font-weight: 600;
+}
+
+.tile-line {
+  margin: 0;
+  color: var(--pr-ink-secondary);
+  font-size: 0.8125rem;
+}
+
+.job-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+}
+
+.job-state {
+  flex: none;
+  font-weight: 600;
+
+  &[data-tone='critical'] {
+    color: var(--pr-status-critical);
+  }
+
+  &[data-tone='active'] {
+    color: var(--pr-accent);
+  }
+
+  &[data-tone='neutral'] {
+    color: var(--pr-ink-secondary);
+  }
+}
