@@ -1,0 +1,277 @@
+name: phishing-radar
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-vpn-sidecar: &vpn-sidecar
+  image: phishing-radar-vpn:local
+  cap_drop: [ALL]
+  cap_add: [NET_ADMIN, NET_RAW]
+  devices:
+    - /dev/net/tun:/dev/net/tun
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs:
+    - /tmp:size=4m
+    - /run:size=4m,mode=0755
+  secrets:
+    - wireguard
+  group_add:
+    - "${PHISHING_RADAR_GID:-1000}"
+  dns:
+    - 10.64.0.1
+  dns_search:
+    - "."
+  sysctls:
+    net.ipv6.conf.all.disable_ipv6: "1"
+    net.ipv6.conf.default.disable_ipv6: "1"
+  mem_limit: 128m
+  pids_limit: 64
+  logging: *logging
+  restart: unless-stopped
+
+x-radar-service: &radar-service
+  image: phishing-radar-pipeline:local
+  user: "${PHISHING_RADAR_UID:-1000}:${PHISHING_RADAR_GID:-1000}"
+  network_mode: "service:vpn"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs:
+    - /tmp:size=256m,mode=1777
+  logging: *logging
+  restart: unless-stopped
+  environment: &radar-environment
+    TZ: America/Toronto
+    PHISHING_RADAR_DATA_FOLDER: /data
+    PHISHING_RADAR_TUNNEL_INTERFACE_NAME: wg0
+    PHISHING_RADAR_VPN_CONTROL_FOLDER: /control
+    PHISHING_RADAR_CERTSTREAM_URL: ws://127.0.0.1:8080/
+    PHISHING_RADAR_DEVICE_NAME: NVIDIA Jetson Orin Nano Super
+    PHISHING_RADAR_FORBIDDEN_ADDRESSES: ${PHISHING_RADAR_FORBIDDEN_ADDRESSES:-192.0.2.1:80,192.0.2.3:22,198.51.100.1:22}
+
+services:
+  vpn:
+    <<: *vpn-sidecar
+    build:
+      context: ./docker/vpn
+    environment:
+      RELAY_FILE: /etc/radar-vpn/relays/montreal.txt
+      LAN_SUBNET: 192.0.2.0/24
+      INPUT_PORTS: "8088"
+      CONTROL_FOLDER: /control
+    volumes:
+      - ../../data/vpn/relays:/etc/radar-vpn/relays:ro
+      - vpn-control:/control
+    ports:
+      - "192.0.2.3:8088:8088"
+    networks:
+      - radar-egress
+
+  preflight:
+    <<: *radar-service
+    build:
+      context: ../..
+      dockerfile: deploy/jetson/docker/pipeline.Dockerfile
+    restart: "no"
+    command: ["preflight"]
+    volumes:
+      - ../../data/preflight:/data/preflight
+      - vpn-control:/control
+    depends_on:
+      vpn:
+        condition: service_healthy
+    mem_limit: 256m
+    pids_limit: 64
+
+  certstream:
+    image: 0rickyy0/certstream-server-go@sha256:67d6cfe61aeb4a0c1e9e892c42dc2a8d22f4cdd9367a49199fe0cdf69e84d528
+    network_mode: "service:vpn"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - until [ -e /sys/class/net/wg0 ]; do sleep 1; done; exec /app/certstream-server-go --config /app/config/config.yaml
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    volumes:
+      - ./config/certstream.yaml:/app/config/config.yaml:ro
+    depends_on:
+      preflight:
+        condition: service_completed_successfully
+    mem_limit: 384m
+    pids_limit: 128
+    logging: *logging
+    restart: unless-stopped
+
+  certificate-watcher:
+    <<: *radar-service
+    command: ["watch-certificates"]
+    volumes:
+      - ../../data/parquet:/data/parquet
+      - ../../data/reference:/data/reference:ro
+      - site-live:/data/site-live
+    depends_on:
+      preflight:
+        condition: service_completed_successfully
+      certstream:
+        condition: service_started
+    mem_limit: 384m
+    pids_limit: 64
+
+  pipeline:
+    <<: *radar-service
+    command: ["run-schedule"]
+    volumes:
+      - ../../data/parquet:/data/parquet
+      - ../../data/cache:/data/cache
+      - ../../data/reference:/data/reference:ro
+      - ../../data/preflight:/data/preflight
+      - ../../data/site-data:/data/site-data
+      - ../../data/sandbox-queue:/data/sandbox-queue
+      - ../../data/sandbox-results:/data/sandbox-results:ro
+      - ../../data/models:/data/models:ro
+      - vpn-control:/control
+    depends_on:
+      preflight:
+        condition: service_completed_successfully
+    mem_limit: 1280m
+    pids_limit: 128
+
+  site:
+    build:
+      context: ../..
+      dockerfile: deploy/jetson/docker/site.Dockerfile
+    image: phishing-radar-site:local
+    network_mode: "service:vpn"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    volumes:
+      - ../../data/site-data:/usr/share/nginx/html/site-data:ro
+      - site-live:/usr/share/nginx/site-live:ro
+    depends_on:
+      preflight:
+        condition: service_completed_successfully
+    mem_limit: 128m
+    pids_limit: 32
+    logging: *logging
+    restart: unless-stopped
+
+  public-upload:
+    <<: *radar-service
+    profiles: ["public"]
+    command: ["upload-public-site"]
+    environment:
+      <<: *radar-environment
+      PHISHING_RADAR_PUBLIC_SCREENSHOTS: webp
+    volumes:
+      - ../../data/site-data:/data/site-data:ro
+      - site-live:/data/site-live:ro
+      - ../../data/parquet/job_runs:/data/parquet/job_runs
+    secrets:
+      - r2
+    depends_on:
+      preflight:
+        condition: service_completed_successfully
+    mem_limit: 384m
+    pids_limit: 32
+
+  sandbox-vpn:
+    <<: *vpn-sidecar
+    profiles: ["sandbox"]
+    pull_policy: never
+    environment:
+      RELAY_FILE: /etc/radar-vpn/relays/vancouver.txt
+      CONTROL_FOLDER: /control
+    volumes:
+      - ../../data/vpn/relays:/etc/radar-vpn/relays:ro
+      - sandbox-vpn-control:/control
+    networks:
+      - sandbox-egress
+
+  sandbox-preflight:
+    <<: *radar-service
+    profiles: ["sandbox"]
+    pull_policy: never
+    network_mode: "service:sandbox-vpn"
+    restart: "no"
+    command: ["preflight"]
+    environment:
+      <<: *radar-environment
+      PHISHING_RADAR_FORBIDDEN_ADDRESSES: ${PHISHING_RADAR_SANDBOX_FORBIDDEN_ADDRESSES:-192.0.2.1:80,192.0.2.3:22,192.0.2.3:8088,10.231.51.1:22,10.231.51.1:80,198.51.100.1:22}
+    volumes:
+      - ../../data/sandbox-preflight:/data/preflight
+      - sandbox-vpn-control:/control
+    depends_on:
+      sandbox-vpn:
+        condition: service_healthy
+    mem_limit: 256m
+    pids_limit: 64
+
+  capture:
+    build:
+      context: ../../sandbox
+      dockerfile: capture.Dockerfile
+    image: phishing-radar-capture:local
+    pull_policy: never
+    profiles: ["sandbox"]
+    network_mode: "service:sandbox-vpn"
+    runtime: runc
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=512m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    pids_limit: 512
+    ulimits:
+      core: 0
+      fsize: 67108864
+    init: true
+    restart: "no"
+    logging: *logging
+
+networks:
+  radar-egress:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"
+    enable_ipv6: false
+    ipam:
+      config:
+        - subnet: 198.51.100.0/28
+          gateway: 198.51.100.1
+
+  sandbox-egress:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"
+    enable_ipv6: false
+    ipam:
+      config:
+        - subnet: 10.231.51.0/28
+          gateway: 10.231.51.1
+
+volumes:
+  vpn-control:
+  sandbox-vpn-control:
+  site-live:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=1m,uid=${PHISHING_RADAR_UID:-1000},gid=${PHISHING_RADAR_GID:-1000},mode=0755"
+
+secrets:
+  wireguard:
+    file: ../../secrets/wireguard.env
+  r2:
+    file: ../../secrets/r2.env
