@@ -1,0 +1,2 @@
+torch ; sys_platform == "never"
+torchvision ; sys_platform == "never"
