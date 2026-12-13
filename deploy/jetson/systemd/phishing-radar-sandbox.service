@@ -1,0 +1,10 @@
+[Unit]
+Description=Phishing Radar sandbox batch: preflight, then queued page captures
+
+[Service]
+Type=oneshot
+ExecStart=@APP_FOLDER@/deploy/jetson/scripts/sandbox-batch.sh
+TimeoutStartSec=80min
+TimeoutStopSec=3min
+Nice=10
+NoNewPrivileges=yes

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Phishing Radar sandbox batch every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:07,22,37,52:00
+RandomizedDelaySec=2min
+Persistent=false
+
+[Install]
+WantedBy=timers.target
