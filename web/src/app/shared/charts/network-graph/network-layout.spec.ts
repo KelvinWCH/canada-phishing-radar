@@ -129,17 +129,17 @@ describe('placeHubSlots', () => {
     (brandId) => ({ id: brandHubId(brandId) }),
   );
 
-  it("starts Wealthsimple in the slot nearest the top middle, swapping with that slot's hub", () => {
+  it('starts Wealthsimple just above the middle and leaves every other hub in its spiral slot', () => {
     const plain = placeHubSlots(hubs.filter((hub) => hub.id !== brandHubId('wealthsimple')));
     const slots = placeHubSlots(hubs);
     const featured = slots[6];
     if (featured === undefined) {
       throw new Error('no slot for the featured hub');
     }
-    expect(featured.y).toBeLessThan(-150);
     expect(Math.abs(featured.x)).toBeLessThan(50);
-    expect(slots[0]).toEqual(plain[0]);
-    expect(slots.filter((slot) => slot.y < featured.y)).toEqual([]);
+    expect(featured.y).toBeLessThan(0);
+    expect(featured.y).toBeGreaterThan(-150);
+    expect(slots.slice(0, 6)).toEqual(plain);
   });
 
   it('keeps the plain spiral when the featured brand is not on the map', () => {
