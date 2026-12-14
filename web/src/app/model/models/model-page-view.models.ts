@@ -75,6 +75,9 @@ export interface FeatureRow {
 
 export interface FeaturesView {
   readonly rows: readonly FeatureRow[];
+  readonly firstShownCount: number;
+  readonly expandText: string;
+  readonly collapseText: string;
   readonly introText: string;
 }
 

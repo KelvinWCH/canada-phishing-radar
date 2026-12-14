@@ -116,27 +116,9 @@
 }
 
 .drawer-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--pr-space-3);
   margin-top: var(--pr-space-6);
   padding-top: var(--pr-space-4);
   border-top: 1px solid var(--pr-border);
-}
-
-.header-theme-toggle {
-  display: none;
-}
-
-@media (min-width: 600px) {
-  .header-theme-toggle {
-    display: inline-flex;
-  }
-
-  .drawer-theme-toggle {
-    display: none;
-  }
 }
 
 .content {

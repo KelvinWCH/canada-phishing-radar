@@ -107,8 +107,7 @@ describe('NetworkGraph', { timeout: 30_000 }, () => {
     expect(side?.querySelector('[data-testid="network-search"]')).not.toBeNull();
     expect(element.querySelector('[data-testid="network-open-map"]')).toBeNull();
     expect(element.querySelector('[data-testid="network-details"]')).toBeNull();
-    const band = element.querySelector('[data-testid="network-band"]');
-    expect(band?.querySelector('h2')?.textContent).toBe('Newest names');
-    expect(band?.querySelectorAll('[data-testid="network-newest-item"]').length).toBeGreaterThan(0);
+    expect(element.querySelector('[data-testid="network-band"]')).toBeNull();
+    expect(element.querySelector('[data-testid="network-newest-item"]')).toBeNull();
   });
 });

@@ -2,7 +2,6 @@ import type { MatchKind, SignalKind } from '../models/site-data.models';
 import { isCandidateId } from '../formats/candidate-id';
 import { defang } from '../formats/defang';
 import { formatCount } from '../formats/number-format';
-import { formatTimeAgo } from '../formats/time-format';
 import { findViewMiddle } from './graph-camera';
 import { brandHubId } from './network-model';
 import type {
@@ -20,7 +19,6 @@ import type {
   MemberSummary,
   SignalSummary,
   DrawnNode,
-  NewestRow,
   BrandIndexRow,
   WorldTransform,
   HubLabelInput,
@@ -46,7 +44,6 @@ import {
   TIE_PANEL_WIDE_STAGE_MIN_PX,
   TIE_PANEL_WIDE_WIDTH_PX,
   TIE_PANEL_WIDTH_PX,
-  WHEEL_LINE_PX,
 } from '../constants/network-view.constants';
 import { MATCH_KIND_LABELS } from '../constants/contract-labels.constants';
 
@@ -285,29 +282,6 @@ export function findNewestCandidates(model: NetworkModel, limit: number): readon
 }
 
 /**
- * The newest published names on the map, newest first, for the strip along its bottom: each with
- * its brand and how long before the data was published it was first seen.
- */
-export function buildNewestRows(
-  model: NetworkModel,
-  reference: string,
-  limit: number,
-): readonly NewestRow[] {
-  const brandNameById = new Map(
-    model.nodes.flatMap((node) =>
-      node.kind === 'brand' && node.brandId !== null ? [[node.brandId, node.label] as const] : [],
-    ),
-  );
-  return findNewestCandidates(model, limit).map((node) => ({
-    id: node.id,
-    label: node.label,
-    riskLevel: node.riskLevel,
-    brandName: node.brandId === null ? null : (brandNameById.get(node.brandId) ?? null),
-    seenAgo: formatTimeAgo(new Date(node.revealAt).toISOString(), reference),
-  }));
-}
-
-/**
  * Every brand on the map, the most imitated first, each with its share of the biggest one's names.
  */
 export function buildBrandIndex(model: NetworkModel): readonly BrandIndexRow[] {
@@ -428,24 +402,6 @@ export function shouldWheelZoom(
   isWheelFree: boolean,
 ): boolean {
   return isWheelFree || event.ctrlKey || event.metaKey;
-}
-
-/**
- * How far a wheel turn over the map band's row of names scrolls it sideways, in pixels, since a
- * mouse wheel only turns up and down.
- */
-export function findSidewaysScroll(
-  event: Pick<WheelEvent, 'deltaX' | 'deltaY' | 'deltaMode' | 'ctrlKey'>,
-  row: { readonly scrollLeft: number; readonly scrollWidth: number; readonly clientWidth: number },
-): number | null {
-  if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
-    return null;
-  }
-  const unit = event.deltaMode === 1 ? WHEEL_LINE_PX : event.deltaMode === 2 ? row.clientWidth : 1;
-  const furthest = Math.max(0, row.scrollWidth - row.clientWidth);
-  const target = Math.min(furthest, Math.max(0, row.scrollLeft + event.deltaY * unit));
-  const distance = target - row.scrollLeft;
-  return Math.abs(distance) < 1 ? null : distance;
 }
 
 /**

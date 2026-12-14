@@ -7,7 +7,6 @@ import {
   buildMapQueryParams,
   buildNetworkIndex,
   buildNetworkReadout,
-  buildNewestRows,
   drawDiamond,
   findBrandMonogram,
   findBrandNameIn,
@@ -20,7 +19,6 @@ import {
   findNewestCandidates,
   findNodeAt,
   findNodeScale,
-  findSidewaysScroll,
   findTiePanelWidth,
   findWorldTransform,
   fitNetwork,
@@ -135,26 +133,7 @@ describe('live sightings in the readout', () => {
   });
 });
 
-describe('the map strip and brands list', () => {
-  it('lists the newest published names first, with their brand and age', () => {
-    expect(buildNewestRows(network, '2026-12-09T06:00:00Z', 2)).toEqual([
-      {
-        id: 'aaaaaaaaaaa5',
-        label: 'aaaaaaaaaaa5-login[.]example',
-        riskLevel: 'high',
-        brandName: 'PolarPay',
-        seenAgo: '2 h ago',
-      },
-      {
-        id: 'aaaaaaaaaaa4',
-        label: 'aaaaaaaaaaa4-login[.]example',
-        riskLevel: 'medium',
-        brandName: 'PolarPay',
-        seenAgo: '18 h ago',
-      },
-    ]);
-  });
-
+describe('the brands list', () => {
   it('lists every brand, the most imitated first, with a share of the biggest for its bar', () => {
     expect(buildBrandIndex(network)).toEqual([
       {
@@ -315,38 +294,6 @@ describe('the view', () => {
     expect(shouldWheelZoom({ ctrlKey: true, metaKey: false }, false)).toBe(true);
     expect(shouldWheelZoom({ ctrlKey: false, metaKey: true }, false)).toBe(true);
     expect(shouldWheelZoom({ ctrlKey: false, metaKey: false }, true)).toBe(true);
-  });
-
-  describe('a wheel turn over the band', () => {
-    const row = { scrollLeft: 100, scrollWidth: 2000, clientWidth: 800 };
-    const turn = { deltaX: 0, deltaY: 120, deltaMode: 0, ctrlKey: false };
-
-    it('scrolls the names sideways as far as the wheel turned, either way', () => {
-      expect(findSidewaysScroll(turn, row)).toBe(120);
-      expect(findSidewaysScroll({ ...turn, deltaY: -60 }, row)).toBe(-60);
-    });
-
-    it('counts a turn in lines or pages in pixels', () => {
-      expect(findSidewaysScroll({ ...turn, deltaY: 3, deltaMode: 1 }, row)).toBe(48);
-      expect(findSidewaysScroll({ ...turn, deltaY: 1, deltaMode: 2 }, row)).toBe(800);
-    });
-
-    it('stops at either end of the row', () => {
-      expect(findSidewaysScroll({ ...turn, deltaY: -500 }, row)).toBe(-100);
-      expect(findSidewaysScroll({ ...turn, deltaY: 5000 }, row)).toBe(1100);
-    });
-
-    it('leaves the turn to the browser when there is nothing to scroll that way', () => {
-      expect(findSidewaysScroll({ ...turn, deltaY: -60 }, { ...row, scrollLeft: 0 })).toBeNull();
-      expect(findSidewaysScroll(turn, { ...row, scrollLeft: 1200 })).toBeNull();
-      expect(findSidewaysScroll(turn, { ...row, scrollLeft: 0, scrollWidth: 800 })).toBeNull();
-    });
-
-    it('leaves sideways turns and pinches to the browser', () => {
-      expect(findSidewaysScroll({ ...turn, deltaX: 200 }, row)).toBeNull();
-      expect(findSidewaysScroll({ ...turn, ctrlKey: true }, row)).toBeNull();
-      expect(findSidewaysScroll({ ...turn, deltaY: 0 }, row)).toBeNull();
-    });
   });
 });
 

@@ -9,7 +9,7 @@ describe('RadarMark', () => {
     const svg = element.querySelector('svg');
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
     expect(svg?.getAttribute('focusable')).toBe('false');
-    expect(svg?.querySelector('.sighting')).not.toBeNull();
+    expect(svg?.querySelector('.letters')).not.toBeNull();
     expect(element.textContent.trim()).toBe('');
   });
 });

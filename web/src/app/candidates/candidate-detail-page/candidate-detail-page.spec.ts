@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { Observable } from 'rxjs';
@@ -11,7 +10,6 @@ import {
   buildCandidateDetailRecord,
   buildCandidateRecord,
 } from '../../shared/testing/candidate-records';
-import { ThemeSwitcher } from '../../shared/theme/theme-switcher.service';
 import { CandidateDetailPage } from './candidate-detail-page';
 
 const CANDIDATES: CandidatesFile = {
@@ -49,7 +47,6 @@ async function render(
         },
       },
       { provide: MotionPreference, useValue: { isReduced: () => true } },
-      { provide: ThemeSwitcher, useValue: { mode: signal('light').asReadonly() } },
     ],
   });
   const fixture = TestBed.createComponent(CandidateDetailPage);

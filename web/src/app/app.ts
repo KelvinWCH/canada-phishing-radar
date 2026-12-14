@@ -8,7 +8,6 @@ import { ExternalLink } from './shared/components/external-link/external-link';
 import { NavBar } from './shared/components/nav-bar/nav-bar';
 import { NavList } from './shared/components/nav-list/nav-list';
 import { RadarMark } from './shared/components/radar-mark/radar-mark';
-import { ThemeToggle } from './shared/components/theme-toggle/theme-toggle';
 import { AUTHOR_PROFILE_URL, PROJECT_REPOSITORY_URL } from './shared/constants/safe-link.constants';
 import { ABOUT_NAV_ITEM } from './shared/constants/nav-items.constants';
 
@@ -18,17 +17,7 @@ import { ABOUT_NAV_ITEM } from './shared/constants/nav-items.constants';
  */
 @Component({
   selector: 'app-root',
-  imports: [
-    RouterOutlet,
-    RouterLink,
-    Drawer,
-    DataStatus,
-    ExternalLink,
-    NavBar,
-    NavList,
-    RadarMark,
-    ThemeToggle,
-  ],
+  imports: [RouterOutlet, RouterLink, Drawer, DataStatus, ExternalLink, NavBar, NavList, RadarMark],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

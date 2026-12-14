@@ -31,7 +31,7 @@ export const appConfig: ApplicationConfig = {
       theme: {
         preset: RadarPreset,
         options: {
-          darkModeSelector: '.app-dark',
+          darkModeSelector: 'none',
           cssLayer: { name: 'primeng', order: 'primeng' },
         },
       },

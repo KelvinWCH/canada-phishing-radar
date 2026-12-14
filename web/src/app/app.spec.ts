@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -9,7 +8,6 @@ import type { SiteManifest } from './shared/models/site-data.models';
 import { MotionPreference } from './shared/motion/motion-preference.service';
 import { Clock } from './shared/services/clock.service';
 import { SiteDataLoader } from './shared/services/site-data-loader.service';
-import { ThemeSwitcher } from './shared/theme/theme-switcher.service';
 
 const MANIFEST: SiteManifest = {
   schema_version: 1,
@@ -36,10 +34,6 @@ async function render(): Promise<ComponentFixture<App>> {
       },
       { provide: Clock, useValue: { now: () => '2026-12-09T05:10:00Z' } },
       { provide: MotionPreference, useValue: { isReduced: () => true } },
-      {
-        provide: ThemeSwitcher,
-        useValue: { mode: signal('light').asReadonly(), toggle: (): void => undefined },
-      },
     ],
   });
   const fixture = TestBed.createComponent(App);

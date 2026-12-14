@@ -11,7 +11,6 @@ import { formatSimilarity } from '../src/app/shared/views/visual-check-view';
 import { isSharingFact } from '../src/app/shared/views/shared-evidence';
 import { SHARED_FACTS } from '../src/app/shared/constants/shared-evidence.constants';
 import {
-  THEME_STORAGE_KEY,
   demoCampaigns,
   demoCandidateDetails,
   demoCandidateDetailsFileNames,
@@ -849,67 +848,53 @@ async function findBlockingIssues(page: Page): Promise<string[]> {
     );
 }
 
-for (const theme of ['light', 'dark'] as const) {
-  test.describe(`${theme} theme`, () => {
-    test.use({ colorScheme: theme, reducedMotion: 'reduce' });
+test.describe('accessibility and fit', () => {
+  test.use({ reducedMotion: 'reduce' });
 
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript(
-        ([key, mode]) => {
-          localStorage.setItem(key, mode);
-        },
-        [THEME_STORAGE_KEY, theme] as const,
-      );
+  for (const { name, candidate } of CANDIDATE_PAGES) {
+    test(`${name} has no serious accessibility issues`, async ({ page }) => {
+      await openCandidate(page, candidate);
+      await page.waitForLoadState('networkidle');
+      expect(await findBlockingIssues(page)).toEqual([]);
     });
+  }
 
+  test('the resemblance map’s table has no serious accessibility issues', async ({ page }) => {
+    await openCandidate(page, candidateWithMappedMatch);
+    await page.getByTestId('capture-view-table').click();
+    await expect(page.getByTestId('resemblance-table')).toBeVisible();
+    expect(await findBlockingIssues(page)).toEqual([]);
+  });
+
+  test('the waterfall table and a lit name have no serious accessibility issues', async ({
+    page,
+  }) => {
+    await openCandidate(page, typoCandidate);
+    await page.getByTestId('candidate-title').locator('.reason-mark').first().focus();
+    await page.getByTestId('waterfall-view-toggle').click();
+    await expect(page.getByTestId('waterfall-table')).toBeVisible();
+    expect(await findBlockingIssues(page)).toEqual([]);
+  });
+
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 1440, height: 900 },
+  ] as const) {
     for (const { name, candidate } of CANDIDATE_PAGES) {
-      test(`${name} has no serious accessibility issues`, async ({ page }) => {
+      test(`${name} at ${viewport.width.toString()} px fits and is captured`, async ({ page }) => {
+        await page.setViewportSize(viewport);
         await openCandidate(page, candidate);
         await page.waitForLoadState('networkidle');
-        expect(await findBlockingIssues(page)).toEqual([]);
+        const sidewaysOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(sidewaysOverflow, 'the page scrolls sideways').toBeLessThanOrEqual(0);
+        await page.screenshot({
+          path: `e2e/screenshots/${name}-${viewport.width.toString()}.png`,
+          fullPage: true,
+          animations: 'disabled',
+        });
       });
     }
-
-    test('the resemblance map’s table has no serious accessibility issues', async ({ page }) => {
-      await openCandidate(page, candidateWithMappedMatch);
-      await page.getByTestId('capture-view-table').click();
-      await expect(page.getByTestId('resemblance-table')).toBeVisible();
-      expect(await findBlockingIssues(page)).toEqual([]);
-    });
-
-    test('the waterfall table and a lit name have no serious accessibility issues', async ({
-      page,
-    }) => {
-      await openCandidate(page, typoCandidate);
-      await page.getByTestId('candidate-title').locator('.reason-mark').first().focus();
-      await page.getByTestId('waterfall-view-toggle').click();
-      await expect(page.getByTestId('waterfall-table')).toBeVisible();
-      expect(await findBlockingIssues(page)).toEqual([]);
-    });
-
-    for (const viewport of [
-      { width: 375, height: 812 },
-      { width: 1440, height: 900 },
-    ] as const) {
-      for (const { name, candidate } of CANDIDATE_PAGES) {
-        test(`${name} at ${viewport.width.toString()} px fits and is captured`, async ({
-          page,
-        }) => {
-          await page.setViewportSize(viewport);
-          await openCandidate(page, candidate);
-          await page.waitForLoadState('networkidle');
-          await expect(page.locator('html.app-dark')).toHaveCount(theme === 'dark' ? 1 : 0);
-          const sidewaysOverflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          );
-          expect(sidewaysOverflow, 'the page scrolls sideways').toBeLessThanOrEqual(0);
-          await page.screenshot({
-            path: `e2e/screenshots/${name}-${viewport.width.toString()}-${theme}.png`,
-            fullPage: true,
-            animations: 'disabled',
-          });
-        });
-      }
-    }
-  });
-}
+  }
+});

@@ -43,7 +43,7 @@ import { SCORE_SIGNAL_KIND_LABELS } from '../shared/constants/contract-labels.co
 const LEVELS: readonly RiskLevel[] = ['high', 'medium', 'low'];
 
 const ADJUSTMENTS_TEXT = 'Each fact beyond the name adds a fixed step, set by hand.';
-const MAX_FEATURE_ROWS = 8;
+const FEATURE_ROWS_FIRST_SHOWN = 8;
 const MAX_NAME_REASONS = 3;
 
 /** "risk-model-v2", "LightGBM, 500 trees", "19 features", "Trained Dec 11, 2026". */
@@ -342,7 +342,8 @@ function joinWords(words: readonly string[]): string {
 }
 
 /**
- * The heaviest features, up to MAX_FEATURE_ROWS, with their plain words and share of the weight.
+ * Every feature the model lists, the heaviest first, with their plain words and share of the
+ * weight. The table shows the first FEATURE_ROWS_FIRST_SHOWN until the reader expands it.
  */
 export function buildFeatures(model: ModelFile): FeaturesView {
   const features = [...model.feature_importance].sort(
@@ -350,7 +351,7 @@ export function buildFeatures(model: ModelFile): FeaturesView {
   );
   const top = features[0]?.mean_abs_contribution ?? 0;
   const total = features.reduce((sum, feature) => sum + feature.mean_abs_contribution, 0);
-  const rows: FeatureRow[] = features.slice(0, MAX_FEATURE_ROWS).map((feature) => {
+  const rows: FeatureRow[] = features.map((feature) => {
     const value = feature.mean_abs_contribution;
     const note = MODEL_FEATURE_NOTES[feature.feature] ?? null;
     return {
@@ -363,8 +364,12 @@ export function buildFeatures(model: ModelFile): FeaturesView {
     };
   });
   const count = formatExactCount(rows.length);
+  const firstShownCount = Math.min(rows.length, FEATURE_ROWS_FIRST_SHOWN);
   return {
     rows,
+    firstShownCount,
+    expandText: `Show all ${count} features`,
+    collapseText: `Show the top ${formatExactCount(firstShownCount)}`,
     introText:
       rows.length >= model.feature_count
         ? `All ${count} features, read from the name alone.`

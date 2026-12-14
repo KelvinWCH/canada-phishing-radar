@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildNetworkFixture } from '../../testing/network-records';
-import { NetworkLayout, findNodeRadius, unitHash } from './network-layout';
+import { NetworkLayout, findNodeRadius, placeHubSlots, unitHash } from './network-layout';
 import { brandHubId, buildNetwork } from '../network-model';
 
 function distance(first: { x: number; y: number }, second: { x: number; y: number }): number {
@@ -121,5 +121,30 @@ describe('unitHash', () => {
       expect(value).toBeGreaterThanOrEqual(0);
       expect(value).toBeLessThan(1);
     }
+  });
+});
+
+describe('placeHubSlots', () => {
+  const hubs = ['td', 'desjardins', 'scotiabank', 'rbc', 'interac', 'eq-bank', 'wealthsimple'].map(
+    (brandId) => ({ id: brandHubId(brandId) }),
+  );
+
+  it("starts Wealthsimple in the slot nearest the top middle, swapping with that slot's hub", () => {
+    const plain = placeHubSlots(hubs.filter((hub) => hub.id !== brandHubId('wealthsimple')));
+    const slots = placeHubSlots(hubs);
+    const featured = slots[6];
+    if (featured === undefined) {
+      throw new Error('no slot for the featured hub');
+    }
+    expect(featured.y).toBeLessThan(-150);
+    expect(Math.abs(featured.x)).toBeLessThan(50);
+    expect(slots[0]).toEqual(plain[0]);
+    expect(slots.filter((slot) => slot.y < featured.y)).toEqual([]);
+  });
+
+  it('keeps the plain spiral when the featured brand is not on the map', () => {
+    const slots = placeHubSlots(hubs.slice(0, 3));
+    expect(slots[0]).toEqual({ x: 0, y: 0 });
+    expect(slots[2]?.y).toBeLessThan(-150);
   });
 });

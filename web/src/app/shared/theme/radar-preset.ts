@@ -16,21 +16,6 @@ const GRAY_RAMP = {
   950: '#000000',
 } as const;
 
-const CHARCOAL_RAMP = {
-  0: '#ffffff',
-  50: '#f2f2f2',
-  100: '#d1d1d1',
-  200: '#a6a6a6',
-  300: '#7a7a7a',
-  400: '#5e5e5e',
-  500: '#404040',
-  600: '#333333',
-  700: '#2a2a2a',
-  800: '#1c1c1c',
-  900: '#141414',
-  950: '#0a0a0a',
-} as const;
-
 const ACCENT_RAMP = {
   50: GRAY_RAMP[50],
   100: GRAY_RAMP[100],
@@ -84,27 +69,6 @@ export const RadarPreset = definePreset(Aura, {
           hoverColor: '#000000',
           mutedColor: '#5e5e5e',
           hoverMutedColor: '#404040',
-        },
-      },
-      dark: {
-        surface: CHARCOAL_RAMP,
-        primary: {
-          color: '#f2f2f2',
-          contrastColor: '#0a0a0a',
-          hoverColor: '#ffffff',
-          activeColor: '#ffffff',
-        },
-        highlight: {
-          background: 'rgba(255, 255, 255, 0.1)',
-          focusBackground: 'rgba(255, 255, 255, 0.16)',
-          color: '#f2f2f2',
-          focusColor: '#ffffff',
-        },
-        text: {
-          color: '#f2f2f2',
-          hoverColor: '#ffffff',
-          mutedColor: '#a6a6a6',
-          hoverMutedColor: '#d1d1d1',
         },
       },
     },

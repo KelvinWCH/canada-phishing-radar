@@ -20,7 +20,6 @@ import {
 
 export const DEMO_NOW = new Date('2026-12-09T05:12:00Z');
 export const LOCAL_ORIGIN = 'http://127.0.0.1:4300';
-export const THEME_STORAGE_KEY = 'phishing-radar.theme';
 
 const DEMO_DATA_DIRECTORY = resolve(process.cwd(), '../docs/contract/demo-site-data');
 

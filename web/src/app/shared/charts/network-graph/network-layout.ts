@@ -7,6 +7,7 @@ import type {
   CellKey,
 } from '../../models/network-layout.models';
 import {
+  NETWORK_FEATURED_BRAND_ID,
   NETWORK_RESETTLE_TICKS,
   NETWORK_SETTLE_TICKS,
 } from '../../constants/network-layout.constants';
@@ -38,6 +39,7 @@ const RESETTLE_ALPHA = 0.32;
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const HUB_SPIRAL_STEP = 150;
+const FEATURED_HUB_TARGET: StagePoint = { x: 0, y: -1.5 * HUB_SPIRAL_STEP };
 
 /** The radius a node is drawn at, in layout units, before any zoom. */
 export function findNodeRadius(
@@ -232,21 +234,46 @@ export class NetworkLayout {
   }
 }
 
+/**
+ * Where each hub starts: on a golden-angle spiral, the biggest in the middle. The featured brand
+ * swaps into the slot nearest the top middle, so the settled map shows it high and central.
+ */
+export function placeHubSlots(hubs: readonly Pick<NetworkNode, 'id'>[]): StagePoint[] {
+  const slots = hubs.map((_, index): StagePoint => {
+    const radius = HUB_SPIRAL_STEP * Math.sqrt(index);
+    return {
+      x: radius * Math.cos(index * GOLDEN_ANGLE),
+      y: radius * Math.sin(index * GOLDEN_ANGLE),
+    };
+  });
+  const featured = hubs.findIndex((hub) => hub.id === `brand:${NETWORK_FEATURED_BRAND_ID}`);
+  const featuredSlot = slots[featured];
+  if (featuredSlot === undefined) {
+    return slots;
+  }
+  let target = featured;
+  slots.forEach((slot, index) => {
+    const best = slots[target] ?? featuredSlot;
+    const distance = Math.hypot(slot.x - FEATURED_HUB_TARGET.x, slot.y - FEATURED_HUB_TARGET.y);
+    if (distance < Math.hypot(best.x - FEATURED_HUB_TARGET.x, best.y - FEATURED_HUB_TARGET.y)) {
+      target = index;
+    }
+  });
+  const targetSlot = slots[target] ?? featuredSlot;
+  slots[target] = featuredSlot;
+  slots[featured] = targetSlot;
+  return slots;
+}
+
 function placeBodies(
   model: NetworkModel,
   previous: ReadonlyMap<string, StagePoint> | null,
 ): Body[] {
   const startById = new Map<string, StagePoint>();
   const hubs = model.nodes.filter((node) => node.kind === 'brand');
+  const slots = placeHubSlots(hubs);
   hubs.forEach((hub, index) => {
-    const radius = HUB_SPIRAL_STEP * Math.sqrt(index);
-    startById.set(
-      hub.id,
-      previous?.get(hub.id) ?? {
-        x: radius * Math.cos(index * GOLDEN_ANGLE),
-        y: radius * Math.sin(index * GOLDEN_ANGLE),
-      },
-    );
+    startById.set(hub.id, previous?.get(hub.id) ?? slots[index] ?? { x: 0, y: 0 });
   });
   const campaignAnchors = new Map<string, StagePoint>();
   const memberCountByHubId = new Map(hubs.map((hub) => [hub.id, hub.memberCount]));

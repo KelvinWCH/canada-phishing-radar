@@ -36,15 +36,6 @@ export interface DrawnNode {
   readonly radius: number;
 }
 
-/** One name in the strip along the map's bottom: the newest published names. */
-export interface NewestRow {
-  readonly id: string;
-  readonly label: string;
-  readonly riskLevel: RiskLevel | null;
-  readonly brandName: string | null;
-  readonly seenAgo: string;
-}
-
 /** One brand in the map's brands list: its hub, and how many of its names the map holds. */
 export interface BrandIndexRow {
   readonly id: string;

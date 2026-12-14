@@ -60,7 +60,6 @@ import {
   buildMapQueryParams,
   buildNetworkIndex,
   buildNetworkReadout,
-  buildNewestRows,
   drawDiamond,
   findBrandMonogram,
   findBrandNameIn,
@@ -74,7 +73,6 @@ import {
   estimateHubLabelWidth,
   findNodeAt,
   findNodeScale,
-  findSidewaysScroll,
   findWorldTransform,
   fitNetwork,
   formatSignalValue,
@@ -159,7 +157,6 @@ const FLOW_RADIUS_PX = 1.9;
 const FLOW_HOP_DELAY_MILLISECONDS = 880;
 const FLOW_STAGGER_MILLISECONDS = 180;
 const WHEEL_HINT_MILLISECONDS = 1600;
-const BAND_ROW_COUNT = 12;
 const CALLOUT_MILLISECONDS = 6000;
 const PULSE_PERIOD_MILLISECONDS = 3600;
 const RELAYOUT_ASPECT_RATIO = 1.4;
@@ -327,7 +324,6 @@ export class NetworkGraph {
     const rateText = this.liveStatus()?.rateText ?? null;
     return rateText === null ? null : splitAroundNumber(rateText);
   });
-  protected readonly bandHeadingId = `network-graph-${nextGraphNumber.toString()}-band`;
   protected readonly isPanelClosed = signal(false);
   protected readonly isFullscreen = signal(false);
   protected readonly canFullscreen = this.host.nativeElement.ownerDocument.fullscreenEnabled;
@@ -791,10 +787,6 @@ export class NetworkGraph {
     const readoutId = this.readoutId();
     return readoutId === null ? null : (this.candidateById().get(readoutId)?.assessment ?? null);
   });
-
-  protected readonly newestRows = computed(() =>
-    buildNewestRows(this.network(), this.live.checkedAt() ?? this.clock.now(), BAND_ROW_COUNT),
-  );
 
   private readonly tieTable = linkedSignal<
     { readonly selectedId: string | null; readonly index: NetworkIndex; readonly isMap: boolean },
@@ -1272,19 +1264,6 @@ export class NetworkGraph {
         this.cameraBounds(),
       ),
     );
-  }
-
-  protected onBandWheel(event: WheelEvent): void {
-    const row = event.currentTarget;
-    if (!(row instanceof HTMLElement)) {
-      return;
-    }
-    const distance = findSidewaysScroll(event, row);
-    if (distance === null) {
-      return;
-    }
-    event.preventDefault();
-    row.scrollLeft += distance;
   }
 
   protected onDoubleClick(event: MouseEvent): void {

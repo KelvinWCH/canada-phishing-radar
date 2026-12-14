@@ -322,6 +322,28 @@ describe('model page view', () => {
     const view = buildFeatures(buildModelFile({ feature_count: 2 }));
 
     expect(view.introText).toBe('All 2 features, read from the name alone.');
+    expect(view.firstShownCount).toBe(2);
+  });
+
+  it('keeps every feature but shows the heaviest 8 until the table is expanded', () => {
+    const view = buildFeatures(
+      buildModelFile({
+        feature_count: 19,
+        feature_importance: Array.from({ length: 19 }, (_, index) => ({
+          feature: `feature_${String(index)}`,
+          label: `Feature ${String(index)}`,
+          mean_abs_contribution: index + 1,
+        })),
+      }),
+    );
+
+    expect(view.rows).toHaveLength(19);
+    expect(view.rows[0]?.key).toBe('feature_18');
+    expect(view.rows[18]?.key).toBe('feature_0');
+    expect(view.firstShownCount).toBe(8);
+    expect(view.introText).toBe('All 19 features, read from the name alone.');
+    expect(view.expandText).toBe('Show all 19 features');
+    expect(view.collapseText).toBe('Show the top 8');
   });
 
   it('counts the captured pages that look like a brand, closest first', () => {

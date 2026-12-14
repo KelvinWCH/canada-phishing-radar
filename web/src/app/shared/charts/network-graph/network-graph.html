@@ -372,78 +372,35 @@
       </aside>
     }
 
-    <section class="band" data-testid="network-band" [attr.aria-labelledby]="bandHeadingId">
-      <div class="band-head">
-        <h2 class="band-title" [id]="bandHeadingId">Newest names</h2>
-      </div>
-      <ol class="band-list" data-testid="network-newest" (wheel)="onBandWheel($event)">
-        @for (row of newestRows(); track row.id) {
-          <li>
-            <button
-              type="button"
-              class="band-item"
-              data-testid="network-newest-item"
-              [attr.aria-pressed]="selectedId() === row.id"
-              (click)="focusNode(row.id)"
-              (pointerenter)="onLabelEnter(row.id)"
-              (pointerleave)="onLabelLeave(row.id)"
-              (focus)="onLabelEnter(row.id)"
-              (blur)="onLabelLeave(row.id)"
+    <div class="map-status" data-testid="map-status">
+      @if (liveStatus(); as stream) {
+        <p class="live-rate" data-testid="network-live-status" [attr.data-state]="stream.kind">
+          <i
+            class="pi"
+            aria-hidden="true"
+            [class.pi-wave-pulse]="stream.kind === 'live'"
+            [class.pi-pause-circle]="stream.kind === 'paused'"
+            [class.pi-clock]="stream.kind === 'connecting'"
+          ></i>
+          @if (rateParts(); as rate) {
+            <span
+              >{{ rate.before }}<app-rolling-number [text]="rate.number" inViewRootMargin="0px" />{{
+                rate.after
+              }}</span
             >
-              @if (row.riskLevel; as level) {
-                <app-risk-badge [level]="level" [isCompact]="true" />
-              }
-              <span class="band-text">
-                <span class="band-name"><app-suspected-text [value]="row.label" /></span>
-                <span class="band-meta">
-                  @if (row.brandName; as brandName) {
-                    {{ brandName }} ·
-                  }
-                  {{ row.seenAgo }}</span
-                >
-              </span>
-            </button>
-          </li>
-        } @empty {
-          <li class="band-empty">No names published yet.</li>
-        }
-      </ol>
-      <div class="band-status">
-        @if (liveStatus(); as stream) {
-          <p class="band-live" data-testid="network-live-status" [attr.data-state]="stream.kind">
-            <i
-              class="pi"
-              aria-hidden="true"
-              [class.pi-wave-pulse]="stream.kind === 'live'"
-              [class.pi-pause-circle]="stream.kind === 'paused'"
-              [class.pi-clock]="stream.kind === 'connecting'"
-            ></i>
-            @if (rateParts(); as rate) {
-              <span
-                >{{ rate.before
-                }}<app-rolling-number [text]="rate.number" inViewRootMargin="0px" />{{
-                  rate.after
-                }}</span
-              >
-            } @else if (stream.kind === 'live') {
-              <span>Certificate stream live</span>
-            } @else {
-              <span>{{ stream.text }}</span>
-            }
-          </p>
-        }
-        <p class="band-updated">
-          @if (updatedText(); as updated) {
-            <span class="band-updated-text">{{ updated }}</span>
-          }
-          @if (arrivalIds().size > 0) {
-            <span class="arrivals" role="status" data-testid="network-arrivals"
-              >+{{ formatCount(arrivalIds().size) }} new</span
-            >
+          } @else if (stream.kind === 'live') {
+            <span>Certificate stream live</span>
+          } @else {
+            <span>{{ stream.text }}</span>
           }
         </p>
-      </div>
-    </section>
+      }
+      @if (arrivalIds().size > 0) {
+        <span class="arrivals" role="status" data-testid="network-arrivals"
+          >+{{ formatCount(arrivalIds().size) }} new</span
+        >
+      }
+    </div>
   } @else {
     <div class="side" data-testid="network-side">
       <app-network-panel

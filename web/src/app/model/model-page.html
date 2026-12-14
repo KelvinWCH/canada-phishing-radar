@@ -201,7 +201,7 @@
         {{ features.introText }} Weight is each one’s share of the mean absolute SHAP value.
       </p>
       <div class="pr-card features-card" appInView>
-        <table class="features-table">
+        <table id="features-table" class="features-table">
           <thead>
             <tr>
               <th scope="col">Feature</th>
@@ -210,33 +210,55 @@
           </thead>
           <tbody>
             @for (row of features.rows; track row.key) {
-              <tr data-testid="model-feature">
-                <th scope="row">
-                  <span class="feature-name">
-                    <span class="feature-label">{{ row.label }}</span>
-                  </span>
-                  @if (row.description; as description) {
-                    <span class="feature-description">{{ description }}</span>
-                  }
-                </th>
-                <td class="weight-column">
-                  <span class="weight">
-                    <span class="weight-track" aria-hidden="true">
-                      <span
-                        class="weight-fill"
-                        [style.width.%]="row.barPercent"
-                        [style.--order]="$index"
-                      ></span>
+              @if (areAllFeaturesShown() || $index < features.firstShownCount) {
+                <tr data-testid="model-feature">
+                  <th scope="row">
+                    <span class="feature-name">
+                      <span class="feature-label">{{ row.label }}</span>
                     </span>
-                    <span class="weight-text" data-testid="feature-weight">{{
-                      row.shareText
-                    }}</span>
-                  </span>
-                </td>
-              </tr>
+                    @if (row.description; as description) {
+                      <span class="feature-description">{{ description }}</span>
+                    }
+                  </th>
+                  <td class="weight-column">
+                    <span class="weight">
+                      <span class="weight-track" aria-hidden="true">
+                        <span
+                          class="weight-fill"
+                          [style.width.%]="row.barPercent"
+                          [style.--order]="$index"
+                        ></span>
+                      </span>
+                      <span class="weight-text" data-testid="feature-weight">{{
+                        row.shareText
+                      }}</span>
+                    </span>
+                  </td>
+                </tr>
+              }
             }
           </tbody>
         </table>
+        @if (features.rows.length > features.firstShownCount) {
+          <div class="features-more">
+            <button
+              type="button"
+              class="pr-button"
+              aria-controls="features-table"
+              [attr.aria-expanded]="areAllFeaturesShown()"
+              (click)="areAllFeaturesShown.set(!areAllFeaturesShown())"
+              data-testid="features-toggle"
+            >
+              {{ areAllFeaturesShown() ? features.collapseText : features.expandText }}
+              <i
+                class="pi"
+                [class.pi-chevron-down]="!areAllFeaturesShown()"
+                [class.pi-chevron-up]="areAllFeaturesShown()"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </div>
+        }
       </div>
     </section>
 

@@ -1,6 +1,6 @@
 :host(.is-map) {
   --map-edge: 12px;
-  --map-band-height: 64px;
+  --map-status-height: 40px;
   --map-panel-width: 360px;
   --map-details-width: 360px;
 
@@ -18,7 +18,7 @@
 
   .stage-column {
     position: absolute;
-    inset: 0 0 var(--map-band-height);
+    inset: 0;
   }
 
   .stage-frame {
@@ -84,7 +84,7 @@
 
   .side {
     top: var(--map-edge);
-    bottom: calc(var(--map-band-height) + var(--map-edge));
+    bottom: calc(var(--map-status-height) + var(--map-edge) * 2);
     left: var(--map-edge);
     display: flex;
     flex-direction: column;
@@ -122,7 +122,7 @@
   .details {
     top: var(--map-edge);
     right: var(--map-edge);
-    bottom: calc(var(--map-band-height) + var(--map-edge) * 2 + 42px);
+    bottom: calc(var(--map-edge) * 2 + 42px);
     width: var(--map-details-width);
     padding: 20px;
     overflow-y: auto;
@@ -189,117 +189,31 @@
   line-height: 1.55;
 }
 
-.band {
+.map-status {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  bottom: var(--map-edge);
+  left: var(--map-edge);
   z-index: 5;
   display: flex;
-  align-items: stretch;
-  height: var(--map-band-height);
-  border-top: 1px solid var(--pr-border);
-  background: var(--pr-surface);
-}
-
-.band-head {
-  display: grid;
-  flex: none;
-  align-content: center;
-  gap: 2px;
-  box-sizing: border-box;
-  width: calc(var(--map-panel-width) + var(--map-edge));
-  padding: 0 16px 0 calc(var(--map-edge) + 16px);
-}
-
-.band-title {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-
-.band-list {
-  display: flex;
-  flex: 1 1 auto;
   align-items: center;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  padding: 0 8px;
-  overflow-x: auto;
-  list-style: none;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 8px;
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent);
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: var(--map-status-height);
+  max-width: var(--map-panel-width);
+  padding: 0 14px;
+  border-radius: var(--pr-radius);
+  background: color-mix(in srgb, var(--pr-surface) 95%, transparent);
+  box-shadow:
+    0 0 0 1px var(--pr-border),
+    var(--pr-shadow);
+  font-size: 0.75rem;
 
-  &::-webkit-scrollbar {
+  &:empty {
     display: none;
   }
 }
 
-.band-list > li {
-  flex: none;
-  scroll-snap-align: start;
-}
-
-.band-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px 6px 8px;
-  border: 1px solid var(--pr-border);
-  border-radius: var(--pr-radius);
-  background: var(--pr-surface);
-  color: var(--pr-ink);
-  font: inherit;
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-
-  &:hover,
-  &[aria-pressed='true'] {
-    border-color: var(--pr-border-strong);
-    background: var(--pr-accent-wash);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--pr-focus);
-    outline-offset: 1px;
-  }
-}
-
-.band-text {
-  display: grid;
-}
-
-.band-name {
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.band-meta {
-  color: var(--pr-ink-secondary);
-  font-size: 0.75rem;
-}
-
-.band-empty {
-  color: var(--pr-ink-secondary);
-  font-size: 0.8125rem;
-}
-
-.band-status {
-  display: grid;
-  flex: none;
-  align-content: center;
-  justify-items: end;
-  gap: 2px;
-  padding: 0 calc(var(--map-edge) + 8px) 0 16px;
-  border-left: 1px solid var(--pr-border);
-  font-size: 0.75rem;
-}
-
-.band-live {
+.live-rate {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -318,26 +232,6 @@
   &[data-state='paused'] i,
   &[data-state='connecting'] i {
     color: var(--pr-ink-secondary);
-  }
-}
-
-.band-updated {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  color: var(--pr-ink-secondary);
-  white-space: nowrap;
-
-  &:empty {
-    display: none;
-  }
-}
-
-// The site header already says when the scores were updated, except in full screen.
-@media (min-width: 1280px) {
-  :host(:not(:fullscreen)) .band-updated-text {
-    display: none;
   }
 }
 
@@ -411,29 +305,13 @@
       transform: none;
     }
 
-    .band {
+    .map-status {
       top: var(--map-edge);
-      right: auto;
       bottom: auto;
-      left: var(--map-edge);
-      height: auto;
-      border: 0;
-      background: none;
-      pointer-events: none;
-    }
-
-    .band-head,
-    .band-list {
-      display: none;
-    }
-
-    .band-status {
-      justify-items: start;
+      min-height: 0;
       padding: 6px 10px;
-      border: 0;
-      border-radius: var(--pr-radius);
-      background: color-mix(in srgb, var(--pr-surface) 92%, transparent);
       box-shadow: 0 0 0 1px var(--pr-border);
+      pointer-events: none;
     }
 
     .arrivals {

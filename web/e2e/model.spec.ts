@@ -77,7 +77,9 @@ test('how often the name model is right reads as words, from the test names', as
   await expect(figures.nth(3)).toContainText(formatCount(demoModel.training_rows));
 });
 
-test('the heaviest features show with their weights, the heaviest first', async ({ page }) => {
+test('the heaviest features show with their weights, and the table expands to all', async ({
+  page,
+}) => {
   const features = [...demoModel.feature_importance].sort(
     (left, right) => right.mean_abs_contribution - left.mean_abs_contribution,
   );
@@ -93,6 +95,19 @@ test('the heaviest features show with their weights, the heaviest first', async 
   await expect(rows.first().getByTestId('feature-weight')).toHaveText(
     formatPercent(heaviest.mean_abs_contribution / total),
   );
+
+  const toggle = page.getByTestId('features-toggle');
+  if (features.length <= 8) {
+    await expect(toggle).toHaveCount(0);
+    return;
+  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(rows).toHaveCount(features.length);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toHaveText('Show the top 8');
+  await toggle.click();
+  await expect(rows).toHaveCount(8);
 });
 
 test('the image model counts the captured pages that look like a brand', async ({ page }) => {

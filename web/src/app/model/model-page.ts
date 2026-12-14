@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -108,4 +108,5 @@ export class ModelPage {
   });
 
   protected readonly isImageModelUnavailable = computed(() => this.captures.error() !== undefined);
+  protected readonly areAllFeaturesShown = signal(false);
 }

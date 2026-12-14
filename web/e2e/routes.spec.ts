@@ -11,47 +11,31 @@ for (const route of ROUTES) {
   });
 }
 
-interface PageLook {
-  readonly page: string;
-  readonly scheme: string;
-  readonly headingFont: string;
-  readonly italicInHeadings: number;
-}
-
-test('the theme follows the system until the reader picks one, and headings stay plain in both', async ({
+test('there is one light theme with plain headings, whatever the system prefers', async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/model');
   await expect(page.getByRole('heading', { level: 1, name: 'Model' })).toBeVisible();
-  const readLook = (): Promise<PageLook> =>
-    page.evaluate((): PageLook => {
-      const heading = document.querySelector('h1');
-      const italicInHeadings = [...document.querySelectorAll('h1, h2, h3, h4')].filter((element) =>
-        [element, ...element.querySelectorAll('*')].some(
-          (part) => getComputedStyle(part).fontStyle === 'italic',
-        ),
-      ).length;
-      return {
-        page: getComputedStyle(document.body).backgroundColor,
-        scheme: getComputedStyle(document.documentElement).colorScheme,
-        headingFont: heading ? getComputedStyle(heading).fontFamily : '',
-        italicInHeadings,
-      };
-    });
-
-  const dark = await readLook();
-  expect(dark.page).toBe('rgb(10, 10, 10)');
-  expect(dark.scheme).toBe('dark');
-  expect(dark.headingFont).toContain('Jost');
-  expect(dark.italicInHeadings).toBe(0);
-
-  await page.getByRole('button', { name: 'Light theme' }).click();
-  const light = await readLook();
-  expect(light.page).toBe('rgb(250, 250, 250)');
-  expect(light.scheme).toBe('light');
-  expect(light.italicInHeadings).toBe(0);
-  await expect(page.getByRole('button', { name: 'Dark theme' })).toBeVisible();
+  const look = await page.evaluate(() => {
+    const heading = document.querySelector('h1');
+    const italicInHeadings = [...document.querySelectorAll('h1, h2, h3, h4')].filter((element) =>
+      [element, ...element.querySelectorAll('*')].some(
+        (part) => getComputedStyle(part).fontStyle === 'italic',
+      ),
+    ).length;
+    return {
+      page: getComputedStyle(document.body).backgroundColor,
+      scheme: getComputedStyle(document.documentElement).colorScheme,
+      headingFont: heading ? getComputedStyle(heading).fontFamily : '',
+      italicInHeadings,
+    };
+  });
+  expect(look.page).toBe('rgb(250, 250, 250)');
+  expect(look.scheme).toBe('light');
+  expect(look.headingFont).toContain('Jost');
+  expect(look.italicInHeadings).toBe(0);
+  await expect(page.getByRole('button', { name: /theme/i })).toHaveCount(0);
 });
 
 test('the header reaches every page', async ({ page }) => {

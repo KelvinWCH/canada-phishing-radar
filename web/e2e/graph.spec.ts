@@ -134,16 +134,15 @@ test('a candidate page opens the map on that name, filling the window above the 
   const stage = page.getByTestId('network-graph');
   await expect(stage).toHaveCount(1);
   const box = await stage.boundingBox();
-  const bandBox = await page.getByTestId('network-band').boundingBox();
   const headerBox = await page.locator('header.site-header').boundingBox();
   const viewport = page.viewportSize();
-  if (!box || !bandBox || !headerBox || !viewport) {
+  if (!box || !headerBox || !viewport) {
     throw new Error('the stage has no box');
   }
   expect(Math.round(box.x)).toBe(0);
   expect(Math.round(box.y)).toBe(Math.round(headerBox.y + headerBox.height));
   expect(Math.round(box.width)).toBe(viewport.width);
-  expect(Math.round(box.y + box.height)).toBe(Math.round(bandBox.y));
+  expect(Math.round(box.y + box.height)).toBe(viewport.height);
 
   await expect(stage.locator(`[data-id="${candidate.candidate_id}"]`)).toHaveAttribute(
     'data-state',
@@ -263,8 +262,7 @@ test('on the map, hovering a node lights it but leaves the panel where it is', a
   await page.goto('/');
   await expectNetworkRevealed(page);
   const side = page.getByTestId('network-side');
-  const newest = page.getByRole('region', { name: 'Newest names' });
-  const before = await newest.boundingBox();
+  const before = await side.boundingBox();
   expect(before).not.toBeNull();
   const signal = await findReachableSignal(page);
   const box = await signal.boundingBox();
@@ -275,7 +273,7 @@ test('on the map, hovering a node lights it but leaves the panel where it is', a
   await page.mouse.move(middle.x, middle.y);
   await expect(signal).toHaveAttribute('data-state', 'focus');
   await expect(side.getByTestId('network-hint')).toBeVisible();
-  expect(await newest.boundingBox()).toEqual(before);
+  expect(await side.boundingBox()).toEqual(before);
 
   await page.mouse.click(middle.x, middle.y);
   const readout = page.getByTestId('network-readout');
@@ -425,22 +423,6 @@ test("on a phone the map's panel is a sheet along the bottom, closed at first", 
   expect(Math.round(box.y + box.height)).toBe(viewport.height);
   await toggle.click();
   await expect(side.getByTestId('network-search')).toBeVisible();
-});
-
-test("a mouse wheel over the map's band scrolls its newest names sideways", async ({ page }) => {
-  await page.goto('/');
-  await expectNetworkRevealed(page);
-  const row = page.getByTestId('network-newest');
-  const box = await row.boundingBox();
-  if (!box) {
-    throw new Error('the band has no row of names');
-  }
-  const scrollLeft = (): Promise<number> => row.evaluate((element) => element.scrollLeft);
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.wheel(0, 300);
-  await expect.poll(scrollLeft).toBeGreaterThan(0);
-  await page.mouse.wheel(0, -300);
-  await expect.poll(scrollLeft).toBe(0);
 });
 
 test('the replay runs through the calendar and can be scrubbed', async ({ page }) => {

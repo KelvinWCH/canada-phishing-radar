@@ -522,6 +522,11 @@ h3 {
   }
 }
 
+.features-more {
+  padding: var(--pr-space-3) 0 var(--pr-space-2);
+  border-top: 1px solid var(--pr-border);
+}
+
 .weight-column {
   width: 30%;
 }

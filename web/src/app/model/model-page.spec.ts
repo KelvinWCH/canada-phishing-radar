@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { Observable } from 'rxjs';
@@ -102,6 +103,41 @@ describe('ModelPage', { timeout: 30_000 }, () => {
     expect(textOf(element.querySelector('[data-testid="suspected-notice"]'))).toContain(
       'suspected, never confirmed',
     );
+  });
+
+  it('shows the heaviest 8 features until the reader expands the table to every one', async () => {
+    const element = await render(
+      of(
+        buildModelFile({
+          feature_count: 10,
+          feature_importance: Array.from({ length: 10 }, (_, index) => ({
+            feature: `feature_${String(index)}`,
+            label: `Feature ${String(index)}`,
+            mean_abs_contribution: 10 - index,
+          })),
+        }),
+      ),
+    );
+    const rows = (): number => element.querySelectorAll('[data-testid="model-feature"]').length;
+    const toggle = element.querySelector<HTMLButtonElement>('[data-testid="features-toggle"]');
+
+    expect(rows()).toBe(8);
+    expect(textOf(toggle)).toBe('Show all 10 features');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle?.getAttribute('aria-controls')).toBe('features-table');
+
+    toggle?.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(rows()).toBe(10);
+    expect(textOf(toggle)).toBe('Show the top 8');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('has no expand button when every feature fits', async () => {
+    const element = await render(of(buildModelFile()));
+
+    expect(element.querySelectorAll('[data-testid="model-feature"]').length).toBe(2);
+    expect(element.querySelector('[data-testid="features-toggle"]')).toBeNull();
   });
 
   it('counts the captured pages the image model matched to a brand', async () => {
