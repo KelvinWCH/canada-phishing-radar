@@ -1,0 +1,4448 @@
+{
+  "$defs": {
+    "AssessmentOutcome": {
+      "description": "What the assessment rules make of a candidate, in the order the site lists them.",
+      "enum": [
+        "phishing_signs",
+        "probably_legitimate",
+        "unclear"
+      ],
+      "title": "AssessmentOutcome",
+      "type": "string"
+    },
+    "AssessmentReasonKind": {
+      "description": "One kind of fact behind an assessment: phishing signs first, then legitimacy signs, then notes.",
+      "enum": [
+        "reported_by_feed",
+        "named_in_regulator_warning",
+        "newly_registered",
+        "embeds_official_domain_name",
+        "brand_named_free_site",
+        "brand_sign_in_page",
+        "form_posts_elsewhere",
+        "phishing_warning_page",
+        "brand_only_in_subdomain",
+        "host_on_parked_site",
+        "not_registered",
+        "brand_protection_registrar",
+        "long_registered",
+        "sends_to_brand_site",
+        "page_names_its_site",
+        "lure_word_beside_brand",
+        "registration_unknown",
+        "not_captured"
+      ],
+      "title": "AssessmentReasonKind",
+      "type": "string"
+    },
+    "AssessmentReasonRecord": {
+      "additionalProperties": false,
+      "description": "One fact behind an assessment, the outcome it points to, and one defanged sentence about it.",
+      "properties": {
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssessmentReasonKind"
+        },
+        "points_to": {
+          "$ref": "#/$defs/AssessmentOutcome"
+        }
+      },
+      "required": [
+        "kind",
+        "points_to",
+        "detail"
+      ],
+      "title": "AssessmentReasonRecord",
+      "type": "object"
+    },
+    "AssessmentRecord": {
+      "additionalProperties": false,
+      "description": "Rules applied to the evidence we have, not a verdict.",
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/AssessmentOutcome"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/AssessmentReasonRecord"
+          },
+          "maxItems": 18,
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outcome",
+        "reasons"
+      ],
+      "title": "AssessmentRecord",
+      "type": "object"
+    },
+    "BaselineMetrics": {
+      "additionalProperties": false,
+      "description": "A simpler model's test metrics, for comparison.",
+      "properties": {
+        "metrics": {
+          "$ref": "#/$defs/ModelMetrics"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "metrics"
+      ],
+      "title": "BaselineMetrics",
+      "type": "object"
+    },
+    "BrandCategory": {
+      "description": "What kind of organization a brand is.",
+      "enum": [
+        "bank",
+        "investing",
+        "payments",
+        "fintech",
+        "credit_union",
+        "government"
+      ],
+      "title": "BrandCategory",
+      "type": "string"
+    },
+    "BrandClosenessRecord": {
+      "additionalProperties": false,
+      "description": "How similar the screenshot is to one brand: to the most similar of that brand's reference pages.",
+      "properties": {
+        "brand_id": {
+          "title": "Brand Id",
+          "type": "string"
+        },
+        "reference_page": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReferencePageRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "similarity": {
+          "$ref": "#/$defs/Similarity"
+        }
+      },
+      "required": [
+        "brand_id",
+        "similarity",
+        "reference_page"
+      ],
+      "title": "BrandClosenessRecord",
+      "type": "object"
+    },
+    "BrandCount": {
+      "additionalProperties": false,
+      "description": "Candidates per brand.",
+      "properties": {
+        "brand_id": {
+          "title": "Brand Id",
+          "type": "string"
+        },
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "high": {
+          "$ref": "#/$defs/Count"
+        },
+        "new_24h": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "brand_id",
+        "display_name",
+        "candidates",
+        "high",
+        "new_24h"
+      ],
+      "title": "BrandCount",
+      "type": "object"
+    },
+    "BrandMatchFacts": {
+      "additionalProperties": false,
+      "description": "The brand a screenshot looks like.",
+      "properties": {
+        "brand_id": {
+          "title": "Brand Id",
+          "type": "string"
+        },
+        "similarity": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "brand_id",
+        "similarity"
+      ],
+      "title": "BrandMatchFacts",
+      "type": "object"
+    },
+    "BrandRecord": {
+      "additionalProperties": false,
+      "description": "One protected brand and the candidates imitating it.",
+      "properties": {
+        "brand_id": {
+          "title": "Brand Id",
+          "type": "string"
+        },
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "category": {
+          "$ref": "#/$defs/BrandCategory"
+        },
+        "daily": {
+          "items": {
+            "$ref": "#/$defs/DayCount"
+          },
+          "maxItems": 30,
+          "minItems": 30,
+          "title": "Daily",
+          "type": "array"
+        },
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "high": {
+          "$ref": "#/$defs/Count"
+        },
+        "last_seen_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new_24h": {
+          "$ref": "#/$defs/Count"
+        },
+        "official_domain_names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Official Domain Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "brand_id",
+        "display_name",
+        "category",
+        "official_domain_names",
+        "candidates",
+        "high",
+        "new_24h",
+        "last_seen_at",
+        "daily"
+      ],
+      "title": "BrandRecord",
+      "type": "object"
+    },
+    "BrandsFile": {
+      "additionalProperties": false,
+      "description": "``brands.json``: every brand, most candidates first.",
+      "properties": {
+        "brands": {
+          "items": {
+            "$ref": "#/$defs/BrandRecord"
+          },
+          "title": "Brands",
+          "type": "array"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "generated_at",
+        "brands"
+      ],
+      "title": "BrandsFile",
+      "type": "object"
+    },
+    "CalibrationBandRecord": {
+      "additionalProperties": false,
+      "description": "The test names scored from ``score_from`` up to ``score_to`` (the last band includes 1).",
+      "properties": {
+        "example_names": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Example Names",
+          "type": "array"
+        },
+        "mean_score": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Score"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phishing_share": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Score"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "score_from": {
+          "$ref": "#/$defs/Score"
+        },
+        "score_to": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "score_from",
+        "score_to",
+        "rows",
+        "phishing_share",
+        "mean_score",
+        "example_names"
+      ],
+      "title": "CalibrationBandRecord",
+      "type": "object"
+    },
+    "CalibrationPoint": {
+      "additionalProperties": false,
+      "description": "One calibration bin: mean predicted score against the observed phishing rate.",
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/Count"
+        },
+        "observed": {
+          "$ref": "#/$defs/Score"
+        },
+        "predicted": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "predicted",
+        "observed",
+        "count"
+      ],
+      "title": "CalibrationPoint",
+      "type": "object"
+    },
+    "CampaignRecord": {
+      "additionalProperties": false,
+      "description": "A group of related candidates.",
+      "properties": {
+        "brand_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Brand Ids",
+          "type": "array"
+        },
+        "campaign_id": {
+          "title": "Campaign Id",
+          "type": "string"
+        },
+        "candidate_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "candidate_ids": {
+          "items": {
+            "$ref": "#/$defs/CandidateIdText"
+          },
+          "title": "Candidate Ids",
+          "type": "array"
+        },
+        "first_seen_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "last_seen_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "max_risk_score": {
+          "$ref": "#/$defs/Score"
+        },
+        "risk_level": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "shared_signals": {
+          "items": {
+            "$ref": "#/$defs/SharedSignal"
+          },
+          "title": "Shared Signals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "campaign_id",
+        "label",
+        "candidate_ids",
+        "candidate_count",
+        "brand_ids",
+        "max_risk_score",
+        "risk_level",
+        "first_seen_at",
+        "last_seen_at",
+        "shared_signals"
+      ],
+      "title": "CampaignRecord",
+      "type": "object"
+    },
+    "CampaignsFile": {
+      "additionalProperties": false,
+      "description": "``campaigns.json``: every campaign, highest score first.",
+      "properties": {
+        "campaigns": {
+          "items": {
+            "$ref": "#/$defs/CampaignRecord"
+          },
+          "title": "Campaigns",
+          "type": "array"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "generated_at",
+        "campaigns"
+      ],
+      "title": "CampaignsFile",
+      "type": "object"
+    },
+    "CandidateDetailRecord": {
+      "additionalProperties": false,
+      "description": "The candidate page's detail about one candidate.",
+      "properties": {
+        "candidate_id": {
+          "$ref": "#/$defs/CandidateIdText"
+        },
+        "name_variants": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/NameVariantRecord"
+              },
+              "maxItems": 5,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name Variants"
+        },
+        "score_breakdown": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScoreBreakdownRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeline": {
+          "items": {
+            "$ref": "#/$defs/TimelineEventRecord"
+          },
+          "title": "Timeline",
+          "type": "array"
+        },
+        "visual_check": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualCheckRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "candidate_id",
+        "score_breakdown",
+        "name_variants",
+        "timeline",
+        "visual_check"
+      ],
+      "title": "CandidateDetailRecord",
+      "type": "object"
+    },
+    "CandidateDetailsFile": {
+      "additionalProperties": false,
+      "description": "``candidate-details-<letter>.json``: detail for candidates in ``candidates.json``, in the same order.\n\nThe detail is split into 16 files by the first hex digit of the candidate id, ``a`` for ``0`` up to ``p``\nfor ``f`` (``CANDIDATE_DETAILS_FILE_NAMES``), so a candidate page fetches only its own candidate's file.\nThe publisher writes and lists all 16, empty ones included, and each holds every candidate whose id\nstarts with its digit. The site shows a candidate missing from its file without its detail, as it shows\nevery candidate when ``manifest.files`` doesn't list the file (publishes from before it existed).",
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/CandidateDetailRecord"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "generated_at",
+        "candidates"
+      ],
+      "title": "CandidateDetailsFile",
+      "type": "object"
+    },
+    "CandidateIdText": {
+      "pattern": "^[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "CandidateRecord": {
+      "additionalProperties": false,
+      "description": "Everything about one suspected lookalike domain name, all values defanged.",
+      "properties": {
+        "assessment": {
+          "$ref": "#/$defs/AssessmentRecord"
+        },
+        "brand_display_name": {
+          "title": "Brand Display Name",
+          "type": "string"
+        },
+        "brand_id": {
+          "title": "Brand Id",
+          "type": "string"
+        },
+        "campaign_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Campaign Id"
+        },
+        "candidate_id": {
+          "$ref": "#/$defs/CandidateIdText"
+        },
+        "certificate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CertificateFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "combined_score": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CombinedScoreRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "display_domain_name": {
+          "title": "Display Domain Name",
+          "type": "string"
+        },
+        "example_urls": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Example Urls",
+          "type": "array"
+        },
+        "first_seen_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "hosting": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HostingFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_internationalized": {
+          "title": "Is Internationalized",
+          "type": "boolean"
+        },
+        "last_seen_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "match_kind": {
+          "$ref": "#/$defs/MatchKind"
+        },
+        "matched_text": {
+          "title": "Matched Text",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PageFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/ScoreReasonRecord"
+          },
+          "maxItems": 6,
+          "title": "Reasons",
+          "type": "array"
+        },
+        "registrable_domain_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Registrable Domain Name"
+        },
+        "registration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegistrationFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "regulator_warning_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Regulator Warning Ids",
+          "type": "array"
+        },
+        "reported_url_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "risk_level": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "risk_score": {
+          "$ref": "#/$defs/Score"
+        },
+        "sighting_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "sightings_by_day": {
+          "items": {
+            "$ref": "#/$defs/DayCount"
+          },
+          "title": "Sightings By Day",
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SightingSource"
+          },
+          "title": "Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "display_domain_name",
+        "is_internationalized",
+        "brand_id",
+        "brand_display_name",
+        "match_kind",
+        "matched_text",
+        "risk_score",
+        "risk_level",
+        "reasons",
+        "assessment",
+        "first_seen_at",
+        "last_seen_at",
+        "sources",
+        "sighting_count",
+        "reported_url_count",
+        "example_urls",
+        "sightings_by_day",
+        "campaign_id",
+        "registration",
+        "hosting",
+        "certificate",
+        "page",
+        "regulator_warning_ids"
+      ],
+      "title": "CandidateRecord",
+      "type": "object"
+    },
+    "CandidateSummary": {
+      "additionalProperties": false,
+      "description": "A short candidate entry for lists.",
+      "properties": {
+        "assessment_outcome": {
+          "$ref": "#/$defs/AssessmentOutcome"
+        },
+        "brand_display_name": {
+          "title": "Brand Display Name",
+          "type": "string"
+        },
+        "brand_id": {
+          "title": "Brand Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "$ref": "#/$defs/CandidateIdText"
+        },
+        "display_domain_name": {
+          "title": "Display Domain Name",
+          "type": "string"
+        },
+        "first_seen_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "match_kind": {
+          "$ref": "#/$defs/MatchKind"
+        },
+        "risk_level": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "risk_score": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "display_domain_name",
+        "brand_id",
+        "brand_display_name",
+        "match_kind",
+        "risk_score",
+        "risk_level",
+        "assessment_outcome",
+        "first_seen_at"
+      ],
+      "title": "CandidateSummary",
+      "type": "object"
+    },
+    "CandidatesFile": {
+      "additionalProperties": false,
+      "description": "``candidates.json``: every candidate, highest score first.",
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/CandidateRecord"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "generated_at",
+        "candidates"
+      ],
+      "title": "CandidatesFile",
+      "type": "object"
+    },
+    "CertificateFacts": {
+      "additionalProperties": false,
+      "description": "The newest certificate seen for the domain name.",
+      "properties": {
+        "issuer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Issuer"
+        },
+        "not_before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "san_count": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "issuer",
+        "not_before",
+        "san_count"
+      ],
+      "title": "CertificateFacts",
+      "type": "object"
+    },
+    "CertificateStreamStatus": {
+      "additionalProperties": false,
+      "description": "The live certificate stream.",
+      "properties": {
+        "bandwidth_mbps": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bandwidth Mbps"
+        },
+        "certificates_per_minute": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Certificates Per Minute"
+        },
+        "connected": {
+          "title": "Connected",
+          "type": "boolean"
+        },
+        "last_certificate_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "connected",
+        "certificates_per_minute",
+        "bandwidth_mbps",
+        "last_certificate_at"
+      ],
+      "title": "CertificateStreamStatus",
+      "type": "object"
+    },
+    "CombinedScoreFile": {
+      "additionalProperties": false,
+      "description": "``combined-score.json``: how the combined score is set up.",
+      "properties": {
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "name_log_odds_limit": {
+          "exclusiveMinimum": 0.0,
+          "title": "Name Log Odds Limit",
+          "type": "number"
+        },
+        "signals": {
+          "items": {
+            "$ref": "#/$defs/ScoreSignalSummary"
+          },
+          "maxItems": 16,
+          "minItems": 16,
+          "title": "Signals",
+          "type": "array"
+        },
+        "thresholds": {
+          "$ref": "#/$defs/Thresholds"
+        }
+      },
+      "required": [
+        "generated_at",
+        "thresholds",
+        "name_log_odds_limit",
+        "signals"
+      ],
+      "title": "CombinedScoreFile",
+      "type": "object"
+    },
+    "CombinedScoreRecord": {
+      "additionalProperties": false,
+      "description": "How a candidate's ``risk_score`` was reached from its name score and the facts beyond its name.",
+      "properties": {
+        "name_level": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "name_score": {
+          "$ref": "#/$defs/Score"
+        },
+        "signals": {
+          "items": {
+            "$ref": "#/$defs/ScoreSignalRecord"
+          },
+          "maxItems": 16,
+          "title": "Signals",
+          "type": "array"
+        },
+        "start_log_odds": {
+          "title": "Start Log Odds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name_score",
+        "name_level",
+        "start_log_odds",
+        "signals"
+      ],
+      "title": "CombinedScoreRecord",
+      "type": "object"
+    },
+    "ConfusionCounts": {
+      "additionalProperties": false,
+      "description": "How one threshold sorts the test split: names at or above it are flagged.",
+      "properties": {
+        "false_negatives": {
+          "$ref": "#/$defs/Count"
+        },
+        "false_positives": {
+          "$ref": "#/$defs/Count"
+        },
+        "true_negatives": {
+          "$ref": "#/$defs/Count"
+        },
+        "true_positives": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "true_positives",
+        "false_positives",
+        "false_negatives",
+        "true_negatives"
+      ],
+      "title": "ConfusionCounts",
+      "type": "object"
+    },
+    "ContributionScale": {
+      "description": "What a breakdown's values add up in.",
+      "enum": [
+        "log_odds",
+        "score_points"
+      ],
+      "title": "ContributionScale",
+      "type": "string"
+    },
+    "Count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "DailyCount": {
+      "additionalProperties": false,
+      "description": "One day of the 30-day trend.",
+      "properties": {
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "certificates": {
+          "$ref": "#/$defs/Count"
+        },
+        "date": {
+          "$ref": "#/$defs/DateText"
+        },
+        "high": {
+          "$ref": "#/$defs/Count"
+        },
+        "low": {
+          "$ref": "#/$defs/Count"
+        },
+        "medium": {
+          "$ref": "#/$defs/Count"
+        },
+        "reported_urls": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "date",
+        "candidates",
+        "high",
+        "medium",
+        "low",
+        "reported_urls",
+        "certificates"
+      ],
+      "title": "DailyCount",
+      "type": "object"
+    },
+    "DataSourceRows": {
+      "additionalProperties": false,
+      "description": "How many training rows came from one dataset.",
+      "properties": {
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "rows": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "name",
+        "license",
+        "rows"
+      ],
+      "title": "DataSourceRows",
+      "type": "object"
+    },
+    "DatasetKind": {
+      "enum": [
+        "live",
+        "synthetic-demo"
+      ],
+      "type": "string"
+    },
+    "DateText": {
+      "format": "date",
+      "type": "string"
+    },
+    "DayCount": {
+      "additionalProperties": false,
+      "description": "A count for one day.",
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/Count"
+        },
+        "date": {
+          "$ref": "#/$defs/DateText"
+        }
+      },
+      "required": [
+        "date",
+        "count"
+      ],
+      "title": "DayCount",
+      "type": "object"
+    },
+    "DefaultPageClosenessRecord": {
+      "additionalProperties": false,
+      "description": "The default page reference the screenshot is most similar to: what sort of page, whose, how similar.",
+      "properties": {
+        "is_match": {
+          "title": "Is Match",
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/DefaultPageKind"
+        },
+        "product_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Product Name"
+        },
+        "similarity": {
+          "$ref": "#/$defs/Similarity"
+        }
+      },
+      "required": [
+        "kind",
+        "product_name",
+        "similarity",
+        "is_match"
+      ],
+      "title": "DefaultPageClosenessRecord",
+      "type": "object"
+    },
+    "DefaultPageFacts": {
+      "additionalProperties": false,
+      "description": "A page that stands in for a site and that unrelated sites serve as is, such as a server's own page.",
+      "properties": {
+        "from_screenshot": {
+          "default": false,
+          "title": "From Screenshot",
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/DefaultPageKind"
+        },
+        "product_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Product Name"
+        }
+      },
+      "required": [
+        "kind",
+        "product_name"
+      ],
+      "title": "DefaultPageFacts",
+      "type": "object"
+    },
+    "DefaultPageKind": {
+      "description": "What sort of default page a page is.",
+      "enum": [
+        "server_default",
+        "placeholder",
+        "parked",
+        "suspended",
+        "error",
+        "browser_check",
+        "phishing_warning",
+        "shared_sign_in"
+      ],
+      "title": "DefaultPageKind",
+      "type": "string"
+    },
+    "DeviceStatus": {
+      "additionalProperties": false,
+      "description": "The machine the pipeline runs on: its name when the settings give one, and its memory in use.",
+      "properties": {
+        "memory_total_bytes": {
+          "$ref": "#/$defs/Count"
+        },
+        "memory_used_bytes": {
+          "$ref": "#/$defs/Count"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        }
+      },
+      "required": [
+        "name",
+        "memory_total_bytes",
+        "memory_used_bytes"
+      ],
+      "title": "DeviceStatus",
+      "type": "object"
+    },
+    "FeatureContributionRecord": {
+      "additionalProperties": false,
+      "description": "One feature's push in a score breakdown, on the breakdown's scale, and where in the name it is.",
+      "properties": {
+        "contribution": {
+          "title": "Contribution",
+          "type": "number"
+        },
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "spans": {
+          "items": {
+            "$ref": "#/$defs/NameSpanRecord"
+          },
+          "title": "Spans",
+          "type": "array"
+        }
+      },
+      "required": [
+        "feature",
+        "label",
+        "contribution",
+        "spans"
+      ],
+      "title": "FeatureContributionRecord",
+      "type": "object"
+    },
+    "FeatureImportance": {
+      "additionalProperties": false,
+      "description": "How much one feature moves scores on average.",
+      "properties": {
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "mean_abs_contribution": {
+          "minimum": 0.0,
+          "title": "Mean Abs Contribution",
+          "type": "number"
+        }
+      },
+      "required": [
+        "feature",
+        "label",
+        "mean_abs_contribution"
+      ],
+      "title": "FeatureImportance",
+      "type": "object"
+    },
+    "GraphEdge": {
+      "additionalProperties": false,
+      "description": "A link from a candidate to a signal it shares.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/SignalKind"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "kind"
+      ],
+      "title": "GraphEdge",
+      "type": "object"
+    },
+    "GraphFile": {
+      "additionalProperties": false,
+      "description": "``graph.json``: the campaign graph with its layout already computed.",
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/GraphEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/GraphNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "generated_at",
+        "nodes",
+        "edges"
+      ],
+      "title": "GraphFile",
+      "type": "object"
+    },
+    "GraphNode": {
+      "additionalProperties": false,
+      "description": "A candidate or signal node with a precomputed position.",
+      "properties": {
+        "campaign_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Campaign Id"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "candidate",
+            "signal"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "risk_level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signal_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SignalKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size": {
+          "maximum": 10.0,
+          "minimum": 1.0,
+          "title": "Size",
+          "type": "number"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "campaign_id",
+        "risk_level",
+        "signal_kind",
+        "size",
+        "x",
+        "y"
+      ],
+      "title": "GraphNode",
+      "type": "object"
+    },
+    "HostingFacts": {
+      "additionalProperties": false,
+      "description": "Where the site is hosted.",
+      "properties": {
+        "asn": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Asn"
+        },
+        "asn_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Asn Name"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Country"
+        }
+      },
+      "required": [
+        "asn",
+        "asn_name",
+        "country"
+      ],
+      "title": "HostingFacts",
+      "type": "object"
+    },
+    "HttpsLinkText": {
+      "pattern": "^https://[^\\s\"'<>\\\\]+$",
+      "type": "string"
+    },
+    "InputFile": {
+      "additionalProperties": false,
+      "description": "A training input file and its SHA-256, so anyone can check they have the same data.",
+      "properties": {
+        "file_name": {
+          "title": "File Name",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file_name",
+        "sha256"
+      ],
+      "title": "InputFile",
+      "type": "object"
+    },
+    "JobState": {
+      "description": "How a job's latest run went.",
+      "enum": [
+        "ok",
+        "failed",
+        "running",
+        "never"
+      ],
+      "title": "JobState",
+      "type": "string"
+    },
+    "JobStatus": {
+      "additionalProperties": false,
+      "description": "The latest run of one pipeline job.",
+      "properties": {
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Seconds"
+        },
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_finished_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_started_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/JobState"
+        }
+      },
+      "required": [
+        "name",
+        "state",
+        "last_started_at",
+        "last_finished_at",
+        "duration_seconds",
+        "items",
+        "message"
+      ],
+      "title": "JobStatus",
+      "type": "object"
+    },
+    "LevelChangeRecord": {
+      "additionalProperties": false,
+      "description": "How many live candidates at a name level get another from their registrable domain name alone.",
+      "properties": {
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "level_without_subdomains": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "risk_level": {
+          "$ref": "#/$defs/RiskLevel"
+        }
+      },
+      "required": [
+        "risk_level",
+        "level_without_subdomains",
+        "candidates"
+      ],
+      "title": "LevelChangeRecord",
+      "type": "object"
+    },
+    "LiveActivityFile": {
+      "additionalProperties": false,
+      "description": "``live.json``: what the certificate stream is doing right now.",
+      "properties": {
+        "current_minute": {
+          "$ref": "#/$defs/MinuteCount"
+        },
+        "finished_minutes": {
+          "items": {
+            "$ref": "#/$defs/MinuteCount"
+          },
+          "maxItems": 59,
+          "title": "Finished Minutes",
+          "type": "array"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "newest_sightings": {
+          "items": {
+            "$ref": "#/$defs/LookalikeSightingRecord"
+          },
+          "maxItems": 20,
+          "title": "Newest Sightings",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "generated_at",
+        "finished_minutes",
+        "current_minute",
+        "newest_sightings"
+      ],
+      "title": "LiveActivityFile",
+      "type": "object"
+    },
+    "LiveComparison": {
+      "additionalProperties": false,
+      "description": "How the live certificate-stream candidates compare with the test split, at publish time.",
+      "properties": {
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "histogram": {
+          "items": {
+            "$ref": "#/$defs/Count"
+          },
+          "maxItems": 50,
+          "minItems": 50,
+          "title": "Histogram",
+          "type": "array"
+        },
+        "window_days": {
+          "$ref": "#/$defs/Count"
+        },
+        "without_subdomains": {
+          "items": {
+            "$ref": "#/$defs/LevelChangeRecord"
+          },
+          "maxItems": 9,
+          "minItems": 9,
+          "title": "Without Subdomains",
+          "type": "array"
+        }
+      },
+      "required": [
+        "window_days",
+        "candidates",
+        "histogram",
+        "without_subdomains"
+      ],
+      "title": "LiveComparison",
+      "type": "object"
+    },
+    "LiveModelCheck": {
+      "additionalProperties": false,
+      "description": "How one model sorted reviewed names it never trained on: flagging at its own HIGH, or HIGH and MEDIUM.\n\nThe ``by_registrable_domain`` counts take each registrable domain name once.",
+      "properties": {
+        "high": {
+          "$ref": "#/$defs/ConfusionCounts"
+        },
+        "high_by_registrable_domain": {
+          "$ref": "#/$defs/ConfusionCounts"
+        },
+        "high_or_medium": {
+          "$ref": "#/$defs/ConfusionCounts"
+        },
+        "high_or_medium_by_registrable_domain": {
+          "$ref": "#/$defs/ConfusionCounts"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "names": {
+          "$ref": "#/$defs/Count"
+        },
+        "pr_auc": {
+          "$ref": "#/$defs/Score"
+        },
+        "real_lookalike_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "real_lookalike_registrable_domain_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "registrable_domain_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "roc_auc": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "model_version",
+        "names",
+        "real_lookalike_names",
+        "pr_auc",
+        "roc_auc",
+        "high",
+        "high_or_medium",
+        "registrable_domain_names",
+        "real_lookalike_registrable_domain_names",
+        "high_by_registrable_domain",
+        "high_or_medium_by_registrable_domain"
+      ],
+      "title": "LiveModelCheck",
+      "type": "object"
+    },
+    "LiveModelComparison": {
+      "additionalProperties": false,
+      "description": "The base model and the fine-tuned recipe on the same held-out reviewed names.",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/LiveModelCheck"
+        },
+        "fine_tuned": {
+          "$ref": "#/$defs/LiveModelCheck"
+        },
+        "held_out": {
+          "title": "Held Out",
+          "type": "string"
+        }
+      },
+      "required": [
+        "held_out",
+        "base",
+        "fine_tuned"
+      ],
+      "title": "LiveModelComparison",
+      "type": "object"
+    },
+    "LookalikeSightingRecord": {
+      "additionalProperties": false,
+      "description": "A name the lookalike filter just flagged on a new certificate, defanged.",
+      "properties": {
+        "brand_display_name": {
+          "title": "Brand Display Name",
+          "type": "string"
+        },
+        "brand_id": {
+          "title": "Brand Id",
+          "type": "string"
+        },
+        "candidate_id": {
+          "$ref": "#/$defs/CandidateIdText"
+        },
+        "display_domain_name": {
+          "title": "Display Domain Name",
+          "type": "string"
+        },
+        "match_kind": {
+          "$ref": "#/$defs/MatchKind"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/ScoreReasonRecord"
+          },
+          "maxItems": 3,
+          "title": "Reasons",
+          "type": "array"
+        },
+        "risk_level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "risk_score": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Score"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seen_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "display_domain_name",
+        "brand_id",
+        "brand_display_name",
+        "match_kind",
+        "seen_at",
+        "risk_score",
+        "risk_level",
+        "reasons"
+      ],
+      "title": "LookalikeSightingRecord",
+      "type": "object"
+    },
+    "MatchKind": {
+      "description": "The way a domain name imitates a brand.",
+      "enum": [
+        "typo",
+        "homoglyph",
+        "combo",
+        "brand_in_subdomain",
+        "tld_swap",
+        "insertion",
+        "feed_target"
+      ],
+      "title": "MatchKind",
+      "type": "string"
+    },
+    "MatchKindCount": {
+      "additionalProperties": false,
+      "description": "Candidates per match kind.",
+      "properties": {
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "match_kind": {
+          "$ref": "#/$defs/MatchKind"
+        }
+      },
+      "required": [
+        "match_kind",
+        "candidates"
+      ],
+      "title": "MatchKindCount",
+      "type": "object"
+    },
+    "MatchThresholdsRecord": {
+      "additionalProperties": false,
+      "description": "The cut-offs a screenshot must clear to look like its closest brand, or its closest default page.",
+      "properties": {
+        "min_default_page_similarity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Score"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "min_margin_over_next_brand": {
+          "$ref": "#/$defs/SimilarityMargin"
+        },
+        "min_margin_over_unbranded": {
+          "$ref": "#/$defs/SimilarityMargin"
+        },
+        "min_similarity": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "min_similarity",
+        "min_margin_over_unbranded",
+        "min_margin_over_next_brand"
+      ],
+      "title": "MatchThresholdsRecord",
+      "type": "object"
+    },
+    "MinuteCount": {
+      "additionalProperties": false,
+      "description": "The certificates that arrived in one minute, and how many of them named a candidate.",
+      "properties": {
+        "candidate_certificates": {
+          "$ref": "#/$defs/Count"
+        },
+        "certificates": {
+          "$ref": "#/$defs/Count"
+        },
+        "minute_start": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "minute_start",
+        "certificates",
+        "candidate_certificates"
+      ],
+      "title": "MinuteCount",
+      "type": "object"
+    },
+    "ModelFile": {
+      "additionalProperties": false,
+      "description": "``model.json``: what the risk model is, how it was trained and how well it does.",
+      "properties": {
+        "baselines": {
+          "items": {
+            "$ref": "#/$defs/BaselineMetrics"
+          },
+          "title": "Baselines",
+          "type": "array"
+        },
+        "calibration": {
+          "items": {
+            "$ref": "#/$defs/CalibrationPoint"
+          },
+          "maxItems": 10,
+          "title": "Calibration",
+          "type": "array"
+        },
+        "conflicting_registrable_domain_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "data_sources": {
+          "items": {
+            "$ref": "#/$defs/DataSourceRows"
+          },
+          "title": "Data Sources",
+          "type": "array"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "feature_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "feature_importance": {
+          "items": {
+            "$ref": "#/$defs/FeatureImportance"
+          },
+          "maxItems": 20,
+          "title": "Feature Importance",
+          "type": "array"
+        },
+        "host_mismatch_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "input_files": {
+          "items": {
+            "$ref": "#/$defs/InputFile"
+          },
+          "title": "Input Files",
+          "type": "array"
+        },
+        "metrics": {
+          "$ref": "#/$defs/ModelMetrics"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "positive_rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "pr_curve": {
+          "items": {
+            "$ref": "#/$defs/PrPoint"
+          },
+          "maxItems": 200,
+          "title": "Pr Curve",
+          "type": "array"
+        },
+        "source_row_counts": {
+          "items": {
+            "$ref": "#/$defs/SourceRowCounts"
+          },
+          "title": "Source Row Counts",
+          "type": "array"
+        },
+        "split_row_counts": {
+          "items": {
+            "$ref": "#/$defs/SplitRowCounts"
+          },
+          "title": "Split Row Counts",
+          "type": "array"
+        },
+        "threshold_checks": {
+          "items": {
+            "$ref": "#/$defs/ThresholdCheck"
+          },
+          "title": "Threshold Checks",
+          "type": "array"
+        },
+        "thresholds": {
+          "$ref": "#/$defs/Thresholds"
+        },
+        "trained_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "training_parameters": {
+          "$ref": "#/$defs/TrainingParameters"
+        },
+        "training_rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "tranco_list_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tranco List Id"
+        },
+        "tree_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "uncalibrated_metrics": {
+          "$ref": "#/$defs/ModelMetrics"
+        },
+        "validation_metrics": {
+          "$ref": "#/$defs/ModelMetrics"
+        }
+      },
+      "required": [
+        "model_version",
+        "trained_at",
+        "description",
+        "tree_count",
+        "training_rows",
+        "positive_rows",
+        "feature_count",
+        "training_parameters",
+        "metrics",
+        "validation_metrics",
+        "uncalibrated_metrics",
+        "baselines",
+        "thresholds",
+        "threshold_checks",
+        "pr_curve",
+        "calibration",
+        "feature_importance",
+        "data_sources",
+        "source_row_counts",
+        "conflicting_registrable_domain_names",
+        "host_mismatch_count",
+        "split_row_counts",
+        "input_files",
+        "tranco_list_id"
+      ],
+      "title": "ModelFile",
+      "type": "object"
+    },
+    "ModelInsightsFile": {
+      "additionalProperties": false,
+      "description": "``model-insights.json``: the scoring model's test-split insights and the live comparison.",
+      "properties": {
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "live": {
+          "$ref": "#/$defs/LiveComparison"
+        },
+        "test_split": {
+          "$ref": "#/$defs/TestSplitInsights"
+        }
+      },
+      "required": [
+        "generated_at",
+        "test_split",
+        "live"
+      ],
+      "title": "ModelInsightsFile",
+      "type": "object"
+    },
+    "ModelMetrics": {
+      "additionalProperties": false,
+      "description": "How well one model's scores separate phishing from legitimate names on one held-out split.",
+      "properties": {
+        "brier": {
+          "$ref": "#/$defs/Score"
+        },
+        "pr_auc": {
+          "$ref": "#/$defs/Score"
+        },
+        "precision_at_100": {
+          "$ref": "#/$defs/Score"
+        },
+        "recall_at_precision_90": {
+          "$ref": "#/$defs/Score"
+        },
+        "roc_auc": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "pr_auc",
+        "roc_auc",
+        "precision_at_100",
+        "recall_at_precision_90",
+        "brier"
+      ],
+      "title": "ModelMetrics",
+      "type": "object"
+    },
+    "NameEditKind": {
+      "description": "One way of editing a name.",
+      "enum": [
+        "registrable_domain_name",
+        "without_phishing_words",
+        "without_digits_and_hyphens",
+        "dot_com",
+        "without_brand_word"
+      ],
+      "title": "NameEditKind",
+      "type": "string"
+    },
+    "NameSpanRecord": {
+      "additionalProperties": false,
+      "description": "Characters ``start`` to ``end`` (end excluded) of the name's readable form.",
+      "properties": {
+        "end": {
+          "$ref": "#/$defs/Count"
+        },
+        "start": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "NameSpanRecord",
+      "type": "object"
+    },
+    "NameVariantRecord": {
+      "additionalProperties": false,
+      "description": "The name after one edit, defanged, and the same model's score for it.",
+      "properties": {
+        "display_domain_name": {
+          "title": "Display Domain Name",
+          "type": "string"
+        },
+        "edit_kind": {
+          "$ref": "#/$defs/NameEditKind"
+        },
+        "risk_level": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "risk_score": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "edit_kind",
+        "display_domain_name",
+        "risk_score",
+        "risk_level"
+      ],
+      "title": "NameVariantRecord",
+      "type": "object"
+    },
+    "OverviewFile": {
+      "additionalProperties": false,
+      "description": "``overview.json``: everything on the overview page.",
+      "properties": {
+        "by_brand": {
+          "items": {
+            "$ref": "#/$defs/BrandCount"
+          },
+          "title": "By Brand",
+          "type": "array"
+        },
+        "by_match_kind": {
+          "items": {
+            "$ref": "#/$defs/MatchKindCount"
+          },
+          "title": "By Match Kind",
+          "type": "array"
+        },
+        "by_source": {
+          "items": {
+            "$ref": "#/$defs/SourceCount"
+          },
+          "title": "By Source",
+          "type": "array"
+        },
+        "by_tld": {
+          "items": {
+            "$ref": "#/$defs/TldCount"
+          },
+          "maxItems": 12,
+          "title": "By Tld",
+          "type": "array"
+        },
+        "daily": {
+          "items": {
+            "$ref": "#/$defs/DailyCount"
+          },
+          "maxItems": 30,
+          "minItems": 30,
+          "title": "Daily",
+          "type": "array"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "newest_high": {
+          "items": {
+            "$ref": "#/$defs/CandidateSummary"
+          },
+          "maxItems": 10,
+          "title": "Newest High",
+          "type": "array"
+        },
+        "score_histogram": {
+          "items": {
+            "$ref": "#/$defs/ScoreBucket"
+          },
+          "maxItems": 20,
+          "minItems": 20,
+          "title": "Score Histogram",
+          "type": "array"
+        },
+        "totals": {
+          "$ref": "#/$defs/OverviewTotals"
+        },
+        "window_days": {
+          "const": 30,
+          "title": "Window Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "generated_at",
+        "window_days",
+        "totals",
+        "daily",
+        "by_brand",
+        "by_match_kind",
+        "by_source",
+        "by_tld",
+        "score_histogram",
+        "newest_high"
+      ],
+      "title": "OverviewFile",
+      "type": "object"
+    },
+    "OverviewTotals": {
+      "additionalProperties": false,
+      "description": "Headline counts for the overview tiles.",
+      "properties": {
+        "brands_targeted": {
+          "$ref": "#/$defs/Count"
+        },
+        "by_registrable_domain_name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RegistrableDomainNameCounts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "campaigns": {
+          "$ref": "#/$defs/Count"
+        },
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "certificates_24h": {
+          "$ref": "#/$defs/Count"
+        },
+        "high": {
+          "$ref": "#/$defs/Count"
+        },
+        "high_24h": {
+          "$ref": "#/$defs/Count"
+        },
+        "low": {
+          "$ref": "#/$defs/Count"
+        },
+        "medium": {
+          "$ref": "#/$defs/Count"
+        },
+        "new_24h": {
+          "$ref": "#/$defs/Count"
+        },
+        "phishing_signs": {
+          "$ref": "#/$defs/Count"
+        },
+        "probably_legitimate": {
+          "$ref": "#/$defs/Count"
+        },
+        "reported_urls_24h": {
+          "$ref": "#/$defs/Count"
+        },
+        "unclear": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "candidates",
+        "high",
+        "medium",
+        "low",
+        "phishing_signs",
+        "probably_legitimate",
+        "unclear",
+        "new_24h",
+        "high_24h",
+        "brands_targeted",
+        "campaigns",
+        "reported_urls_24h",
+        "certificates_24h"
+      ],
+      "title": "OverviewTotals",
+      "type": "object"
+    },
+    "PageCodeFacts": {
+      "additionalProperties": false,
+      "description": "What our sandbox found in the page's code, and the other sites it loaded files from.",
+      "properties": {
+        "loaded_from": {
+          "items": {
+            "$ref": "#/$defs/PageSiteFacts"
+          },
+          "maxItems": 8,
+          "title": "Loaded From",
+          "type": "array"
+        },
+        "loaded_from_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "signs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PageCodeSign"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Signs"
+        }
+      },
+      "required": [
+        "signs",
+        "loaded_from",
+        "loaded_from_count"
+      ],
+      "title": "PageCodeFacts",
+      "type": "object"
+    },
+    "PageCodeSign": {
+      "description": "One thing our sandbox found in a captured page's HTML or the scripts written into it.",
+      "enum": [
+        "sends_to_chat_app",
+        "asks_for_card_number",
+        "asks_for_one_time_code",
+        "blocks_right_click",
+        "hides_its_code",
+        "checks_for_automation",
+        "hides_from_search_engines"
+      ],
+      "title": "PageCodeSign",
+      "type": "string"
+    },
+    "PageDestinationFacts": {
+      "additionalProperties": false,
+      "description": "Where the page ended up after any redirects: whose site it is, and its host, defanged.",
+      "properties": {
+        "display_host": {
+          "title": "Display Host",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/PageDestinationKind"
+        }
+      },
+      "required": [
+        "kind",
+        "display_host"
+      ],
+      "title": "PageDestinationFacts",
+      "type": "object"
+    },
+    "PageDestinationKind": {
+      "description": "Where a captured page ended up, compared with the candidate's own name and its brand's names.",
+      "enum": [
+        "own_site",
+        "brand_site",
+        "other_site"
+      ],
+      "title": "PageDestinationKind",
+      "type": "string"
+    },
+    "PageFacts": {
+      "additionalProperties": false,
+      "description": "What the page showed.",
+      "properties": {
+        "brand_match": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BrandMatchFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "captured_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PageCodeFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default_page": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DefaultPageFacts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "destination": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PageDestinationFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "form_targets": {
+          "items": {
+            "$ref": "#/$defs/PageSiteFacts"
+          },
+          "maxItems": 5,
+          "title": "Form Targets",
+          "type": "array"
+        },
+        "has_login_form": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Has Login Form"
+        },
+        "redirects": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/RedirectStepFacts"
+              },
+              "maxItems": 10,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redirects"
+        },
+        "screenshot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Screenshot"
+        },
+        "site_builders": {
+          "items": {
+            "$ref": "#/$defs/SiteBuilderFacts"
+          },
+          "maxItems": 4,
+          "title": "Site Builders",
+          "type": "array"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title"
+        },
+        "urlscan_result_url": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UrlscanResultLinkText"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "has_login_form",
+        "destination",
+        "form_targets",
+        "code",
+        "brand_match",
+        "screenshot",
+        "captured_at",
+        "urlscan_result_url"
+      ],
+      "title": "PageFacts",
+      "type": "object"
+    },
+    "PageSiteFacts": {
+      "additionalProperties": false,
+      "description": "A site a captured page's forms send to, or it loaded files from: whose site, and its host, defanged.",
+      "properties": {
+        "display_host": {
+          "title": "Display Host",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/PageDestinationKind"
+        }
+      },
+      "required": [
+        "kind",
+        "display_host"
+      ],
+      "title": "PageSiteFacts",
+      "type": "object"
+    },
+    "PipelineHealthFile": {
+      "additionalProperties": false,
+      "description": "``pipeline-health.json``: jobs, VPN, sandbox, certificate stream, disk and the machine's memory.",
+      "properties": {
+        "certificate_stream": {
+          "$ref": "#/$defs/CertificateStreamStatus"
+        },
+        "device": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeviceStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "is_public_copy": {
+          "default": false,
+          "title": "Is Public Copy",
+          "type": "boolean"
+        },
+        "jobs": {
+          "items": {
+            "$ref": "#/$defs/JobStatus"
+          },
+          "title": "Jobs",
+          "type": "array"
+        },
+        "sandbox": {
+          "$ref": "#/$defs/SandboxStatus"
+        },
+        "storage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StorageStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vpn": {
+          "$ref": "#/$defs/VpnStatus"
+        }
+      },
+      "required": [
+        "generated_at",
+        "jobs",
+        "vpn",
+        "sandbox",
+        "certificate_stream",
+        "storage"
+      ],
+      "title": "PipelineHealthFile",
+      "type": "object"
+    },
+    "PrPoint": {
+      "additionalProperties": false,
+      "description": "One point on the precision-recall curve.",
+      "properties": {
+        "precision": {
+          "$ref": "#/$defs/Score"
+        },
+        "recall": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "recall",
+        "precision"
+      ],
+      "title": "PrPoint",
+      "type": "object"
+    },
+    "PreflightCheck": {
+      "additionalProperties": false,
+      "description": "One safety check.",
+      "properties": {
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "passed",
+        "detail"
+      ],
+      "title": "PreflightCheck",
+      "type": "object"
+    },
+    "PreflightResult": {
+      "additionalProperties": false,
+      "description": "A run of a preflight suite.",
+      "properties": {
+        "checked_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/PreflightCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "passed",
+        "checked_at",
+        "checks"
+      ],
+      "title": "PreflightResult",
+      "type": "object"
+    },
+    "RedirectMethod": {
+      "description": "Who moved the browser on: the server, before it sent any page, or a page the browser had shown.",
+      "enum": [
+        "http",
+        "page"
+      ],
+      "title": "RedirectMethod",
+      "type": "string"
+    },
+    "RedirectStepFacts": {
+      "additionalProperties": false,
+      "description": "One move on the way from the candidate's address to the captured page.",
+      "properties": {
+        "display_host": {
+          "title": "Display Host",
+          "type": "string"
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "maximum": 399,
+              "minimum": 300,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Http Status"
+        },
+        "kind": {
+          "$ref": "#/$defs/PageDestinationKind"
+        },
+        "method": {
+          "$ref": "#/$defs/RedirectMethod"
+        }
+      },
+      "required": [
+        "kind",
+        "display_host",
+        "method",
+        "http_status"
+      ],
+      "title": "RedirectStepFacts",
+      "type": "object"
+    },
+    "ReferencePageRecord": {
+      "additionalProperties": false,
+      "description": "One of a brand's own pages the brand matcher compares with: what it shows, and its urlscan.io scan.",
+      "properties": {
+        "shows": {
+          "title": "Shows",
+          "type": "string"
+        },
+        "urlscan_result_url": {
+          "$ref": "#/$defs/UrlscanResultLinkText"
+        }
+      },
+      "required": [
+        "shows",
+        "urlscan_result_url"
+      ],
+      "title": "ReferencePageRecord",
+      "type": "object"
+    },
+    "RegistrableDomainNameCounts": {
+      "additionalProperties": false,
+      "description": "The published candidates counted by registrable domain name: its host names are one site.",
+      "properties": {
+        "high": {
+          "$ref": "#/$defs/Count"
+        },
+        "low": {
+          "$ref": "#/$defs/Count"
+        },
+        "medium": {
+          "$ref": "#/$defs/Count"
+        },
+        "registrable_domain_names": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "registrable_domain_names",
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "RegistrableDomainNameCounts",
+      "type": "object"
+    },
+    "RegistrationFacts": {
+      "additionalProperties": false,
+      "description": "When and through whom the domain name was registered.",
+      "properties": {
+        "age_days": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registered_on": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DateText"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registrar": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Registrar"
+        }
+      },
+      "required": [
+        "registered_on",
+        "registrar",
+        "age_days"
+      ],
+      "title": "RegistrationFacts",
+      "type": "object"
+    },
+    "RegulatorWarningKind": {
+      "description": "Which list a regulator's warning comes from.",
+      "enum": [
+        "investor_warning",
+        "investor_alert"
+      ],
+      "title": "RegulatorWarningKind",
+      "type": "string"
+    },
+    "RegulatorWarningRecord": {
+      "additionalProperties": false,
+      "description": "A regulator's warning.",
+      "properties": {
+        "candidate_ids": {
+          "items": {
+            "$ref": "#/$defs/CandidateIdText"
+          },
+          "title": "Candidate Ids",
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/RegulatorWarningKind"
+        },
+        "named_domain_names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Named Domain Names",
+          "type": "array"
+        },
+        "published_on": {
+          "$ref": "#/$defs/DateText"
+        },
+        "regulator": {
+          "title": "Regulator",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/HttpsLinkText"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warning_id": {
+          "title": "Warning Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "warning_id",
+        "regulator",
+        "kind",
+        "title",
+        "published_on",
+        "url",
+        "named_domain_names",
+        "candidate_ids"
+      ],
+      "title": "RegulatorWarningRecord",
+      "type": "object"
+    },
+    "RegulatorWarningsFile": {
+      "additionalProperties": false,
+      "description": "``regulator-warnings.json``: newest first.",
+      "properties": {
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "#/$defs/RegulatorWarningRecord"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "generated_at",
+        "warnings"
+      ],
+      "title": "RegulatorWarningsFile",
+      "type": "object"
+    },
+    "ResemblanceMapRecord": {
+      "additionalProperties": false,
+      "description": "Which parts of the screenshot its resemblance to the closest brand's page depends on.",
+      "properties": {
+        "column_count": {
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Column Count",
+          "type": "integer"
+        },
+        "row_count": {
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Row Count",
+          "type": "integer"
+        },
+        "similarity_drops": {
+          "items": {
+            "$ref": "#/$defs/SimilarityDrop"
+          },
+          "maxItems": 1024,
+          "title": "Similarity Drops",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column_count",
+        "row_count",
+        "similarity_drops"
+      ],
+      "title": "ResemblanceMapRecord",
+      "type": "object"
+    },
+    "ReviewDay": {
+      "additionalProperties": false,
+      "description": "One day of the 30-day window: published candidates first seen that day, and their reviews.",
+      "properties": {
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "certificate_backfill_candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "date": {
+          "$ref": "#/$defs/DateText"
+        },
+        "verdicts": {
+          "$ref": "#/$defs/ReviewVerdictCounts"
+        }
+      },
+      "required": [
+        "date",
+        "candidates",
+        "certificate_backfill_candidates",
+        "verdicts"
+      ],
+      "title": "ReviewDay",
+      "type": "object"
+    },
+    "ReviewFinding": {
+      "description": "What kind of real lookalike or false alarm a reviewer found.",
+      "enum": [
+        "impersonation",
+        "squat",
+        "unrelated_owner",
+        "brand_own",
+        "catch_all",
+        "supplier",
+        "other_abuse"
+      ],
+      "title": "ReviewFinding",
+      "type": "string"
+    },
+    "ReviewFindingCount": {
+      "additionalProperties": false,
+      "description": "Reviewed names with one finding: what kind of real lookalike or false alarm they were.",
+      "properties": {
+        "finding": {
+          "$ref": "#/$defs/ReviewFinding"
+        },
+        "names": {
+          "$ref": "#/$defs/Count"
+        },
+        "registrable_domain_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "verdict": {
+          "enum": [
+            "real_lookalike",
+            "false_alarm"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding",
+        "verdict",
+        "names",
+        "registrable_domain_names"
+      ],
+      "title": "ReviewFindingCount",
+      "type": "object"
+    },
+    "ReviewLevelCount": {
+      "additionalProperties": false,
+      "description": "The reviewed names at one level today, by verdict.",
+      "properties": {
+        "risk_level": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "verdicts": {
+          "$ref": "#/$defs/ReviewVerdictCounts"
+        }
+      },
+      "required": [
+        "risk_level",
+        "verdicts"
+      ],
+      "title": "ReviewLevelCount",
+      "type": "object"
+    },
+    "ReviewVerdictCounts": {
+      "additionalProperties": false,
+      "description": "How many reviewed names, or registrable domain names, got each verdict.",
+      "properties": {
+        "false_alarm": {
+          "$ref": "#/$defs/Count"
+        },
+        "real_lookalike": {
+          "$ref": "#/$defs/Count"
+        },
+        "undetermined": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "real_lookalike",
+        "false_alarm",
+        "undetermined"
+      ],
+      "title": "ReviewVerdictCounts",
+      "type": "object"
+    },
+    "ReviewsFile": {
+      "additionalProperties": false,
+      "description": "``reviews.json``: the candidates checked by hand, and what the checks say about the scoring model.",
+      "properties": {
+        "days": {
+          "items": {
+            "$ref": "#/$defs/ReviewDay"
+          },
+          "maxItems": 30,
+          "minItems": 30,
+          "title": "Days",
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/ReviewFindingCount"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "fine_tuning": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewsFineTuning"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first_reviewed_on": {
+          "$ref": "#/$defs/DateText"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "is_score_combined": {
+          "title": "Is Score Combined",
+          "type": "boolean"
+        },
+        "last_reviewed_on": {
+          "$ref": "#/$defs/DateText"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "name_levels": {
+          "items": {
+            "$ref": "#/$defs/ReviewLevelCount"
+          },
+          "maxItems": 3,
+          "title": "Name Levels",
+          "type": "array"
+        },
+        "names": {
+          "$ref": "#/$defs/ReviewVerdictCounts"
+        },
+        "published_levels": {
+          "items": {
+            "$ref": "#/$defs/ReviewLevelCount"
+          },
+          "maxItems": 3,
+          "title": "Published Levels",
+          "type": "array"
+        },
+        "published_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "registrable_domain_names": {
+          "$ref": "#/$defs/ReviewVerdictCounts"
+        },
+        "reviewers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reviewers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "generated_at",
+        "model_version",
+        "reviewers",
+        "first_reviewed_on",
+        "last_reviewed_on",
+        "names",
+        "registrable_domain_names",
+        "published_names",
+        "findings",
+        "is_score_combined",
+        "published_levels",
+        "name_levels",
+        "days",
+        "fine_tuning"
+      ],
+      "title": "ReviewsFile",
+      "type": "object"
+    },
+    "ReviewsFineTuning": {
+      "additionalProperties": false,
+      "description": "How the scoring model was fine-tuned on these reviews, and the checks on reviews it never saw.",
+      "properties": {
+        "base_model_version": {
+          "title": "Base Model Version",
+          "type": "string"
+        },
+        "boosting_rounds": {
+          "$ref": "#/$defs/Count"
+        },
+        "fold_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "holdout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LiveModelComparison"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "left_out_findings": {
+          "items": {
+            "$ref": "#/$defs/ReviewFinding"
+          },
+          "title": "Left Out Findings",
+          "type": "array"
+        },
+        "left_out_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "ordinary_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "out_of_fold": {
+          "$ref": "#/$defs/LiveModelComparison"
+        },
+        "real_lookalike_names": {
+          "$ref": "#/$defs/Count"
+        },
+        "replay_rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "reviewed_names": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "base_model_version",
+        "model_version",
+        "reviewed_names",
+        "left_out_names",
+        "left_out_findings",
+        "real_lookalike_names",
+        "ordinary_names",
+        "replay_rows",
+        "boosting_rounds",
+        "fold_count",
+        "out_of_fold",
+        "holdout"
+      ],
+      "title": "ReviewsFineTuning",
+      "type": "object"
+    },
+    "RiskLevel": {
+      "description": "How risky a candidate is, from score thresholds.",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "RiskLevel",
+      "type": "string"
+    },
+    "SampledNameRecord": {
+      "additionalProperties": false,
+      "description": "A test-split name in the threshold sample: defanged, with its true label, source and score.",
+      "properties": {
+        "display_domain_name": {
+          "title": "Display Domain Name",
+          "type": "string"
+        },
+        "is_phishing": {
+          "title": "Is Phishing",
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/ScoreReasonRecord"
+          },
+          "maxItems": 3,
+          "title": "Reasons",
+          "type": "array"
+        },
+        "score": {
+          "$ref": "#/$defs/Score"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "display_domain_name",
+        "is_phishing",
+        "source",
+        "score",
+        "reasons"
+      ],
+      "title": "SampledNameRecord",
+      "type": "object"
+    },
+    "SandboxStatus": {
+      "additionalProperties": false,
+      "description": "The screenshot sandbox; ``reason`` says why it is off.",
+      "properties": {
+        "captures_24h": {
+          "$ref": "#/$defs/Count"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "preflight": {
+          "$ref": "#/$defs/PreflightResult"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "enabled",
+        "reason",
+        "captures_24h",
+        "preflight"
+      ],
+      "title": "SandboxStatus",
+      "type": "object"
+    },
+    "Score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "type": "number"
+    },
+    "ScoreBreakdownRecord": {
+      "additionalProperties": false,
+      "description": "How the model reached ``risk_score``: its base value, every feature's push, then calibration.",
+      "properties": {
+        "base_value": {
+          "title": "Base Value",
+          "type": "number"
+        },
+        "contributions": {
+          "items": {
+            "$ref": "#/$defs/FeatureContributionRecord"
+          },
+          "title": "Contributions",
+          "type": "array"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "raw_value": {
+          "title": "Raw Value",
+          "type": "number"
+        },
+        "scale": {
+          "$ref": "#/$defs/ContributionScale"
+        },
+        "score": {
+          "$ref": "#/$defs/Score"
+        },
+        "uncalibrated_score": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "model_version",
+        "scale",
+        "base_value",
+        "raw_value",
+        "uncalibrated_score",
+        "score",
+        "contributions"
+      ],
+      "title": "ScoreBreakdownRecord",
+      "type": "object"
+    },
+    "ScoreBucket": {
+      "additionalProperties": false,
+      "description": "One bar of the score histogram.",
+      "properties": {
+        "bucket_end": {
+          "$ref": "#/$defs/Score"
+        },
+        "bucket_start": {
+          "$ref": "#/$defs/Score"
+        },
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "bucket_start",
+        "bucket_end",
+        "candidates"
+      ],
+      "title": "ScoreBucket",
+      "type": "object"
+    },
+    "ScoreReasonRecord": {
+      "additionalProperties": false,
+      "description": "One reason behind a score; a positive contribution raises the risk.",
+      "properties": {
+        "contribution": {
+          "title": "Contribution",
+          "type": "number"
+        },
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "feature",
+        "label",
+        "contribution"
+      ],
+      "title": "ScoreReasonRecord",
+      "type": "object"
+    },
+    "ScoreSignalKind": {
+      "description": "A fact beyond the name that moves the combined score: raising signals first, then lowering ones.",
+      "enum": [
+        "reported_by_feed",
+        "named_in_regulator_warning",
+        "phishing_warning_page",
+        "registered_within_a_week",
+        "registered_within_90_days",
+        "shares_with_reported_name",
+        "shares_with_new_name",
+        "looks_like_the_brand",
+        "long_registered",
+        "old_swap_or_subdomain",
+        "product_word_without_brand",
+        "leads_to_brand_site_and_old",
+        "host_on_parked_site",
+        "not_registered",
+        "brand_protection_registrar",
+        "shares_certificate_with_brand_held_name"
+      ],
+      "title": "ScoreSignalKind",
+      "type": "string"
+    },
+    "ScoreSignalRecord": {
+      "additionalProperties": false,
+      "description": "One fact beyond the name that moved a candidate's score, with one defanged sentence about it.",
+      "properties": {
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ScoreSignalKind"
+        },
+        "push": {
+          "$ref": "#/$defs/SignalPush"
+        }
+      },
+      "required": [
+        "kind",
+        "push",
+        "detail"
+      ],
+      "title": "ScoreSignalRecord",
+      "type": "object"
+    },
+    "ScoreSignalSummary": {
+      "additionalProperties": false,
+      "description": "One kind of signal: its push, and how many published candidates show it.",
+      "properties": {
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "kind": {
+          "$ref": "#/$defs/ScoreSignalKind"
+        },
+        "push": {
+          "$ref": "#/$defs/SignalPush"
+        }
+      },
+      "required": [
+        "kind",
+        "push",
+        "candidates"
+      ],
+      "title": "ScoreSignalSummary",
+      "type": "object"
+    },
+    "SegmentKind": {
+      "description": "A way of cutting the test split, to see where the model does worse.",
+      "enum": [
+        "label_count",
+        "top_level_domain_group",
+        "free_hosting",
+        "punycode",
+        "source"
+      ],
+      "title": "SegmentKind",
+      "type": "string"
+    },
+    "SegmentRecord": {
+      "additionalProperties": false,
+      "description": "How the model does at the HIGH threshold on one segment of the test split.",
+      "properties": {
+        "false_positive_rate_at_high": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Score"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_measurable": {
+          "title": "Is Measurable",
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/SegmentKind"
+        },
+        "phishing_rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "precision_at_high": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Score"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recall_at_high": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Score"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "segment": {
+          "title": "Segment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "segment",
+        "rows",
+        "phishing_rows",
+        "is_measurable",
+        "precision_at_high",
+        "recall_at_high",
+        "false_positive_rate_at_high"
+      ],
+      "title": "SegmentRecord",
+      "type": "object"
+    },
+    "SharedSignal": {
+      "additionalProperties": false,
+      "description": "A value shared by a campaign's candidates; IPs and domains are defanged.",
+      "properties": {
+        "candidate_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "kind": {
+          "$ref": "#/$defs/SignalKind"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "candidate_count"
+      ],
+      "title": "SharedSignal",
+      "type": "object"
+    },
+    "SightingSource": {
+      "description": "Where a domain name was seen.",
+      "enum": [
+        "certificate_stream",
+        "phishunt",
+        "openphish",
+        "phishtank",
+        "phishing_database",
+        "crt_sh",
+        "certificate_backfill"
+      ],
+      "title": "SightingSource",
+      "type": "string"
+    },
+    "SignalKind": {
+      "description": "What two or more candidates have in common.",
+      "enum": [
+        "certificate",
+        "ip",
+        "asn_day",
+        "page_title",
+        "page_hash",
+        "registrar_pattern"
+      ],
+      "title": "SignalKind",
+      "type": "string"
+    },
+    "SignalPush": {
+      "maximum": 10.0,
+      "minimum": -10.0,
+      "type": "number"
+    },
+    "Similarity": {
+      "maximum": 1.0,
+      "minimum": -1.0,
+      "type": "number"
+    },
+    "SimilarityDrop": {
+      "maximum": 2.0,
+      "minimum": -2.0,
+      "type": "number"
+    },
+    "SimilarityMargin": {
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "type": "number"
+    },
+    "SiteBuilder": {
+      "description": "A service or starter project whose marks a captured page carries.",
+      "enum": [
+        "lovable",
+        "v0",
+        "bolt",
+        "base44",
+        "replit",
+        "gumloop",
+        "wix",
+        "squarespace",
+        "wordpress",
+        "webflow",
+        "framer",
+        "shopify",
+        "tilda",
+        "godaddy",
+        "next_starter",
+        "vite_starter",
+        "react_starter"
+      ],
+      "title": "SiteBuilder",
+      "type": "string"
+    },
+    "SiteBuilderClue": {
+      "description": "What showed that a page was made with a site builder, from the most telling to the least.",
+      "enum": [
+        "page_code",
+        "loaded_files",
+        "address",
+        "title"
+      ],
+      "title": "SiteBuilderClue",
+      "type": "string"
+    },
+    "SiteBuilderFacts": {
+      "additionalProperties": false,
+      "description": "A service or starter project the page shows it was made with, and the clue that shows it best.",
+      "properties": {
+        "builder": {
+          "$ref": "#/$defs/SiteBuilder"
+        },
+        "clue": {
+          "$ref": "#/$defs/SiteBuilderClue"
+        },
+        "kind": {
+          "$ref": "#/$defs/SiteBuilderKind"
+        }
+      },
+      "required": [
+        "builder",
+        "kind",
+        "clue"
+      ],
+      "title": "SiteBuilderFacts",
+      "type": "object"
+    },
+    "SiteBuilderKind": {
+      "description": "What sort of maker a site builder is.",
+      "enum": [
+        "app_builder",
+        "site_builder",
+        "starter_template"
+      ],
+      "title": "SiteBuilderKind",
+      "type": "string"
+    },
+    "SiteManifest": {
+      "additionalProperties": false,
+      "description": "``manifest.json``: what was published, when, and from which sources.",
+      "properties": {
+        "dataset_kind": {
+          "$ref": "#/$defs/DatasetKind"
+        },
+        "files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "pipeline_version": {
+          "title": "Pipeline Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceStatus"
+          },
+          "title": "Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "dataset_kind",
+        "generated_at",
+        "pipeline_version",
+        "model_version",
+        "files",
+        "sources"
+      ],
+      "title": "SiteManifest",
+      "type": "object"
+    },
+    "SourceCount": {
+      "additionalProperties": false,
+      "description": "Candidates per source.",
+      "properties": {
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "source": {
+          "$ref": "#/$defs/SightingSource"
+        }
+      },
+      "required": [
+        "source",
+        "candidates"
+      ],
+      "title": "SourceCount",
+      "type": "object"
+    },
+    "SourceRowCounts": {
+      "additionalProperties": false,
+      "description": "What happened to one source's rows on the way into the training set, step by step.",
+      "properties": {
+        "conflicting_rows_dropped": {
+          "$ref": "#/$defs/Count"
+        },
+        "duplicate_rows_dropped": {
+          "$ref": "#/$defs/Count"
+        },
+        "ip_hosts_skipped": {
+          "$ref": "#/$defs/Count"
+        },
+        "legitimate_rows_kept": {
+          "$ref": "#/$defs/Count"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "official_domain_names_dropped": {
+          "$ref": "#/$defs/Count"
+        },
+        "phishing_rows_kept": {
+          "$ref": "#/$defs/Count"
+        },
+        "public_suffix_names_skipped": {
+          "$ref": "#/$defs/Count"
+        },
+        "rows_read": {
+          "$ref": "#/$defs/Count"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "unparseable_rows_skipped": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "source",
+        "license",
+        "rows_read",
+        "ip_hosts_skipped",
+        "unparseable_rows_skipped",
+        "public_suffix_names_skipped",
+        "official_domain_names_dropped",
+        "conflicting_rows_dropped",
+        "duplicate_rows_dropped",
+        "phishing_rows_kept",
+        "legitimate_rows_kept"
+      ],
+      "title": "SourceRowCounts",
+      "type": "object"
+    },
+    "SourceState": {
+      "description": "How the latest fetch of a source went.",
+      "enum": [
+        "ok",
+        "failed",
+        "skipped",
+        "never"
+      ],
+      "title": "SourceState",
+      "type": "string"
+    },
+    "SourceStatus": {
+      "additionalProperties": false,
+      "description": "How one external source is doing.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "item_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "last_fetched_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_status": {
+          "$ref": "#/$defs/SourceState"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "$ref": "#/$defs/HttpsLinkText"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "url",
+        "license",
+        "last_fetched_at",
+        "last_status",
+        "item_count"
+      ],
+      "title": "SourceStatus",
+      "type": "object"
+    },
+    "SplitRowCounts": {
+      "additionalProperties": false,
+      "description": "How many rows one split holds, and how many of them are phishing.",
+      "properties": {
+        "phishing_rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ],
+          "title": "Split",
+          "type": "string"
+        }
+      },
+      "required": [
+        "split",
+        "rows",
+        "phishing_rows"
+      ],
+      "title": "SplitRowCounts",
+      "type": "object"
+    },
+    "StorageStatus": {
+      "additionalProperties": false,
+      "description": "Disk use.",
+      "properties": {
+        "data_bytes": {
+          "$ref": "#/$defs/Count"
+        },
+        "disk_free_bytes": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "data_bytes",
+        "disk_free_bytes"
+      ],
+      "title": "StorageStatus",
+      "type": "object"
+    },
+    "TestSplitInsights": {
+      "additionalProperties": false,
+      "description": "What the model's own test split shows beyond the headline metrics, from ``describe-risk-model``.",
+      "properties": {
+        "calibration_bands": {
+          "items": {
+            "$ref": "#/$defs/CalibrationBandRecord"
+          },
+          "maxItems": 10,
+          "minItems": 10,
+          "title": "Calibration Bands",
+          "type": "array"
+        },
+        "counts_by_threshold": {
+          "items": {
+            "$ref": "#/$defs/ThresholdCountsRecord"
+          },
+          "maxItems": 101,
+          "minItems": 101,
+          "title": "Counts By Threshold",
+          "type": "array"
+        },
+        "high_threshold": {
+          "$ref": "#/$defs/Score"
+        },
+        "legitimate_histogram": {
+          "items": {
+            "$ref": "#/$defs/Count"
+          },
+          "maxItems": 50,
+          "minItems": 50,
+          "title": "Legitimate Histogram",
+          "type": "array"
+        },
+        "legitimate_label_count_limit": {
+          "$ref": "#/$defs/Count"
+        },
+        "medium_threshold": {
+          "$ref": "#/$defs/Score"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "phishing_histogram": {
+          "items": {
+            "$ref": "#/$defs/Count"
+          },
+          "maxItems": 50,
+          "minItems": 50,
+          "title": "Phishing Histogram",
+          "type": "array"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/SegmentRecord"
+          },
+          "title": "Segments",
+          "type": "array"
+        },
+        "test_phishing_rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "test_rows": {
+          "$ref": "#/$defs/Count"
+        },
+        "threshold_sample": {
+          "items": {
+            "$ref": "#/$defs/SampledNameRecord"
+          },
+          "maxItems": 400,
+          "title": "Threshold Sample",
+          "type": "array"
+        }
+      },
+      "required": [
+        "model_version",
+        "test_rows",
+        "test_phishing_rows",
+        "high_threshold",
+        "medium_threshold",
+        "threshold_sample",
+        "counts_by_threshold",
+        "calibration_bands",
+        "segments",
+        "legitimate_label_count_limit",
+        "legitimate_histogram",
+        "phishing_histogram"
+      ],
+      "title": "TestSplitInsights",
+      "type": "object"
+    },
+    "ThresholdCheck": {
+      "additionalProperties": false,
+      "description": "A level's threshold, chosen on the validation split, and how it does there and on the test split.",
+      "properties": {
+        "level": {
+          "enum": [
+            "high",
+            "medium"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "target_precision": {
+          "$ref": "#/$defs/Score"
+        },
+        "test_confusion_counts": {
+          "$ref": "#/$defs/ConfusionCounts"
+        },
+        "test_precision": {
+          "$ref": "#/$defs/Score"
+        },
+        "test_recall": {
+          "$ref": "#/$defs/Score"
+        },
+        "threshold": {
+          "$ref": "#/$defs/Score"
+        },
+        "validation_precision": {
+          "$ref": "#/$defs/Score"
+        },
+        "validation_recall": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "level",
+        "threshold",
+        "target_precision",
+        "validation_precision",
+        "validation_recall",
+        "test_precision",
+        "test_recall",
+        "test_confusion_counts"
+      ],
+      "title": "ThresholdCheck",
+      "type": "object"
+    },
+    "ThresholdCountsRecord": {
+      "additionalProperties": false,
+      "description": "How flagging every test score at or above ``threshold`` sorts the test split.",
+      "properties": {
+        "false_negatives": {
+          "$ref": "#/$defs/Count"
+        },
+        "false_positives": {
+          "$ref": "#/$defs/Count"
+        },
+        "threshold": {
+          "$ref": "#/$defs/Score"
+        },
+        "true_negatives": {
+          "$ref": "#/$defs/Count"
+        },
+        "true_positives": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "threshold",
+        "true_positives",
+        "false_positives",
+        "false_negatives",
+        "true_negatives"
+      ],
+      "title": "ThresholdCountsRecord",
+      "type": "object"
+    },
+    "Thresholds": {
+      "additionalProperties": false,
+      "description": "Score cut-offs for HIGH and MEDIUM.",
+      "properties": {
+        "high": {
+          "$ref": "#/$defs/Score"
+        },
+        "medium": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "high",
+        "medium"
+      ],
+      "title": "Thresholds",
+      "type": "object"
+    },
+    "TimelineEventKind": {
+      "description": "What happened.",
+      "enum": [
+        "first_seen",
+        "seen_by_another_source",
+        "reported_by_feed",
+        "registered",
+        "certificate_issued",
+        "page_scanned",
+        "page_captured",
+        "scored",
+        "risk_level_changed",
+        "named_in_regulator_warning"
+      ],
+      "title": "TimelineEventKind",
+      "type": "string"
+    },
+    "TimelineEventRecord": {
+      "additionalProperties": false,
+      "description": "One dated event about the candidate, from what the stores recorded; nothing is inferred.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/TimelineEventKind"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Version"
+        },
+        "occurred_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "occurred_on": {
+          "$ref": "#/$defs/DateText"
+        },
+        "regulator_warning_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Regulator Warning Id"
+        },
+        "risk_level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SightingSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "occurred_on",
+        "occurred_at",
+        "source",
+        "risk_level",
+        "model_version",
+        "regulator_warning_id"
+      ],
+      "title": "TimelineEventRecord",
+      "type": "object"
+    },
+    "Timestamp": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "TldCount": {
+      "additionalProperties": false,
+      "description": "Candidates per top-level domain.",
+      "properties": {
+        "candidates": {
+          "$ref": "#/$defs/Count"
+        },
+        "tld": {
+          "title": "Tld",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tld",
+        "candidates"
+      ],
+      "title": "TldCount",
+      "type": "object"
+    },
+    "TrainingParameters": {
+      "additionalProperties": false,
+      "description": "The settings the model was trained with, to reproduce it.",
+      "properties": {
+        "bagging_fraction": {
+          "$ref": "#/$defs/Score"
+        },
+        "boosting_rounds": {
+          "$ref": "#/$defs/Count"
+        },
+        "feature_fraction": {
+          "$ref": "#/$defs/Score"
+        },
+        "lambda_l2": {
+          "title": "Lambda L2",
+          "type": "number"
+        },
+        "learning_rate": {
+          "title": "Learning Rate",
+          "type": "number"
+        },
+        "max_top_level_domains": {
+          "$ref": "#/$defs/Count"
+        },
+        "min_data_in_leaf": {
+          "$ref": "#/$defs/Count"
+        },
+        "num_leaves": {
+          "$ref": "#/$defs/Count"
+        },
+        "num_threads": {
+          "$ref": "#/$defs/Count"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "test_share": {
+          "$ref": "#/$defs/Score"
+        },
+        "top_level_domain_min_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "tranco_row_limit": {
+          "$ref": "#/$defs/Count"
+        },
+        "validation_share": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "seed",
+        "tranco_row_limit",
+        "num_threads",
+        "boosting_rounds",
+        "num_leaves",
+        "learning_rate",
+        "min_data_in_leaf",
+        "feature_fraction",
+        "bagging_fraction",
+        "lambda_l2",
+        "top_level_domain_min_count",
+        "max_top_level_domains",
+        "validation_share",
+        "test_share"
+      ],
+      "title": "TrainingParameters",
+      "type": "object"
+    },
+    "UrlscanResultLinkText": {
+      "pattern": "^https://urlscan\\.io/result/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/?$",
+      "type": "string"
+    },
+    "VisualCheckRecord": {
+      "additionalProperties": false,
+      "description": "The brand matcher's newest look at the candidate's sandbox screenshot, the one ``page`` shows.",
+      "properties": {
+        "brands": {
+          "items": {
+            "$ref": "#/$defs/BrandClosenessRecord"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Brands",
+          "type": "array"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "default_page": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DefaultPageClosenessRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "is_match": {
+          "title": "Is Match",
+          "type": "boolean"
+        },
+        "matcher_version": {
+          "title": "Matcher Version",
+          "type": "string"
+        },
+        "other_brand_count": {
+          "$ref": "#/$defs/Count"
+        },
+        "required_similarity": {
+          "maximum": 3.0,
+          "minimum": 0.0,
+          "title": "Required Similarity",
+          "type": "number"
+        },
+        "resemblance_map": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResemblanceMapRecord"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "thresholds": {
+          "$ref": "#/$defs/MatchThresholdsRecord"
+        },
+        "unbranded_similarity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Similarity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "checked_at",
+        "matcher_version",
+        "is_match",
+        "brands",
+        "other_brand_count",
+        "unbranded_similarity",
+        "required_similarity",
+        "thresholds",
+        "resemblance_map"
+      ],
+      "title": "VisualCheckRecord",
+      "type": "object"
+    },
+    "VpnStatus": {
+      "additionalProperties": false,
+      "description": "The pipeline's VPN tunnel.",
+      "properties": {
+        "checked_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit_city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exit City"
+        },
+        "exit_country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exit Country"
+        },
+        "preflight": {
+          "$ref": "#/$defs/PreflightResult"
+        },
+        "status": {
+          "enum": [
+            "up",
+            "down",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "exit_city",
+        "exit_country",
+        "checked_at",
+        "preflight"
+      ],
+      "title": "VpnStatus",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Site data contract, schema version 1. Generated from backend/src/phishing_radar/site/contract.py; do not edit by hand.",
+  "title": "PhishingRadarSiteData"
+}
