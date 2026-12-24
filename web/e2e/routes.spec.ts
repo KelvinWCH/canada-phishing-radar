@@ -78,7 +78,10 @@ test('the header links to the source code and says who made it', async ({ page }
   await page.goto('/');
   const credit = page.getByTestId('credit');
   await expect(credit.getByRole('link', { name: /Source code/ })).toBeVisible();
-  await expect(credit.getByTestId('author')).toContainText('Kelvin C.');
+  await expect(credit.getByRole('link', { name: /Kelvin C\./ })).toHaveAttribute(
+    'href',
+    'https://kelvin.cafe/',
+  );
 });
 
 test('the menu opens the navigation on a phone', async ({ page }) => {

@@ -86,16 +86,9 @@
   gap: 10px;
 }
 
-.repository-link {
+.repository-link,
+.author-link {
   display: inline-flex;
-}
-
-.made-by {
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--pr-ink);
-  white-space: nowrap;
 }
 
 .menu-button {
@@ -128,6 +121,25 @@
   margin: 0 auto;
   padding: var(--pr-space-5) var(--pr-space-3) var(--pr-space-7);
   outline: none;
+}
+
+@media (max-width: 429px) {
+  .header-bar {
+    gap: var(--pr-space-2);
+    padding: 0 12px;
+  }
+
+  .header-tools,
+  .credit {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 374px) {
+  .wordmark {
+    gap: 8px;
+    font-size: 1.0625rem;
+  }
 }
 
 @media (max-width: 359px) {
