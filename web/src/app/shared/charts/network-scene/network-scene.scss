@@ -42,7 +42,8 @@
   vector-effect: non-scaling-stroke;
 }
 
-.candidate {
+.candidate,
+.bundle[data-risk] {
   fill: var(--pr-risk-low);
   stroke: var(--pr-chart-surface);
   stroke-width: 1;
@@ -53,6 +54,24 @@
 
   &[data-risk='medium'] {
     fill: var(--pr-risk-medium);
+  }
+}
+
+.bundle {
+  fill: var(--pr-surface-sunken);
+  stroke: var(--pr-chart-step-2);
+  stroke-width: 1.2;
+}
+
+.bundle-count {
+  fill: var(--pr-chart-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+
+  &[data-risk='high'] {
+    fill: var(--pr-surface);
   }
 }
 

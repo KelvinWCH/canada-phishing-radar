@@ -138,6 +138,9 @@
                 <span class="ring-glyph" aria-hidden="true"></span>
                 <app-suspected-text [value]="chip.label" />
                 <span class="chip-meta">not scored yet</span>
+              } @else if (chip.kind === 'bundle') {
+                <span>{{ chip.label }}</span>
+                <span class="chip-meta">click to open</span>
               } @else {
                 <i [class]="signalIcon(chip.signalKind)"></i>
                 <span class="chip-value pr-mono">{{
@@ -299,8 +302,15 @@
             <path d="M5 2.5v13.2l3.4-3.1 2.3 5.1 2.4-1.1-2.3-5h4.6z" />
           </svg>
           <p class="map-guide-text">
-            <strong>Each dot is a flagged site.</strong>&ngsp;<span class="on-mouse">Click</span
-            ><span class="on-touch">Tap</span> one to see why.
+            @if (hasBundles()) {
+              <strong>Each dot is a flagged site, each number a group.</strong>&ngsp;<span
+                class="on-mouse"
+                >Click</span
+              ><span class="on-touch">Tap</span> to open.
+            } @else {
+              <strong>Each dot is a flagged site.</strong>&ngsp;<span class="on-mouse">Click</span
+              ><span class="on-touch">Tap</span> one to see why.
+            }
           </p>
           <button
             type="button"
@@ -358,6 +368,7 @@
             [network]="network()"
             [scope]="scope()"
             [selectedId]="selectedId()"
+            [hasBundles]="hasBundles()"
             (scopeChange)="setScope($event)"
             (nodeChosen)="focusNode($event)"
             (nodePreviewed)="hoveredId.set($event)"

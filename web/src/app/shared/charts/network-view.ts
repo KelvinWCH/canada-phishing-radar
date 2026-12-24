@@ -81,7 +81,7 @@ export function findLitSet(index: NetworkIndex, focusId: string): LitSet | null 
     nodeIds.add(targetId);
     linkKeys.add(`${candidateId}|${targetId}`);
   };
-  if (focus.kind === 'candidate' || focus.kind === 'sighting') {
+  if (focus.kind === 'candidate' || focus.kind === 'sighting' || focus.kind === 'bundle') {
     for (const neighbourId of neighbours) {
       light(focusId, neighbourId);
       if (index.nodeById.get(neighbourId)?.kind === 'signal') {
@@ -112,7 +112,7 @@ export function buildNetworkReadout(
   focusId: string | null,
 ): NetworkReadout {
   const focus = focusId === null ? undefined : index.nodeById.get(focusId);
-  if (focus === undefined) {
+  if (focus === undefined || focus.kind === 'bundle') {
     return {
       kind: 'summary',
       candidateCount: model.candidateCount,
@@ -222,12 +222,13 @@ export function findNodeAt(drawn: readonly DrawnNode[], point: StagePoint): stri
   for (const node of drawn) {
     const distance = Math.hypot(node.point.x - point.x, node.point.y - point.y);
     const reach = node.radius + POINTER_SLACK_PX;
-    const weighted =
-      node.kind !== 'brand'
-        ? distance
-        : distance <= node.radius
-          ? -1
-          : distance + POINTER_SLACK_PX / 2;
+    const isInsideGroup =
+      (node.kind === 'brand' || node.kind === 'bundle') && distance <= node.radius;
+    const weighted = isInsideGroup
+      ? -1
+      : node.kind === 'brand'
+        ? distance + POINTER_SLACK_PX / 2
+        : distance;
     if (distance <= reach && weighted < bestDistance) {
       bestDistance = weighted;
       bestId = node.id;
@@ -581,6 +582,7 @@ function findFirstFlowRing(focus: NetworkNode, neighbours: readonly NetworkNode[
       return signals.length > 0 ? signals : neighbours.filter((node) => node.kind === 'brand');
     }
     case 'sighting':
+    case 'bundle':
       return neighbours.filter((node) => node.kind === 'brand');
     case 'signal':
       return neighbours.filter((node) => node.kind === 'candidate');

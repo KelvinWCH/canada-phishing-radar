@@ -103,6 +103,21 @@
       </span>
       <span>Shared server or record</span>
     </li>
+    @if (hasBundles()) {
+      <li data-testid="legend-bundle">
+        <span class="key-glyphs" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="16" height="16" focusable="false">
+            <circle class="disc" data-level="high" cx="8" cy="8" r="7.4" />
+            <text class="bundle-count" x="8" y="8">5</text>
+          </svg>
+          <svg viewBox="0 0 16 16" width="16" height="16" focusable="false">
+            <circle class="older" cx="8" cy="8" r="7" />
+            <text class="bundle-count is-older" x="8" y="8">9</text>
+          </svg>
+        </span>
+        <span>A group of linked names, or names older than a week</span>
+      </li>
+    }
     @if (hasSightings()) {
       <li data-testid="legend-sighting">
         <span class="key-glyphs" aria-hidden="true">

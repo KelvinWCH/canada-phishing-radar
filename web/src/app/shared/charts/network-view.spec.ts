@@ -209,6 +209,13 @@ describe('findNodeAt', () => {
     expect(findNodeAt(drawn, { x: 300 + 3 + POINTER_SLACK_PX - 1, y: 300 })).toBe('far');
     expect(findNodeAt(drawn, { x: 200, y: 200 })).toBeNull();
   });
+
+  it('finds a group anywhere inside its circle, even beside a dot', () => {
+    const group = { id: 'group', kind: 'bundle' as const, point: { x: 100, y: 100 }, radius: 14 };
+    const dot = { id: 'dot', kind: 'candidate' as const, point: { x: 119, y: 100 }, radius: 3 };
+    expect(findNodeAt([group, dot], { x: 112, y: 100 })).toBe('group');
+    expect(findNodeAt([group, dot], { x: 118, y: 100 })).toBe('dot');
+  });
 });
 
 describe('searchNetwork', () => {

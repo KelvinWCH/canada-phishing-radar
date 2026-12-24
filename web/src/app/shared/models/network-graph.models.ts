@@ -25,7 +25,7 @@ export interface HubLabel {
 }
 
 export interface FocusChip {
-  readonly kind: 'candidate' | 'signal' | 'sighting';
+  readonly kind: 'candidate' | 'signal' | 'sighting' | 'bundle';
   readonly label: string;
   readonly riskLevel: RiskLevel | null;
   readonly riskScore: number | null;

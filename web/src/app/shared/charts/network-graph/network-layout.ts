@@ -20,6 +20,9 @@ const CANDIDATE_RADIUS_PER_SCORE = 2.8;
 const UNSCORED_SHARE = 0.5;
 const SIGNAL_RADIUS = 3.4;
 const SIGHTING_RADIUS = 3.6;
+const BUNDLE_RADIUS = 5.2;
+const BUNDLE_RADIUS_PER_ROOT_MEMBER = 1.5;
+const MAX_BUNDLE_RADIUS = 16;
 const COLLISION_PADDING = 1.6;
 
 const SPOKE_BASE_LENGTH = 24;
@@ -57,6 +60,11 @@ export function findNodeRadius(
       return CANDIDATE_MIN_RADIUS + (node.riskScore ?? UNSCORED_SHARE) * CANDIDATE_RADIUS_PER_SCORE;
     case 'sighting':
       return SIGHTING_RADIUS;
+    case 'bundle':
+      return Math.min(
+        MAX_BUNDLE_RADIUS,
+        BUNDLE_RADIUS + Math.sqrt(node.memberCount) * BUNDLE_RADIUS_PER_ROOT_MEMBER,
+      );
   }
 }
 
@@ -210,7 +218,7 @@ export class NetworkLayout {
   }
 
   private separateOverlaps(): void {
-    const reach = 2 * (MAX_HUB_RADIUS + COLLISION_PADDING);
+    const reach = 2 * (Math.max(MAX_HUB_RADIUS, MAX_BUNDLE_RADIUS) + COLLISION_PADDING);
     const cells = buildGrid(this.bodies, reach);
     forEachNearbyPair(this.bodies, cells, reach, (first, second, dx, dy, squared) => {
       const minimum = first.radius + second.radius + COLLISION_PADDING;
@@ -262,9 +270,9 @@ function placeBodies(
     startById.set(hub.id, previous?.get(hub.id) ?? slots[index] ?? { x: 0, y: 0 });
   });
   const campaignAnchors = new Map<string, StagePoint>();
-  const memberCountByHubId = new Map(hubs.map((hub) => [hub.id, hub.memberCount]));
+  const spokeCountByHubId = countSpokes(model);
   const candidates = model.nodes.filter(
-    (node) => node.kind === 'candidate' || node.kind === 'sighting',
+    (node) => node.kind === 'candidate' || node.kind === 'sighting' || node.kind === 'bundle',
   );
   for (const candidate of candidates) {
     const known = previous?.get(candidate.id);
@@ -276,7 +284,7 @@ function placeBodies(
     const anchor =
       (hubId === null ? undefined : startById.get(hubId)) ??
       findCampaignAnchor(candidate.campaignId, campaignAnchors);
-    const spokeLength = findSpokeLength(hubId === null ? 1 : (memberCountByHubId.get(hubId) ?? 1));
+    const spokeLength = findSpokeLength(hubId === null ? 1 : (spokeCountByHubId.get(hubId) ?? 1));
     const angle = unitHash(candidate.id, 1) * 2 * Math.PI;
     const distance = spokeLength * (0.55 + 0.45 * unitHash(candidate.id, 2));
     startById.set(candidate.id, {
@@ -304,7 +312,7 @@ function placeBodies(
       id: node.id,
       kind: node.kind,
       radius: findNodeRadius(node),
-      charge: Math.sqrt(node.memberCount + 1),
+      charge: Math.sqrt((spokeCountByHubId.get(node.id) ?? node.memberCount) + 1),
       mobility: node.kind === 'brand' ? 0.35 : 1,
       x: start.x,
       y: start.y,
@@ -316,7 +324,7 @@ function placeBodies(
 }
 
 function buildSprings(model: NetworkModel, bodyById: ReadonlyMap<string, Body>): Spring[] {
-  const memberCountById = new Map(model.nodes.map((node) => [node.id, node.memberCount]));
+  const spokeCountByHubId = countSpokes(model);
   return model.links.flatMap((link) => {
     const source = bodyById.get(link.candidateId);
     const target = bodyById.get(link.targetId);
@@ -328,12 +336,22 @@ function buildSprings(model: NetworkModel, bodyById: ReadonlyMap<string, Body>):
         ? {
             source,
             target,
-            length: findSpokeLength(memberCountById.get(link.targetId) ?? 1),
+            length: findSpokeLength(spokeCountByHubId.get(link.targetId) ?? 1),
             strength: SPOKE_STRENGTH,
           }
         : { source, target, length: SIGNAL_LINK_LENGTH, strength: SIGNAL_LINK_STRENGTH },
     ];
   });
+}
+
+function countSpokes(model: NetworkModel): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const link of model.links) {
+    if (link.kind === 'brand') {
+      counts.set(link.targetId, (counts.get(link.targetId) ?? 0) + 1);
+    }
+  }
+  return counts;
 }
 
 function findSpokeLength(memberCount: number): number {

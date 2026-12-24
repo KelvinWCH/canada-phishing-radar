@@ -26,6 +26,7 @@
           [class.hub]="node.kind === 'brand'"
           [class.candidate]="node.kind === 'candidate'"
           [class.sighting]="node.kind === 'sighting'"
+          [class.bundle]="node.kind === 'bundle'"
           [attr.cx]="node.x"
           [attr.cy]="node.y"
           [attr.r]="node.radius"
@@ -36,6 +37,17 @@
           [attr.data-id]="isMarked() ? node.id : null"
           [attr.data-arrival]="isMarked() && isArrival(node.id) ? '' : null"
         />
+        @if (node.countText; as count) {
+          <text
+            class="bundle-count"
+            [attr.x]="node.x"
+            [attr.y]="node.y"
+            [attr.font-size]="node.countSize"
+            [attr.data-risk]="node.riskLevel"
+          >
+            {{ count }}
+          </text>
+        }
       }
     }
     @for (flow of flows(); track flow.key) {

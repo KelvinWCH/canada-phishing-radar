@@ -199,6 +199,24 @@
   fill: var(--pr-risk-low);
 }
 
+.older {
+  fill: var(--pr-surface-sunken);
+  stroke: var(--pr-chart-step-2);
+  stroke-width: 1.2;
+}
+
+.bundle-count {
+  fill: var(--pr-surface);
+  font-size: 9px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+
+  &.is-older {
+    fill: var(--pr-chart-ink);
+  }
+}
+
 .hub {
   fill: color-mix(in srgb, var(--pr-chart-ink) 9%, var(--pr-chart-surface));
   stroke: var(--pr-chart-ink);

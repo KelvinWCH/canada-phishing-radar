@@ -481,3 +481,60 @@ test('a name published while the map is open arrives in the network', async ({ p
   await expect(page.locator('[data-node-kind="candidate"]')).toHaveCount(demoCandidates.length + 1);
   await expect(page.locator('[data-id="feedfacecafe"]')).toHaveAttribute('data-arrival', '');
 });
+
+test('a big map draws tied names as numbered groups that open and close', async ({ page }) => {
+  const template = demoCandidates.find((candidate) => candidate.campaign_id === null);
+  if (!template) {
+    throw new Error('the demo dataset has no candidate outside a campaign');
+  }
+  const seenAt = new Date(DEMO_NOW.getTime() - 60 * 60_000).toISOString().replace('.000Z', 'Z');
+  const siblings = Array.from({ length: 60 }, (_, index) => ({
+    ...template,
+    candidate_id: `feedface${index.toString().padStart(4, '0')}`,
+    display_domain_name: `group-check-${index.toString()}[.]one-site[.]example`,
+    registrable_domain_name: 'one-site[.]example',
+    first_seen_at: seenAt,
+    last_seen_at: seenAt,
+  }));
+  const published = (await (await page.request.get('/site-data/candidates.json')).json()) as {
+    readonly candidates: readonly unknown[];
+  };
+  await page.route('**/site-data/candidates.json', (route) =>
+    route.fulfill({ json: { ...published, candidates: [...published.candidates, ...siblings] } }),
+  );
+  const stage = await openRevealedMap(page);
+  const total = demoCandidates.length + siblings.length;
+  const names = stage.locator('[data-node-kind="candidate"]');
+  const sibling = stage.locator('[data-id="feedface0007"]');
+  const group = stage.locator('[data-id^="bundle:feedface"]');
+  await expect(page.getByTestId('network-map-summary')).toContainText(
+    `All ${total.toString()} names.`,
+  );
+  await expect(page.getByTestId('legend-bundle')).toBeVisible();
+  await expect(group).toHaveCount(1);
+  await expect(sibling).toHaveCount(0);
+  const drawnAtRest = await names.count();
+  expect(drawnAtRest).toBeLessThan(total / 2);
+
+  await page.getByTestId('network-search').fill('group-check-7.one-site');
+  await page.getByTestId('network-search-results').getByRole('button').first().click();
+  await expect(sibling).toHaveAttribute('data-state', 'focus');
+  await expect(group).toHaveCount(0);
+  await expect(names).toHaveCount(drawnAtRest + siblings.length);
+
+  await page.mouse.move(1, 1);
+  await stage.focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('network-details')).toHaveCount(0);
+  await expect(sibling).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(group).toHaveCount(1);
+  await expect(names).toHaveCount(drawnAtRest);
+
+  await page.goto('/?focus=feedface0007&scope=all');
+  await expectNetworkRevealed(page);
+  await expect(sibling).toHaveAttribute('data-state', 'focus');
+  await expect(
+    page.getByTestId('network-details').getByTestId('suspected-text').first(),
+  ).toHaveText('group-check-7[.]one-site[.]example');
+});

@@ -44,6 +44,14 @@ import { NetworkPanel } from '../network-panel/network-panel';
 import { NetworkScene } from '../network-scene/network-scene';
 import { buildTieTable, isInTieTable } from '../tie-table';
 import { TiePanel } from '../tie-panel/tie-panel';
+import {
+  countRevealedMembers,
+  findDrawnId,
+  findOpenLitSet,
+  foldNetwork,
+  planFolds,
+  seedPositions,
+} from '../network-folding';
 import { brandHubId, buildNetwork, findArrivals, findSightingArrivals } from '../network-model';
 import {
   countRevealedCandidates,
@@ -159,6 +167,8 @@ const FLOW_STAGGER_MILLISECONDS = 180;
 const WHEEL_HINT_MILLISECONDS = 1600;
 const CALLOUT_MILLISECONDS = 6000;
 const PULSE_PERIOD_MILLISECONDS = 3600;
+const COUNT_SIZE_SHARE = 1.05;
+const LONG_COUNT_SIZE_SHARE = 0.8;
 const RELAYOUT_ASPECT_RATIO = 1.4;
 const EMPTY_STAGE: StageSize = { width: 0, height: 0 };
 
@@ -218,7 +228,8 @@ function isSameSceneNode(first: SceneNode, second: SceneNode): boolean {
     first.radius === second.radius &&
     first.kind === second.kind &&
     first.riskLevel === second.riskLevel &&
-    first.signalKind === second.signalKind
+    first.signalKind === second.signalKind &&
+    first.countText === second.countText
   );
 }
 
@@ -382,6 +393,7 @@ export class NetworkGraph {
   private frameHandle: number | null = null;
   private wheelHintTimer: number | null = null;
   private hasFramedNode = false;
+  private awaitedFrameId: string | null = null;
   private openingFrame: { readonly nodeId: string; readonly camera: GraphCamera } | null = null;
   private hasToggledPanel = false;
   private isPanelSizedNarrow: boolean | null = null;
@@ -430,6 +442,26 @@ export class NetworkGraph {
   );
 
   private readonly index = computed(() => buildNetworkIndex(this.network()));
+
+  private readonly foldPlan = computed(() =>
+    planFolds(this.network(), this.publishedAtMilliseconds()),
+  );
+
+  private readonly openBundleId = linkedSignal<string | null, string | null>({
+    source: () => {
+      const selectedId = this.selectedId();
+      return selectedId === null
+        ? null
+        : (this.foldPlan().bundleIdByNodeId.get(selectedId) ?? null);
+    },
+    computation: (selectedBundleId, previous) => selectedBundleId ?? previous?.value ?? null,
+  });
+
+  private readonly drawnNetwork = computed(() =>
+    foldNetwork(this.network(), this.foldPlan(), this.openBundleId()),
+  );
+  private readonly drawnIndex = computed(() => buildNetworkIndex(this.drawnNetwork()));
+  protected readonly hasBundles = computed(() => this.foldPlan().bundleById.size > 0);
   private readonly candidateTimes = computed(() => findCandidateTimes(this.network()));
 
   private readonly publishedAtMilliseconds = computed(() => {
@@ -480,13 +512,18 @@ export class NetworkGraph {
     const nodeScale = this.drawnNodeScale();
     const growth = this.growth();
     const previousById = this.drawnNodeById;
+    const bundleById = this.foldPlan().bundleById;
     const nodes: SceneNode[] = [];
-    for (const node of this.network().nodes) {
+    for (const node of this.drawnNetwork().nodes) {
       const point = positions.get(node.id);
       if (point === undefined || !isRevealed(node, revealTime)) {
         continue;
       }
       const radius = findNodeRadius(node) * nodeScale * growth(node);
+      const bundle = node.kind === 'bundle' ? bundleById.get(node.id) : undefined;
+      const countText =
+        bundle === undefined ? null : formatCount(countRevealedMembers(bundle, revealTime));
+      const countShare = (countText?.length ?? 0) > 2 ? LONG_COUNT_SIZE_SHARE : COUNT_SIZE_SHARE;
       const drawn: SceneNode = {
         id: node.id,
         kind: node.kind,
@@ -496,6 +533,8 @@ export class NetworkGraph {
         y: roundToHundredth(point.y),
         radius: roundToHundredth(radius),
         diamond: null,
+        countText,
+        countSize: roundToHundredth(radius * countShare),
       };
       const kept = previousById.get(node.id);
       nodes.push(
@@ -512,18 +551,29 @@ export class NetworkGraph {
     () => this.draggedId() ?? this.hoveredId() ?? this.previewId() ?? this.selectedId(),
   );
 
-  protected readonly lit = computed(() => {
+  private readonly drawnFocusId = computed(() => {
     const focusId = this.focusId();
-    return focusId === null ? null : findLitSet(this.index(), focusId);
+    return focusId === null ? null : findDrawnId(this.foldPlan(), this.openBundleId(), focusId);
+  });
+
+  protected readonly lit = computed(() => {
+    const focusId = this.drawnFocusId();
+    if (focusId !== null) {
+      return findLitSet(this.drawnIndex(), focusId);
+    }
+    const openBundle = this.foldPlan().bundleById.get(this.openBundleId() ?? '');
+    return openBundle === undefined || this.isReplayOpen()
+      ? null
+      : findOpenLitSet(this.drawnIndex(), openBundle);
   });
 
   protected readonly linkPaths = computed(() => {
     const positions = this.positions();
     const revealTime = this.revealTime();
-    const nodeById = this.index().nodeById;
+    const nodeById = this.drawnIndex().nodeById;
     let spokes = '';
     let ties = '';
-    for (const link of this.network().links) {
+    for (const link of this.drawnNetwork().links) {
       const segment = drawLink(link, nodeById, positions, revealTime);
       if (segment === null) {
         continue;
@@ -544,9 +594,9 @@ export class NetworkGraph {
     }
     const positions = this.positions();
     const revealTime = this.revealTime();
-    const nodeById = this.index().nodeById;
+    const nodeById = this.drawnIndex().nodeById;
     let path = '';
-    for (const link of this.network().links) {
+    for (const link of this.drawnNetwork().links) {
       if (lit.linkKeys.has(link.key)) {
         path += drawLink(link, nodeById, positions, revealTime) ?? '';
       }
@@ -563,7 +613,7 @@ export class NetworkGraph {
     if (this.motion.isReduced() || this.revealState() !== 'done' || this.draggedId() !== null) {
       return [];
     }
-    return findFlowLinks(this.index(), this.focusId(), this.positions()).map((link) => ({
+    return findFlowLinks(this.drawnIndex(), this.drawnFocusId(), this.positions()).map((link) => ({
       key: link.key,
       path:
         `M${roundToHundredth(link.from.x).toString()} ${roundToHundredth(link.from.y).toString()}` +
@@ -688,12 +738,12 @@ export class NetworkGraph {
   });
 
   protected readonly chip = computed((): FocusChip | null => {
-    const focusId = this.focusId();
+    const focusId = this.drawnFocusId();
     const stage = this.stageSize();
     if (focusId === null || stage === null) {
       return null;
     }
-    const node = this.index().nodeById.get(focusId);
+    const node = this.drawnIndex().nodeById.get(focusId);
     const point = this.positions().get(focusId);
     if (
       node === undefined ||
@@ -740,12 +790,16 @@ export class NetworkGraph {
     if (this.revealState() !== 'done' || this.motion.isReduced()) {
       return [];
     }
-    const arrivals = this.arrivalIds();
+    const plan = this.foldPlan();
+    const openBundleId = this.openBundleId();
+    const toDrawnId = (id: string): string => findDrawnId(plan, openBundleId, id);
+    const arrivals = new Set([...this.arrivalIds()].map(toDrawnId));
+    const recent = [...this.recentIds()].map(toDrawnId);
     const positions = this.positions();
-    const nodeById = this.index().nodeById;
+    const nodeById = this.drawnIndex().nodeById;
     const nodeScale = this.drawnNodeScale();
     const transform = this.drawnTransform();
-    return [...new Set([...this.recentIds(), ...arrivals])].flatMap((id): PulseRing[] => {
+    return [...new Set([...recent, ...arrivals])].flatMap((id): PulseRing[] => {
       const node = nodeById.get(id);
       const point = positions.get(id);
       if (node === undefined || point === undefined) {
@@ -882,6 +936,9 @@ export class NetworkGraph {
       (network.sightings.length > 0
         ? `${formatCount(network.sightings.length)} more just seen on the certificate stream, not scored yet. `
         : '') +
+      (this.hasBundles()
+        ? 'Linked names, and names older than a week, are drawn as numbered groups. '
+        : '') +
       'Arrow keys pan, plus and minus zoom, and 0 shows the whole network.'
     );
   });
@@ -933,19 +990,29 @@ export class NetworkGraph {
 
     effect(() => {
       const network = this.network();
+      const drawn = this.drawnNetwork();
       const aspect = this.layoutAspect();
       if (aspect === null) {
         return;
       }
       untracked(() => {
-        this.layOut(network, aspect);
+        this.layOut(network, drawn, aspect);
       });
     });
 
     effect(() => {
       const nodeId = this.framedId();
       const stage = this.stageSize();
-      if (nodeId === null || stage === null || !this.positions().has(nodeId)) {
+      if (nodeId === null || stage === null) {
+        return;
+      }
+      if (!this.positions().has(nodeId)) {
+        const isFolded = this.foldPlan().bundleIdByNodeId.has(nodeId);
+        untracked(() => {
+          if (isFolded && !this.hasFramedNode) {
+            this.selectNode(nodeId);
+          }
+        });
         return;
       }
       untracked(() => {
@@ -1045,7 +1112,30 @@ export class NetworkGraph {
       this.stopReplay();
     }
     this.selectNode(nodeId);
-    this.centreOn(nodeId);
+    if (this.positions().has(nodeId)) {
+      this.centreOn(nodeId);
+    } else {
+      this.awaitedFrameId = nodeId;
+    }
+  }
+
+  private openBundle(bundleId: string): void {
+    this.clearSelection();
+    this.hoveredId.set(null);
+    this.awaitedFrameId = bundleId;
+    this.openBundleId.set(bundleId);
+  }
+
+  private canStepBack(): boolean {
+    return this.selectedId() !== null || this.openBundleId() !== null;
+  }
+
+  private stepBack(): void {
+    if (this.selectedId() === null) {
+      this.openBundleId.set(null);
+    } else {
+      this.clearSelection();
+    }
   }
 
   protected onLabelEnter(nodeId: string): void {
@@ -1070,6 +1160,9 @@ export class NetworkGraph {
   }
 
   protected resetView(): void {
+    if (this.selectedId() === null) {
+      this.openBundleId.set(null);
+    }
     this.easeCamera(RESTING_CAMERA);
   }
 
@@ -1084,9 +1177,9 @@ export class NetworkGraph {
   }
 
   protected onHostKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && !event.defaultPrevented && this.selectedId() !== null) {
+    if (event.key === 'Escape' && !event.defaultPrevented && this.canStepBack()) {
       event.preventDefault();
-      this.clearSelection();
+      this.stepBack();
     }
   }
 
@@ -1217,10 +1310,12 @@ export class NetworkGraph {
       }
       return;
     }
-    if (gesture.press.kind === 'node') {
-      this.selectNode(gesture.press.id);
+    if (gesture.press.kind === 'background') {
+      this.stepBack();
+    } else if (this.foldPlan().bundleById.has(gesture.press.id)) {
+      this.openBundle(gesture.press.id);
     } else {
-      this.clearSelection();
+      this.selectNode(gesture.press.id);
     }
   }
 
@@ -1303,19 +1398,19 @@ export class NetworkGraph {
     } else if (event.key === '0') {
       event.preventDefault();
       this.resetView();
-    } else if (event.key === 'Escape' && this.selectedId() !== null) {
+    } else if (event.key === 'Escape' && this.canStepBack()) {
       event.preventDefault();
       event.stopPropagation();
-      this.clearSelection();
+      this.stepBack();
     }
   }
 
-  private layOut(network: NetworkModel, aspect: number): void {
+  private layOut(network: NetworkModel, drawn: NetworkModel, aspect: number): void {
     const previousModel = this.laidOutModel;
-    const previousPositions = this.positions();
+    const previousPositions = seedPositions(drawn, this.foldPlan(), this.positions());
     const hasPrevious = previousPositions.size > 0;
     this.laidOutModel = network;
-    const layout = new NetworkLayout(network, {
+    const layout = new NetworkLayout(drawn, {
       previous: hasPrevious ? previousPositions : null,
       aspectRatio: aspect,
     });
@@ -1329,7 +1424,7 @@ export class NetworkGraph {
     this.noteArrivals(previousModel, network);
     if (hasPrevious && !this.motion.isReduced() && this.revealState() !== 'waiting') {
       this.glide = {
-        from: this.findGlideStarts(network, previousPositions, settled),
+        from: this.findGlideStarts(drawn, previousPositions, settled),
         to: settled,
         frame: 0,
       };
@@ -1337,6 +1432,23 @@ export class NetworkGraph {
     } else {
       this.glide = null;
       this.positions.set(settled);
+    }
+    this.frameAwaited();
+  }
+
+  private frameAwaited(): void {
+    const awaitedId = this.awaitedFrameId;
+    const stage = this.stageSize();
+    this.awaitedFrameId = null;
+    if (awaitedId === null || stage === null) {
+      return;
+    }
+    const bundle = this.foldPlan().bundleById.get(awaitedId);
+    if (bundle === undefined) {
+      this.centreOn(awaitedId);
+    } else {
+      const ids = [...bundle.members.map((member) => member.id), ...bundle.signalIds];
+      this.easeCamera(this.frameNodes(ids, stage));
     }
   }
 
@@ -1537,7 +1649,7 @@ export class NetworkGraph {
   private startDrag(nodeId: string): void {
     this.finishGlide();
     this.draggedId.set(nodeId);
-    this.layout?.limitMotionTo(findLitSet(this.index(), nodeId)?.nodeIds ?? new Set([nodeId]));
+    this.layout?.limitMotionTo(findLitSet(this.drawnIndex(), nodeId)?.nodeIds ?? new Set([nodeId]));
   }
 
   private dragTo(nodeId: string, point: StagePoint): void {
@@ -1669,10 +1781,14 @@ export class NetworkGraph {
   }
 
   private frameAround(nodeId: string, stage: StageSize): GraphCamera {
-    const index = this.index();
+    const litIds = findLitSet(this.drawnIndex(), nodeId)?.nodeIds;
+    return this.frameNodes([...(litIds ?? [nodeId])], stage);
+  }
+
+  private frameNodes(ids: readonly string[], stage: StageSize): GraphCamera {
+    const index = this.drawnIndex();
     const positions = this.findSettledPositions();
-    const ids = findLitSet(index, nodeId)?.nodeIds ?? new Set([nodeId]);
-    const circles = [...ids].flatMap((id) => {
+    const circles = ids.flatMap((id) => {
       const point = positions.get(id);
       const node = index.nodeById.get(id);
       return point === undefined || node === undefined
@@ -1681,7 +1797,7 @@ export class NetworkGraph {
     });
     const labelRoom = Math.max(
       0,
-      ...[...ids].flatMap((id) => {
+      ...ids.flatMap((id) => {
         const node = index.nodeById.get(id);
         return node?.kind === 'brand' ? [estimateHubLabelWidth(findHubLabelText(node)) / 2] : [];
       }),
@@ -1697,7 +1813,7 @@ export class NetworkGraph {
   }
 
   private centreOn(nodeId: string): void {
-    const point = this.positions().get(nodeId);
+    const point = this.findSettledPositions().get(nodeId);
     const stage = this.stageSize();
     if (point === undefined || stage === null) {
       return;

@@ -10,6 +10,8 @@ export interface SceneNode {
   readonly y: number;
   readonly radius: number;
   readonly diamond: string | null;
+  readonly countText: string | null;
+  readonly countSize: number;
 }
 
 /**

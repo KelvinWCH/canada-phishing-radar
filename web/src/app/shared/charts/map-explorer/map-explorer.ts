@@ -25,6 +25,7 @@ export class MapExplorer {
   readonly network = input.required<NetworkModel>();
   readonly scope = input.required<NetworkScope>();
   readonly selectedId = input<string | null>(null);
+  readonly hasBundles = input(false);
 
   readonly scopeChange = output<NetworkScope>();
   readonly nodeChosen = output<string>();

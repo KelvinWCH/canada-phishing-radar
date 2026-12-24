@@ -6,7 +6,7 @@ import type { CandidateRecord, GraphFile } from '../../models/site-data.models';
 import { MotionPreference } from '../../motion/motion-preference.service';
 import { LiveActivityPoller } from '../../services/live-activity-poller.service';
 import { LiveUpdates } from '../../services/live-updates.service';
-import { buildNetworkFixture } from '../../testing/network-records';
+import { buildManyNames, buildNetworkFixture } from '../../testing/network-records';
 import { NetworkGraph } from './network-graph';
 
 const NO_DATA: {
@@ -24,6 +24,7 @@ async function render(
   const fixture = TestBed.createComponent(NetworkGraph);
   fixture.componentRef.setInput('graph', data.graph);
   fixture.componentRef.setInput('candidates', data.candidates);
+  fixture.componentRef.setInput('publishedAt', '2026-12-09T05:00:00Z');
   fixture.componentRef.setInput('variant', variant);
   fixture.componentRef.setInput('heading', 'Campaign network');
   await fixture.whenStable();
@@ -109,5 +110,22 @@ describe('NetworkGraph', { timeout: 30_000 }, () => {
     expect(element.querySelector('[data-testid="network-details"]')).toBeNull();
     expect(element.querySelector('[data-testid="network-band"]')).toBeNull();
     expect(element.querySelector('[data-testid="network-newest-item"]')).toBeNull();
+  });
+
+  it('groups the names of a big map, and says so in the key and to screen readers', async () => {
+    const element = await render(buildManyNames(), 'map');
+    expect(element.querySelector('[data-testid="legend-bundle"]')).not.toBeNull();
+    expect(element.querySelector('[data-testid="map-guide"]')?.textContent).toContain(
+      'each number a group',
+    );
+    expect(
+      element.querySelector('[data-testid="network-graph"]')?.getAttribute('aria-label'),
+    ).toContain('Linked names, and names older than a week, are drawn as numbered groups.');
+  });
+
+  it('leaves a small map whole', async () => {
+    const element = await render(buildNetworkFixture(), 'map');
+    expect(element.querySelector('[data-testid="legend-bundle"]')).toBeNull();
+    expect(element.querySelector('[data-testid="map-guide"]')?.textContent).toContain('to see why');
   });
 });

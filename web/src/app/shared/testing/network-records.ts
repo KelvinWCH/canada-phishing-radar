@@ -135,3 +135,58 @@ export function buildNetworkFixture(): {
   ]);
   return { candidates, graph };
 }
+
+export function buildManyNames(): {
+  readonly candidates: readonly CandidateRecord[];
+  readonly graph: GraphFile;
+} {
+  const name = (
+    prefix: string,
+    number: number,
+    brand: 'polarpay' | 'maplemutual',
+    firstSeenAt: string,
+    siteName: string | null = null,
+  ): CandidateRecord => {
+    const id = `${prefix}${number.toString().padStart(12 - prefix.length, '0')}`;
+    return buildCandidateRecord({
+      candidate_id: id,
+      display_domain_name: `${id}[.]example`,
+      registrable_domain_name: siteName ?? `${id}[.]example`,
+      brand_id: brand,
+      brand_display_name: brand === 'polarpay' ? 'PolarPay' : 'Maple Mutual',
+      risk_score: 0.9,
+      risk_level: 'high',
+      first_seen_at: firstSeenAt,
+      campaign_id: null,
+    });
+  };
+  const range = (count: number): number[] => Array.from({ length: count }, (_, index) => index + 1);
+  const candidates = [
+    name('linked', 1, 'polarpay', '2026-12-06T00:00:00Z'),
+    name('linked', 2, 'polarpay', '2026-12-07T00:00:00Z'),
+    name('linked', 3, 'maplemutual', '2026-12-08T00:00:00Z'),
+    name('site', 1, 'polarpay', '2026-12-07T00:00:00Z', 'shared[.]example'),
+    name('site', 2, 'polarpay', '2026-12-08T00:00:00Z', 'shared[.]example'),
+    name('fewold', 1, 'maplemutual', '2026-11-20T00:00:00Z'),
+    name('fewold', 2, 'maplemutual', '2026-11-21T00:00:00Z'),
+    ...range(150).map((number) => name('older', number, 'polarpay', '2026-11-25T00:00:00Z')),
+    ...range(60).map((number) => name('recent', number, 'polarpay', '2026-12-08T12:00:00Z')),
+  ];
+  const graph = buildGraphFile([
+    {
+      id: 'sig-ip',
+      kind: 'ip',
+      label: '203.0.113.7',
+      campaignId: 'cmp-00000000000b',
+      memberIds: ['linked000001', 'linked000002', 'linked000003'],
+    },
+    {
+      id: 'sig-title',
+      kind: 'page_title',
+      label: 'Sign in',
+      campaignId: 'cmp-00000000000b',
+      memberIds: ['linked000001', 'linked000002'],
+    },
+  ]);
+  return { candidates, graph };
+}

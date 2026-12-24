@@ -11,6 +11,7 @@ export interface NetworkNode {
   readonly label: string;
   readonly brandId: string | null;
   readonly campaignId: string | null;
+  readonly siteName: string | null;
   readonly riskLevel: RiskLevel | null;
   readonly riskScore: number | null;
   readonly signalKind: SignalKind | null;
@@ -74,6 +75,7 @@ export interface DrawnCandidate {
   readonly brandId: string | null;
   readonly brandName: string | null;
   readonly campaignId: string | null;
+  readonly siteName: string | null;
   readonly riskLevel: RiskLevel | null;
   readonly riskScore: number | null;
   readonly revealAt: number;
@@ -89,4 +91,4 @@ export interface HubMember {
 }
 
 export type NetworkScope = 'signal' | 'all';
-export type NetworkNodeKind = 'brand' | 'candidate' | 'signal' | 'sighting';
+export type NetworkNodeKind = 'brand' | 'candidate' | 'signal' | 'sighting' | 'bundle';
