@@ -83,10 +83,27 @@ h3 {
   }
 }
 
+.score-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-5) var(--pr-space-6);
+  margin-top: var(--pr-space-3);
+
+  > .numbers,
+  > .score-aside {
+    flex: 1 1 26rem;
+    min-width: 0;
+  }
+}
+
+.score-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-space-4);
+}
+
 .numbers {
   width: 100%;
-  max-width: 34rem;
-  margin-top: var(--pr-space-4);
   border-collapse: collapse;
   font-size: 0.8125rem;
 

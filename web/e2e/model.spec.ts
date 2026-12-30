@@ -43,7 +43,7 @@ test('a real published name shows the sum from its name score to its level', asy
   const total = values.slice(0, -1).reduce((sum, value) => sum + value, 0);
   expect(Math.round(total * 100)).toBe(Math.round(score * 100));
   await expect(example.getByTestId('risk-badge')).toHaveAttribute('data-level', 'high');
-  const numbers = example.getByTestId('score-numbers');
+  const numbers = steps.getByTestId('score-numbers');
   await expect(numbers.locator('tbody tr:not(.is-part)')).toHaveCount(values.length);
   await expect(numbers.locator('tbody tr').last().locator('td').last()).toHaveText(
     score.toFixed(2),

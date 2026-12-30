@@ -89,6 +89,11 @@
                 <span class="track-run"><span class="track-dot"></span></span>
               </div>
             }
+          </div>
+        }
+
+        <div class="score-detail">
+          @if (worked && worked !== 'loading') {
             <table class="numbers" data-testid="score-numbers">
               <caption class="numbers-caption">
                 The numbers behind it
@@ -144,37 +149,38 @@
                 </tr>
               </tbody>
             </table>
-          </div>
-        }
+          }
+          <div class="score-aside">
+            <p class="score-note" data-testid="facts-step">{{ steps.factsText }}</p>
 
-        <p class="score-note" data-testid="facts-step">{{ steps.factsText }}</p>
-
-        <div class="levels" data-testid="site-levels">
-          @if (steps.levels.length > 0) {
-            <ul
-              class="levels-list"
-              aria-label="The score range of each level, and the names at it now"
-            >
-              @for (row of steps.levels; track row.level) {
-                <li>
-                  <app-risk-badge [level]="row.level" [isCompact]="true" />
-                  <span class="range">{{ row.rangeText }}</span>
-                  <span class="meaning">{{ row.meaning }}</span>
-                  @if (row.countText; as countText) {
-                    <span class="count"
-                      ><span data-testid="site-level-count">{{ countText }}</span> names</span
-                    >
+            <div class="levels" data-testid="site-levels">
+              @if (steps.levels.length > 0) {
+                <ul
+                  class="levels-list"
+                  aria-label="The score range of each level, and the names at it now"
+                >
+                  @for (row of steps.levels; track row.level) {
+                    <li>
+                      <app-risk-badge [level]="row.level" [isCompact]="true" />
+                      <span class="range">{{ row.rangeText }}</span>
+                      <span class="meaning">{{ row.meaning }}</span>
+                      @if (row.countText; as countText) {
+                        <span class="count"
+                          ><span data-testid="site-level-count">{{ countText }}</span> names</span
+                        >
+                      }
+                    </li>
                   }
-                </li>
+                </ul>
               }
-            </ul>
-          }
-          @if (steps.unavailableText; as unavailableText) {
-            <p class="unavailable" data-testid="site-scores-unavailable">
-              <i class="pi pi-info-circle" aria-hidden="true"></i>
-              {{ unavailableText }}
-            </p>
-          }
+              @if (steps.unavailableText; as unavailableText) {
+                <p class="unavailable" data-testid="site-scores-unavailable">
+                  <i class="pi pi-info-circle" aria-hidden="true"></i>
+                  {{ unavailableText }}
+                </p>
+              }
+            </div>
+          </div>
         </div>
       </div>
     </section>
