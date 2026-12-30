@@ -11,7 +11,7 @@
       <p class="sources" data-testid="data-sources">
         Data:
         @for (source of data.sources; track source.id; let last = $last) {
-          <span class="source"
+          <span
             ><app-external-link [url]="source.url" kind="source-page" [label]="source.name" /> ({{
               source.license
             }})</span
