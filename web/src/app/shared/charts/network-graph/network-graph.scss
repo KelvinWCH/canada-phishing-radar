@@ -221,6 +221,10 @@
   }
 }
 
+[data-reveal='waiting'] .hub-badge {
+  transition: none;
+}
+
 @starting-style {
   .hub-badge {
     opacity: 0;

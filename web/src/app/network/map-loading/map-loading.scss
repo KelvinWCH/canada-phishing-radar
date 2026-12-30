@@ -1,0 +1,75 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: var(--pr-chart-surface)
+    radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--pr-chart-ink) 14%, transparent) 0.8px,
+      transparent 1.25px
+    )
+    0 0 / 29px 29px;
+}
+
+:host(.is-leaving) {
+  animation: map-loading-leave 260ms var(--pr-ease-out) both;
+}
+
+.content {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+.dial {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--pr-chart-surface);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--pr-border-strong);
+  border-radius: 50%;
+
+  &.is-inner {
+    inset: 28px;
+  }
+}
+
+.hand {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 50%;
+  background: var(--pr-ink);
+  transform-origin: 50% 100%;
+  animation: map-loading-turn 1.6s linear infinite;
+  will-change: transform;
+}
+
+.text {
+  margin: 0;
+  padding: 0 8px;
+  background: var(--pr-chart-surface);
+  color: var(--pr-ink);
+  font-size: 1rem;
+}
+
+@keyframes map-loading-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes map-loading-leave {
+  to {
+    opacity: 0;
+  }
+}

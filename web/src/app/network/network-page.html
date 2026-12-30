@@ -14,6 +14,7 @@
       [framedId]="focusId()"
       [scope]="shownScope()"
       [(selectedId)]="selectedId"
+      (opened)="isMapOpen.set(true)"
       (scopeChange)="onScopeChange($event)"
     />
   } @else {
@@ -22,9 +23,14 @@
       <p class="muted">The network is not available right now.</p>
     </div>
   }
-} @else {
+} @else if (data.error()) {
   <div class="notice">
     <h1 class="visually-hidden">Suspected phishing domains</h1>
     <app-load-state [error]="data.error()" />
   </div>
+} @else {
+  <h1 class="visually-hidden">Suspected phishing domains</h1>
+}
+@if (isLoadingShown()) {
+  <app-map-loading animate.leave="is-leaving" />
 }

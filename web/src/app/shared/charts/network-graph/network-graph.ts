@@ -3,12 +3,15 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
   input,
   linkedSignal,
   model,
+  output,
   signal,
   untracked,
   viewChild,
@@ -108,6 +111,7 @@ import type {
 } from '../../models/network-model.models';
 import type { DrawnNode, NetworkIndex } from '../../models/network-view.models';
 import type { TieTable } from '../../models/tie-table.models';
+import { waitForImages } from '../../motion/wait-for-images';
 import type { PanVelocity, PointerSample } from '../../models/graph-motion.models';
 import type {
   NetworkVariant,
@@ -140,7 +144,11 @@ import {
   FLICK_SAMPLE_MILLISECONDS,
 } from '../../constants/graph-motion.constants';
 import { SCRUBBER_STEPS } from '../../constants/network-graph.constants';
-import { REPLAY_FRAMES, REVEAL_FRAMES } from '../../constants/network-reveal.constants';
+import {
+  LOGO_WAIT_MILLISECONDS,
+  REPLAY_FRAMES,
+  REVEAL_FRAMES,
+} from '../../constants/network-reveal.constants';
 
 const ZOOM_STEP = 1.6;
 const DOUBLE_CLICK_ZOOM = 2;
@@ -319,6 +327,8 @@ export class NetworkGraph {
     'Hover or select a name, a brand or a shared signal to see what it is tied to.',
   );
 
+  readonly opened = output();
+
   private readonly stage = viewChild<ElementRef<HTMLDivElement>>('stage');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly inView = inject(InView);
@@ -358,6 +368,7 @@ export class NetworkGraph {
   protected readonly isPanning = signal(false);
   protected readonly revealState = signal<RevealState>('waiting');
   private readonly revealProgress = signal(0);
+  private readonly areLogosReady = signal(false);
   protected readonly replayProgress = signal(0);
   protected readonly isWheelHintShown = signal(false);
   protected readonly isGuideClosed = linkedSignal<string | null, boolean>({
@@ -473,6 +484,16 @@ export class NetworkGraph {
     findRecentIds(this.network(), this.publishedAtMilliseconds()),
   );
 
+  private readonly isLaidOut = computed(
+    () =>
+      this.positions().size > 0 ||
+      (this.layoutAspect() !== null && this.network().nodes.length === 0),
+  );
+
+  private readonly areBrandsHeld = computed(
+    () => this.revealState() === 'waiting' || this.revealState() === 'revealing',
+  );
+
   protected readonly revealTime = computed((): number => {
     switch (this.revealState()) {
       case 'waiting':
@@ -492,7 +513,8 @@ export class NetworkGraph {
       case 'revealing': {
         const times = this.candidateTimes();
         const progress = this.revealProgress();
-        return (node) => growScale(findPacedGrowth(times, node.revealAt, progress));
+        return (node) =>
+          node.kind === 'brand' ? 1 : growScale(findPacedGrowth(times, node.revealAt, progress));
       }
       case 'replaying':
       case 'paused': {
@@ -511,12 +533,14 @@ export class NetworkGraph {
     const revealTime = this.revealTime();
     const nodeScale = this.drawnNodeScale();
     const growth = this.growth();
+    const areBrandsHeld = this.areBrandsHeld();
     const previousById = this.drawnNodeById;
     const bundleById = this.foldPlan().bundleById;
     const nodes: SceneNode[] = [];
     for (const node of this.drawnNetwork().nodes) {
       const point = positions.get(node.id);
-      if (point === undefined || !isRevealed(node, revealTime)) {
+      const isHeld = areBrandsHeld && node.kind === 'brand';
+      if (point === undefined || (!isHeld && !isRevealed(node, revealTime))) {
         continue;
       }
       const radius = findNodeRadius(node) * nodeScale * growth(node);
@@ -1054,6 +1078,25 @@ export class NetworkGraph {
       }
     });
 
+    const injector = inject(Injector);
+    effect(() => {
+      if (!this.isLaidOut() || this.areLogosReady()) {
+        return;
+      }
+      afterNextRender(
+        () => {
+          void waitForImages(this.host.nativeElement, LOGO_WAIT_MILLISECONDS).then(() => {
+            if (destroyRef.destroyed) {
+              return;
+            }
+            this.areLogosReady.set(true);
+            this.opened.emit();
+          });
+        },
+        { injector },
+      );
+    });
+
     effect(() => {
       if (this.revealState() !== 'waiting') {
         return;
@@ -1064,7 +1107,7 @@ export class NetworkGraph {
         });
         return;
       }
-      if (!this.inView.isInView() || this.positions().size === 0) {
+      if (!this.inView.isInView() || this.positions().size === 0 || !this.areLogosReady()) {
         return;
       }
       untracked(() => {

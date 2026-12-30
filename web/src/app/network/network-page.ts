@@ -19,6 +19,7 @@ import type { LiveActivityFile } from '../shared/models/site-data.models';
 import { LiveActivityPoller } from '../shared/services/live-activity-poller.service';
 import { LiveUpdates } from '../shared/services/live-updates.service';
 import { SiteDataLoader } from '../shared/services/site-data-loader.service';
+import { MapLoading } from './map-loading/map-loading';
 import {
   buildMapLiveStatus,
   findDefaultMapScope,
@@ -38,7 +39,7 @@ const NO_SIGHTINGS: readonly NetworkSighting[] = [];
  */
 @Component({
   selector: 'app-network-page',
-  imports: [LoadState, NetworkGraph],
+  imports: [LoadState, MapLoading, NetworkGraph],
   templateUrl: './network-page.html',
   styleUrl: './network-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,6 +68,14 @@ export class NetworkPage {
     parseMapScope(this.scope(), this.defaultScope()),
   );
   protected readonly selectedId = signal<string | null>(null);
+  protected readonly isMapOpen = signal(false);
+  protected readonly isLoadingShown = computed(() => {
+    if (this.data.error() !== undefined || this.isMapOpen()) {
+      return false;
+    }
+    const value = this.data.value();
+    return value?.graph !== null || value.candidates !== null;
+  });
 
   private readonly keptSightings = linkedSignal<
     LiveActivityFile | null,

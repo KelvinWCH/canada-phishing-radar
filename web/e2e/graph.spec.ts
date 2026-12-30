@@ -42,6 +42,37 @@ async function findReachableSignal(page: Page): Promise<Locator> {
   return signals.nth(index);
 }
 
+test('a loading screen covers the map until every brand is on it', async ({ page }) => {
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/graph.json', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto('/?scope=all');
+  const loading = page.getByTestId('map-loading');
+  await expect(loading).toBeVisible();
+  await expect(loading).toContainText('Loading the map');
+  await expect(page.getByTestId('network-hub-badge')).toHaveCount(0);
+  const brandsAtOpening = page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const timer = setInterval(() => {
+          if (document.querySelector('[data-testid="map-loading"]:not(.is-leaving)') === null) {
+            clearInterval(timer);
+            resolve(document.querySelectorAll('[data-testid="network-hub-badge"]').length);
+          }
+        }, 10);
+      }),
+  );
+  release();
+  expect(await brandsAtOpening).toBe(BRAND_COUNT);
+  await expect(loading).toHaveCount(0);
+  await expectNetworkRevealed(page);
+});
+
 test('the network draws a hub for each brand, every candidate and the shared signals', async ({
   page,
 }) => {
