@@ -4,7 +4,7 @@ set -euo pipefail
 # shellcheck source=scripts/deploy_lock.sh
 source "$(dirname "${BASH_SOURCE[0]}")/scripts/deploy_lock.sh"
 
-APP_FOLDER="${PHISHING_RADAR_APP_FOLDER:-$HOME/apps/phishing-radar}"
+APP_FOLDER="${PHISHING_RADAR_APP_FOLDER:-$HOME/production/phishing-radar}"
 DEPLOY_FOLDER="$APP_FOLDER/deploy/jetson"
 SANDBOX_SERVICE_UNIT=phishing-radar-sandbox.service
 SANDBOX_TIMER_UNIT=phishing-radar-sandbox.timer

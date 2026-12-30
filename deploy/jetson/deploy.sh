@@ -22,7 +22,7 @@ build_image() {
 }
 
 main() {
-  local app_folder="${PHISHING_RADAR_APP_FOLDER:-$HOME/apps/phishing-radar}"
+  local app_folder="${PHISHING_RADAR_APP_FOLDER:-$HOME/production/phishing-radar}"
   local bare_repository="${PHISHING_RADAR_BARE_REPOSITORY:-$HOME/git/phishing-radar.git}"
   local branch="${PHISHING_RADAR_BRANCH:-main}"
   local should_fetch=true
