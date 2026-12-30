@@ -152,15 +152,14 @@ export const ASSESSMENT_OUTCOMES: readonly AssessmentOutcome[] = [
   'probably_legitimate',
 ];
 export const ASSESSMENT_OUTCOME_PRESENTATION: Readonly<
-  Record<AssessmentOutcome, StatusPresentation>
+  Record<AssessmentOutcome, Omit<StatusPresentation, 'icon'>>
 > = {
   phishing_signs: {
     label: 'Signs of phishing',
     tone: 'critical',
-    icon: 'pi pi-exclamation-triangle',
   },
-  probably_legitimate: { label: 'Probably legitimate', tone: 'good', icon: 'pi pi-check-circle' },
-  unclear: { label: 'Unclear', tone: 'neutral', icon: 'pi pi-question-circle' },
+  probably_legitimate: { label: 'Probably legitimate', tone: 'good' },
+  unclear: { label: 'Unclear', tone: 'neutral' },
 };
 export const ASSESSMENT_DIRECTION_PRESENTATION: Readonly<
   Record<AssessmentOutcome, StatusPresentation>

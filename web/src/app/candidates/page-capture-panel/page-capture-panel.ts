@@ -11,25 +11,16 @@ import type { CaptureImageView } from '../models/page-capture-panel.models';
 import type {
   MatchRuleState,
   VisualCheckStatus,
-  VisualVerdict,
 } from '../../shared/models/visual-check-view.models';
 import {
   RESEMBLANCE_LEGEND,
   VISUAL_CHECK_NOTE,
 } from '../../shared/constants/visual-check-view.constants';
 
-const MATCH_RULE_PRESENTATION: Readonly<
-  Record<MatchRuleState, { readonly icon: string; readonly label: string }>
-> = {
-  met: { icon: 'pi pi-check-circle', label: 'Passed' },
-  missed: { icon: 'pi pi-times-circle', label: 'Missed' },
-  not_applicable: { icon: 'pi pi-minus-circle', label: 'Nothing to compare' },
-};
-
-const VERDICT_ICONS: Readonly<Record<VisualVerdict, string>> = {
-  brand: 'pi pi-clone',
-  default_page: 'pi pi-file',
-  none: 'pi pi-minus-circle',
+const MATCH_RULE_STATE_LABELS: Readonly<Record<MatchRuleState, string>> = {
+  met: 'Passed',
+  missed: 'Missed',
+  not_applicable: 'Nothing to compare',
 };
 
 /**
@@ -102,8 +93,7 @@ export class PageCapturePanel {
     { view: 'table', label: 'Table' },
   ];
 
-  protected readonly rulePresentation = MATCH_RULE_PRESENTATION;
-  protected readonly verdictIcons = VERDICT_ICONS;
+  protected readonly ruleStateLabels = MATCH_RULE_STATE_LABELS;
   protected readonly legend = RESEMBLANCE_LEGEND;
   protected readonly note = VISUAL_CHECK_NOTE;
   protected readonly formatDateTime = formatDateTime;

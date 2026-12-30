@@ -58,6 +58,11 @@ describe('PageCapturePanel', () => {
       'A match needs 76.2% here. This page is 1.9 points over.',
     );
     expect(find('match-rules')?.querySelectorAll('li')).toHaveLength(3);
+    expect(
+      [...(find('match-rules')?.querySelectorAll('.rule-state') ?? [])].map((state) =>
+        state.textContent.trim(),
+      ),
+    ).toEqual(['Passed', 'Passed', 'Passed']);
     const reference = find('reference-page');
     expect(reference?.textContent).toContain('Compared with PolarPay’s own page: Sign-in page');
     expect(reference?.querySelector('a')?.getAttribute('href')).toBe(
@@ -89,7 +94,7 @@ describe('PageCapturePanel', () => {
     expect(find('visual-verdict')?.textContent.trim()).toBe(
       'Looks like a parking or for-sale page',
     );
-    expect(find('visual-verdict')?.querySelector('i')?.className).toBe('pi pi-file');
+    expect(element.querySelector('.verdict-heading i, .rule i')).toBeNull();
     expect(element.querySelector('.verdict')?.getAttribute('data-verdict')).toBe('default_page');
     expect(find('visual-similarity')?.textContent.trim()).toBe('95.0%');
     expect(find('visual-needed')?.textContent.trim()).toBe(

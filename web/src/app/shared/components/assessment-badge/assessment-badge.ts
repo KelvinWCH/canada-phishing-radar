@@ -3,7 +3,7 @@ import type { AssessmentOutcome } from '../../models/site-data.models';
 import { ASSESSMENT_OUTCOME_PRESENTATION } from '../../constants/contract-labels.constants';
 
 /**
- * An assessment outcome as icon, hedged label and status color together, never color alone: signs
+ * An assessment outcome as a hedged label on its status color, never color alone: signs
  * of phishing wear the critical color, probably legitimate the good one, unclear the neutral gray.
  */
 @Component({

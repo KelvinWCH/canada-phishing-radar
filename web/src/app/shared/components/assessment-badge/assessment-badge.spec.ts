@@ -10,20 +10,16 @@ function render(outcome: AssessmentOutcome): HTMLElement {
 }
 
 describe('AssessmentBadge', () => {
-  it('shows a hedged label and its own icon for every outcome, never color alone', () => {
+  it('shows a hedged label and its own tone for every outcome, never color alone', () => {
     const shown = (['phishing_signs', 'probably_legitimate', 'unclear'] as const).map((outcome) => {
       const badge = render(outcome).querySelector('[data-testid="assessment-badge"]');
-      return [
-        badge?.textContent.trim(),
-        badge?.getAttribute('data-tone'),
-        badge?.querySelector('i')?.className,
-      ];
+      return [badge?.textContent.trim(), badge?.getAttribute('data-tone')];
     });
 
     expect(shown).toEqual([
-      ['Signs of phishing', 'critical', 'pi pi-exclamation-triangle'],
-      ['Probably legitimate', 'good', 'pi pi-check-circle'],
-      ['Unclear', 'neutral', 'pi pi-question-circle'],
+      ['Signs of phishing', 'critical'],
+      ['Probably legitimate', 'good'],
+      ['Unclear', 'neutral'],
     ]);
   });
 

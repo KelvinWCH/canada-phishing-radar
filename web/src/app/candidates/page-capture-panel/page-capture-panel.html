@@ -124,7 +124,6 @@
             [attr.data-verdict]="currentCheck.verdict"
           >
             <h3 class="verdict-heading" data-testid="visual-verdict">
-              <i [class]="verdictIcons[currentCheck.verdict]" aria-hidden="true"></i>
               {{ currentCheck.heading }}
             </h3>
             <p class="verdict-figure">
@@ -155,12 +154,11 @@
           <ul class="rules" data-testid="match-rules">
             @for (rule of currentCheck.rules; track rule.kind) {
               <li class="rule" [attr.data-state]="rule.state" data-testid="match-rule">
-                <i [class]="rulePresentation[rule.state].icon" aria-hidden="true"></i>
                 <p class="rule-text">
-                  <span class="visually-hidden">{{ rulePresentation[rule.state].label }}: </span>
                   <span class="rule-label">{{ rule.label }}</span>
                   <span class="rule-detail">{{ rule.detail }}</span>
                 </p>
+                <span class="rule-state">{{ ruleStateLabels[rule.state] }}</span>
               </li>
             }
           </ul>
@@ -187,15 +185,11 @@
             }}</time>
           </p>
         } @else if (isNotChecked()) {
-          <h3 class="verdict-heading" data-testid="visual-verdict">
-            <i class="pi pi-clock" aria-hidden="true"></i> Not checked yet
-          </h3>
+          <h3 class="verdict-heading" data-testid="visual-verdict">Not checked yet</h3>
           <p class="check-note">CLIP checks it on its next run.</p>
         } @else if (brandMatchOnly(); as summary) {
           @if (summary.brandName; as brandName) {
-            <h3 class="verdict-heading" data-testid="visual-verdict">
-              <i class="pi pi-clone" aria-hidden="true"></i> Looks like {{ brandName }}
-            </h3>
+            <h3 class="verdict-heading" data-testid="visual-verdict">Looks like {{ brandName }}</h3>
             @if (summary.similarityText; as similarityText) {
               <p class="verdict-figure">
                 <span class="figure">{{ similarityText }}</span>
@@ -203,9 +197,7 @@
               </p>
             }
           } @else {
-            <h3 class="verdict-heading" data-testid="visual-verdict">
-              <i class="pi pi-minus-circle" aria-hidden="true"></i> No brand match
-            </h3>
+            <h3 class="verdict-heading" data-testid="visual-verdict">No brand match</h3>
           }
           <p class="check-note">{{ note }}</p>
         }
