@@ -23,7 +23,7 @@ build_image() {
 
 main() {
   local app_folder="${PHISHING_RADAR_APP_FOLDER:-$HOME/production/phishing-radar}"
-  local bare_repository="${PHISHING_RADAR_BARE_REPOSITORY:-$HOME/git/phishing-radar.git}"
+  local repository="${PHISHING_RADAR_REPOSITORY:-https://github.com/KelvinWCH/canada-phishing-radar.git}"
   local branch="${PHISHING_RADAR_BRANCH:-main}"
   local should_fetch=true
   if [[ "${1:-}" == "--no-fetch" ]]; then should_fetch=false; fi
@@ -33,7 +33,7 @@ main() {
 
   step "Fetch $branch into $app_folder"
   if [[ ! -d "$app_folder/.git" ]]; then
-    git clone --branch "$branch" "$bare_repository" "$app_folder"
+    git clone --branch "$branch" "$repository" "$app_folder"
   elif [[ "$should_fetch" == true ]]; then
     git -C "$app_folder" -c gc.autoDetach=false -c maintenance.autoDetach=false fetch origin "$branch"
     git -C "$app_folder" checkout -f -B "$branch" "origin/$branch"
