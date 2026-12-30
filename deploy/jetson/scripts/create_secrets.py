@@ -6,9 +6,9 @@ Runs on the Jetson host with its system Python (3.10, standard library only):
     python3 -I deploy/jetson/scripts/create_secrets.py
 
 It reads the WireGuard [Interface] section of a Mullvad config: Phishing Radar's own, saved as
-secrets/mullvad-wg0.conf, when that file exists, otherwise the one other-app already uses (only read). It
-writes the private key and the tunnel's IPv4 address to secrets/wireguard.env, which compose hands to the
-VPN sidecar as a read-only secret file. That file is mode 640: the sidecar's root has no
+secrets/mullvad-wg0.conf, when that file exists, otherwise ~/vpn/wg0.conf, shared with other-app (only read).
+It writes the private key and the tunnel's IPv4 address to secrets/wireguard.env, which compose hands to
+the VPN sidecar as a read-only secret file. That file is mode 640: the sidecar's root has no
 CAP_DAC_OVERRIDE and reads it through the group compose adds. Output names the config used and says "ok"
 or "missing" for each secret, never a value.
 """
@@ -22,7 +22,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-OTHER_APP_WIREGUARD_CONFIG_PATH = Path.home() / "apps" / "other-app" / "mullvad" / "wg0.conf"
+SHARED_WIREGUARD_CONFIG_PATH = Path.home() / "vpn" / "wg0.conf"
 OWN_WIREGUARD_CONFIG_NAME = "mullvad-wg0.conf"
 DEFAULT_SECRETS_FOLDER = Path(__file__).resolve().parents[3] / "secrets"
 SECRET_FILE_MODE = 0o640
@@ -87,9 +87,9 @@ def write_secret_file(path: Path, text: str) -> None:
 
 
 def choose_wireguard_config(secrets_folder: Path) -> Path:
-    """Phishing Radar's own Mullvad config when the user saved one, otherwise other-app's."""
+    """Phishing Radar's own Mullvad config when the user saved one, otherwise the shared one."""
     own_config_path = secrets_folder / OWN_WIREGUARD_CONFIG_NAME
-    return own_config_path if own_config_path.is_file() else OTHER_APP_WIREGUARD_CONFIG_PATH
+    return own_config_path if own_config_path.is_file() else SHARED_WIREGUARD_CONFIG_PATH
 
 
 def env_file_text(private_key: str, addresses: str) -> str:
@@ -104,7 +104,7 @@ def main() -> int:
         "--wireguard-config",
         type=Path,
         default=None,
-        help=f"default: secrets/{OWN_WIREGUARD_CONFIG_NAME} if it exists, else other-app's config",
+        help=f"default: secrets/{OWN_WIREGUARD_CONFIG_NAME} if it exists, else ~/vpn/wg0.conf",
     )
     parser.add_argument("--secrets-folder", type=Path, default=DEFAULT_SECRETS_FOLDER)
     arguments = parser.parse_args()
@@ -117,8 +117,8 @@ def main() -> int:
     config_path: Path = arguments.wireguard_config or choose_wireguard_config(secrets_folder)
     if config_path == secrets_folder / OWN_WIREGUARD_CONFIG_NAME:
         print(f"wireguard config: Phishing Radar's own ({OWN_WIREGUARD_CONFIG_NAME})")
-    elif config_path == OTHER_APP_WIREGUARD_CONFIG_PATH:
-        print("wireguard config: other-app's (read only)")
+    elif config_path == SHARED_WIREGUARD_CONFIG_PATH:
+        print("wireguard config: the shared one in ~/vpn (read only)")
     else:
         print("wireguard config: given on the command line")
     settings = read_interface_settings(config_path) if config_path.is_file() else {}
