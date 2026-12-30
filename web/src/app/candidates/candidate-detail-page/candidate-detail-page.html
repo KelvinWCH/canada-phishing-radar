@@ -24,10 +24,6 @@
       />
     </h1>
     <div class="summary-line" data-testid="candidate-summary">
-      <app-risk-badge [level]="candidate.risk_level" />
-      <span class="summary-score"
-        >Score <strong>{{ formatScore(candidate.risk_score) }}</strong></span
-      >
       <app-assessment-badge [outcome]="current.assessment.outcome" />
       <span class="pr-chip" [pTooltip]="matchKindDescriptions[candidate.match_kind]">
         {{ matchKindLabels[candidate.match_kind] }}

@@ -13,17 +13,6 @@
   margin-top: var(--pr-space-3);
 }
 
-.summary-score {
-  color: var(--pr-ink-secondary);
-  font-size: 0.875rem;
-
-  strong {
-    color: var(--pr-ink);
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
 .evidence-sentence {
   max-width: 72ch;
   font-size: 0.9375rem;

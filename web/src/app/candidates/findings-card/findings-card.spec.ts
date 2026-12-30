@@ -68,7 +68,6 @@ describe('FindingsCard', () => {
     const element = await render(ASSESSMENT, EVIDENCE);
 
     expect(textOf(element.querySelector('h2'))).toBe('Evidence');
-    expect(element.querySelector('app-assessment-badge')).not.toBeNull();
     const reasons = [...element.querySelectorAll('[data-testid="assessment-reasons"] .reason')];
     expect(reasons).toHaveLength(1);
     expect(reasons[0]?.getAttribute('data-points-to')).toBe('phishing_signs');

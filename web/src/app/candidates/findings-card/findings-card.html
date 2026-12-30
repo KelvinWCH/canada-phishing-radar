@@ -1,9 +1,6 @@
 @let current = assessment();
 @let facts = evidence();
-<header class="findings-header">
-  <h2 id="findings-title" class="card-heading">Evidence</h2>
-  <app-assessment-badge [outcome]="current.outcome" />
-</header>
+<h2 id="findings-title" class="card-heading">Evidence</h2>
 
 @if (current.reasons.length > 0) {
   <ul class="reasons" data-testid="assessment-reasons">

@@ -20,7 +20,7 @@ test('the detail page shows the assessment beside the score, with every reason',
   await page.goto(`/candidates/${candidate.candidate_id}`);
   const card = page.getByTestId('assessment');
   await expect(card.getByRole('heading', { name: 'Evidence' })).toBeVisible();
-  await expect(card.getByTestId('assessment-badge')).toHaveText('Probably legitimate');
+  await expect(page.getByTestId('assessment-badge')).toHaveText('Probably legitimate');
   const reasons = card.getByTestId('assessment-reasons').getByRole('listitem');
   await expect(reasons).toHaveCount(candidate.assessment.reasons.length);
   for (const [index, reason] of candidate.assessment.reasons.entries()) {
@@ -53,7 +53,7 @@ test('reasons list signs of phishing first, then of a legitimate site, then note
 test('an assessment with no reasons says no rule found a sign either way', async ({ page }) => {
   await page.goto(`/candidates/${candidateWithoutAssessmentReasons.candidate_id}`);
   const card = page.getByTestId('assessment');
-  await expect(card.getByTestId('assessment-badge')).toHaveText(
+  await expect(page.getByTestId('assessment-badge')).toHaveText(
     OUTCOME_LABELS[candidateWithoutAssessmentReasons.assessment.outcome],
   );
   await expect(card.getByTestId('assessment-no-reasons')).toHaveText(

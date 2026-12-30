@@ -72,9 +72,13 @@ describe('CandidateDetailPage', { timeout: 30_000 }, () => {
     expect(element.querySelector('[data-testid="score-waterfall"]')).not.toBeNull();
     expect(
       element
-        .querySelector('[data-testid="assessment"] [data-testid="assessment-badge"]')
+        .querySelector('[data-testid="candidate-summary"] [data-testid="assessment-badge"]')
         ?.textContent.trim(),
     ).toBe('Signs of phishing');
+    expect(element.querySelectorAll('[data-testid="assessment-badge"]')).toHaveLength(1);
+    expect(
+      element.querySelector('[data-testid="candidate-summary"] [data-testid="risk-badge"]'),
+    ).toBeNull();
     expect(element.querySelector('[data-testid="assessment-reasons"]')?.textContent).toContain(
       'Registered on 2026-12-08, 1 day before we first saw it',
     );
