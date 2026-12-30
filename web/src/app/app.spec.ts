@@ -78,7 +78,7 @@ describe('App', { timeout: 30_000 }, () => {
     expect(headerLinks).toEqual([
       '/about',
       'https://github.com/KelvinWCH/canada-phishing-radar',
-      'https://kelvin.cafe/',
+      'https://kelvin.cafe/fresh-mint-tea',
     ]);
     expect(element.querySelector('[data-testid="author"] a.is-button')?.textContent).toContain(
       'Kelvin C.',

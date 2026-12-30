@@ -80,7 +80,7 @@ test('the header links to the source code and says who made it', async ({ page }
   await expect(credit.getByRole('link', { name: /Source code/ })).toBeVisible();
   await expect(credit.getByRole('link', { name: /Kelvin C\./ })).toHaveAttribute(
     'href',
-    'https://kelvin.cafe/',
+    'https://kelvin.cafe/fresh-mint-tea',
   );
 });
 
