@@ -277,8 +277,8 @@ export const TALL_LAYOUT: DiagramLayout = {
   width: 352,
   height: 960,
   nodes: {
-    certificates: { x: 0, y: 22, width: 160, height: 46 },
-    reported: { x: 176, y: 22, width: 160, height: 46 },
+    certificates: { x: 0, y: 30, width: 160, height: 46 },
+    reported: { x: 176, y: 30, width: 160, height: 46 },
     filter: { x: 93, y: 104, width: 150, height: 50 },
     candidates: { x: 120, y: 180, width: 96, height: 58 },
     score: { x: 176, y: 276, width: 160, height: 62 },
@@ -294,15 +294,15 @@ export const TALL_LAYOUT: DiagramLayout = {
   },
   edges: {
     e1: [
-      [80, 68],
-      [80, 86],
-      [152, 86],
+      [80, 76],
+      [80, 89],
+      [152, 89],
       [152, 102],
     ],
     e2: [
-      [256, 68],
-      [256, 86],
-      [184, 86],
+      [256, 76],
+      [256, 89],
+      [184, 89],
       [184, 102],
     ],
     e3: [
