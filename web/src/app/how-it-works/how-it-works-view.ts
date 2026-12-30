@@ -427,7 +427,7 @@ export function buildTrainingSummary(
  */
 export const HOW_IT_WORKS_INTRO =
   'Reads every new website certificate as it is issued and flags lookalikes of Canadian ' +
-  'financial brands. Runs on one NVIDIA Jetson Orin Nano.';
+  'financial brands. Runs on one laptop.';
 
 /** The certificates box's count while the stream is live: "13,481 a minute, live". */
 export function describeLiveRate(certificatesPerMinute: number | null): string | null {
