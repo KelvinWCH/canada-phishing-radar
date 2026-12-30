@@ -7,6 +7,7 @@ import { brandHubId } from './network-model';
 import type {
   GraphCamera,
   LayoutFit,
+  StageBox,
   StagePoint,
   StageSize,
   ViewInset,
@@ -31,12 +32,18 @@ import {
   HUB_BADGE_MAX_PX,
   HUB_BADGE_MIN_PX,
   HUB_BADGE_SCALE,
+  HUB_LABEL_GAP_PX,
+  HUB_LABEL_HEIGHT_PX,
   MAP_EDGE_PX,
   MAP_GUIDE_HEIGHT_PX,
   MAP_PANEL_WIDTH_PX,
   MAP_SHEET_CLOSED_HEIGHT_PX,
   MAP_SHEET_GUIDE_HEIGHT_PX,
   MAP_SHEET_MAX_WIDTH_PX,
+  MAP_SHEET_STATUS_HEIGHT_PX,
+  MAP_SHEET_STATUS_WIDTH_PX,
+  MAP_SHEET_TOOLBAR_HEIGHT_PX,
+  MAP_SHEET_TOOLBAR_WIDTH_PX,
   MAP_TOOLBAR_HEIGHT_PX,
   MAX_FLOW_LINKS,
   MIN_MONOGRAM_FONT_PX,
@@ -326,6 +333,21 @@ export function findMapInset(stage: StageSize): ViewInset {
   };
 }
 
+export function findMapObstacles(stage: StageSize): readonly StageBox[] {
+  if (stage.width > MAP_SHEET_MAX_WIDTH_PX) {
+    return [];
+  }
+  return [
+    { left: 0, top: 0, right: MAP_SHEET_STATUS_WIDTH_PX, bottom: MAP_SHEET_STATUS_HEIGHT_PX },
+    {
+      left: stage.width - MAP_SHEET_TOOLBAR_WIDTH_PX,
+      top: 0,
+      right: stage.width,
+      bottom: MAP_SHEET_TOOLBAR_HEIGHT_PX,
+    },
+  ];
+}
+
 /**
  * A brand's monogram for its hub on the map: a leading all-capital word as it is (RBC, TD, KOHO),
  * otherwise the initials of a name of several words (National Bank → NB, Canada Revenue Agency →
@@ -471,7 +493,7 @@ export function toLayoutPoint(point: StagePoint, transform: WorldTransform): Sta
   };
 }
 
-const MIN_NODE_FIT = 0.8;
+export const MIN_NODE_FIT = 0.8;
 const MAX_NODE_FIT = 1.5;
 const NODE_ZOOM_GROWTH = 0.5;
 
@@ -479,22 +501,28 @@ const NODE_ZOOM_GROWTH = 0.5;
  * The extra scale each node takes on top of the world's: a network fitted small (a big network on a
  * phone) keeps readable dots, and zooming in grows the dots with the root of the zoom only.
  */
-export function findNodeScale(fitScale: number, zoom: number): number {
+export function findNodeScale(
+  fitScale: number,
+  zoom: number,
+  minNodeFit: number = MIN_NODE_FIT,
+): number {
   if (!(fitScale > 0) || !(zoom > 0)) {
     return 1;
   }
-  const comfortable = Math.min(MAX_NODE_FIT, Math.max(MIN_NODE_FIT, fitScale));
+  const comfortable = Math.min(MAX_NODE_FIT, Math.max(minNodeFit, fitScale));
   return (comfortable / fitScale) * zoom ** (NODE_ZOOM_GROWTH - 1);
 }
 
-const LABEL_GAP_PX = 4;
-const LABEL_HEIGHT_PX = 21;
-const LABEL_CHARACTER_PX = 7;
-const LABEL_PADDING_PX = 18;
+const LABEL_CHARACTER_PX = 6.6;
+const LABEL_PADDING_PX = 16;
 
 /** About how wide a hub's label is on the stage, in pixels: its text and padding. */
 export function estimateHubLabelWidth(text: string): number {
   return text.length * LABEL_CHARACTER_PX + LABEL_PADDING_PX;
+}
+
+export function findHubLabelText(node: Pick<NetworkNode, 'label' | 'memberCount'>): string {
+  return `${node.label} ${formatCount(node.memberCount)}`;
 }
 
 /** Puts each hub's label under its hub, the busiest brand first. */
@@ -504,9 +532,9 @@ export function placeHubLabels(hubs: readonly HubLabelInput[], stage: StageSize)
     const width = estimateHubLabelWidth(hub.text);
     const box = {
       left: hub.point.x - width / 2,
-      top: hub.point.y + hub.radius + LABEL_GAP_PX,
+      top: hub.point.y + hub.radius + HUB_LABEL_GAP_PX,
       right: hub.point.x + width / 2,
-      bottom: hub.point.y + hub.radius + LABEL_GAP_PX + LABEL_HEIGHT_PX,
+      bottom: hub.point.y + hub.radius + HUB_LABEL_GAP_PX + HUB_LABEL_HEIGHT_PX,
     };
     const isOutside =
       box.left < 0 || box.top < 0 || box.right > stage.width || box.bottom > stage.height;

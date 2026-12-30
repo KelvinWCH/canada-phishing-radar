@@ -39,7 +39,11 @@ describe('NetworkLayout', () => {
   it('leaves no two nodes overlapping', () => {
     const layout = new NetworkLayout(network);
     layout.settle();
-    const circles = layout.readCircles();
+    const positions = layout.readPositions();
+    const circles = network.nodes.map((node) => ({
+      ...(positions.get(node.id) ?? { x: Number.NaN, y: Number.NaN }),
+      radius: findNodeRadius(node),
+    }));
     for (let first = 0; first < circles.length; first += 1) {
       for (let second = first + 1; second < circles.length; second += 1) {
         const a = circles[first];
@@ -61,6 +65,13 @@ describe('NetworkLayout', () => {
       const moved = after.get(id);
       expect(moved && distance(point, moved)).toBeLessThan(25);
     }
+  });
+
+  it('moves its nodes to the positions it is given', () => {
+    const layout = new NetworkLayout(network);
+    const id = brandHubId('polarpay');
+    layout.moveTo(new Map([[id, { x: 120, y: -40 }]]));
+    expect(layout.readPositions().get(id)).toEqual({ x: 120, y: -40 });
   });
 
   it('holds a node where it is put until it is let go', () => {

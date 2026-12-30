@@ -1,4 +1,4 @@
-import type { LayoutCircle, StagePoint } from '../../models/graph-camera.models';
+import type { StagePoint } from '../../models/graph-camera.models';
 import type { NetworkModel, NetworkNode } from '../../models/network-model.models';
 import type {
   Body,
@@ -134,12 +134,18 @@ export class NetworkLayout {
     }
   }
 
-  readPositions(): Map<string, StagePoint> {
-    return new Map(this.bodies.map((body) => [body.id, { x: body.x, y: body.y }]));
+  moveTo(positions: ReadonlyMap<string, StagePoint>): void {
+    for (const body of this.bodies) {
+      const point = positions.get(body.id);
+      if (point !== undefined) {
+        body.x = point.x;
+        body.y = point.y;
+      }
+    }
   }
 
-  readCircles(): LayoutCircle[] {
-    return this.bodies.map((body) => ({ x: body.x, y: body.y, radius: body.radius }));
+  readPositions(): Map<string, StagePoint> {
+    return new Map(this.bodies.map((body) => [body.id, { x: body.x, y: body.y }]));
   }
 
   private isStill(body: Body): boolean {

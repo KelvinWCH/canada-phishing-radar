@@ -45,6 +45,7 @@ import { MapExplorer } from '../map-explorer/map-explorer';
 import { NetworkLayout, findNodeRadius, unitHash } from './network-layout';
 import { NetworkPanel } from '../network-panel/network-panel';
 import { NetworkScene } from '../network-scene/network-scene';
+import { tidyNetwork } from '../network-tidy';
 import { buildTieTable, isInTieTable } from '../tie-table';
 import { TiePanel } from '../tie-panel/tie-panel';
 import {
@@ -76,9 +77,12 @@ import {
   findBrandNameIn,
   findFlowLinks,
   findGridSpacing,
+  MIN_NODE_FIT,
   findHubBadgeDiameter,
+  findHubLabelText,
   findLitSet,
   findMapInset,
+  findMapObstacles,
   findMonogramFontSize,
   findTiePanelWidth,
   estimateHubLabelWidth,
@@ -178,6 +182,8 @@ const PULSE_PERIOD_MILLISECONDS = 3600;
 const COUNT_SIZE_SHARE = 1.05;
 const LONG_COUNT_SIZE_SHARE = 0.8;
 const RELAYOUT_ASPECT_RATIO = 1.4;
+const RELAYOUT_WIDTH_RATIO = 1.15;
+const MAX_NEW_NODE_SHARE = 0.25;
 const EMPTY_STAGE: StageSize = { width: 0, height: 0 };
 
 let nextGraphNumber = 0;
@@ -241,8 +247,13 @@ function isSameSceneNode(first: SceneNode, second: SceneNode): boolean {
   );
 }
 
-function findHubLabelText(node: NetworkNode): string {
-  return `${node.label} ${formatCount(node.memberCount)}`;
+function isLikeSize(size: StageSize, kept: StageSize): boolean {
+  const aspectChange = size.width / size.height / (kept.width / kept.height);
+  const widthChange = size.width / kept.width;
+  return (
+    Math.max(aspectChange, 1 / aspectChange) < RELAYOUT_ASPECT_RATIO &&
+    Math.max(widthChange, 1 / widthChange) < RELAYOUT_WIDTH_RATIO
+  );
 }
 
 function drawLink(
@@ -384,12 +395,15 @@ export class NetworkGraph {
   );
   private readonly positions = signal<ReadonlyMap<string, StagePoint>>(new Map());
   private readonly settledCircles = signal<readonly LayoutCircle[]>([]);
+  private readonly minNodeFit = signal(MIN_NODE_FIT);
   protected readonly arrivalIds = signal<ReadonlySet<string>>(new Set());
   protected readonly calloutId = signal<string | null>(null);
 
   private drawnNodeById = new Map<string, SceneNode>();
   private layout: NetworkLayout | null = null;
   private laidOutModel: NetworkModel | null = null;
+  private laidOutView: StageSize | null = null;
+  private positionsBeforeOpening: ReadonlyMap<string, StagePoint> | null = null;
   private laidOutData: { graph: GraphFile | null; candidates: readonly CandidateRecord[] | null } =
     { graph: null, candidates: null };
   private calloutTimer: number | null = null;
@@ -429,17 +443,14 @@ export class NetworkGraph {
     { equal: isSameSize },
   );
 
-  private readonly layoutAspect = linkedSignal<StageSize | null, number | null>({
+  private readonly layoutView = linkedSignal<StageSize | null, StageSize | null>({
     source: this.viewSize,
     computation: (size, previous) => {
       const kept = previous?.value ?? null;
       if (size === null || !(size.width > 0) || !(size.height > 0)) {
         return kept;
       }
-      const aspect = size.width / size.height;
-      return kept !== null && Math.max(aspect / kept, kept / aspect) < RELAYOUT_ASPECT_RATIO
-        ? kept
-        : aspect;
+      return kept !== null && isLikeSize(size, kept) ? kept : size;
     },
   });
 
@@ -487,7 +498,7 @@ export class NetworkGraph {
   private readonly isLaidOut = computed(
     () =>
       this.positions().size > 0 ||
-      (this.layoutAspect() !== null && this.network().nodes.length === 0),
+      (this.layoutView() !== null && this.network().nodes.length === 0),
   );
 
   private readonly areBrandsHeld = computed(
@@ -692,9 +703,11 @@ export class NetworkGraph {
     };
   });
 
-  private readonly nodeScale = computed(() => findNodeScale(this.fit().scale, this.camera().zoom));
+  private readonly nodeScale = computed(() =>
+    findNodeScale(this.fit().scale, this.camera().zoom, this.minNodeFit()),
+  );
   private readonly drawnNodeScale = computed(() =>
-    findNodeScale(this.fit().scale, this.drawnCamera().zoom),
+    findNodeScale(this.fit().scale, this.drawnCamera().zoom, this.minNodeFit()),
   );
 
   protected readonly drawnTransformText = computed(() => {
@@ -1001,8 +1014,8 @@ export class NetworkGraph {
       const measure = (): void => {
         this.stageSize.set({ width: element.clientWidth, height: element.clientHeight });
       };
-      measure();
       if (!view || !('ResizeObserver' in view)) {
+        measure();
         return;
       }
       const observer = new view.ResizeObserver(measure);
@@ -1015,12 +1028,12 @@ export class NetworkGraph {
     effect(() => {
       const network = this.network();
       const drawn = this.drawnNetwork();
-      const aspect = this.layoutAspect();
-      if (aspect === null) {
+      const view = this.layoutView();
+      if (view === null) {
         return;
       }
       untracked(() => {
-        this.layOut(network, drawn, aspect);
+        this.layOut(network, drawn, view);
       });
     });
 
@@ -1448,26 +1461,49 @@ export class NetworkGraph {
     }
   }
 
-  private layOut(network: NetworkModel, drawn: NetworkModel, aspect: number): void {
+  private layOut(network: NetworkModel, drawn: NetworkModel, view: StageSize): void {
     const previousModel = this.laidOutModel;
-    const previousPositions = seedPositions(drawn, this.foldPlan(), this.positions());
+    const shown = this.findShownPositions();
+    const previousPositions = seedPositions(drawn, this.foldPlan(), shown);
     const hasPrevious = previousPositions.size > 0;
+    const isReshaped = view !== this.laidOutView;
+    const newIds = drawn.nodes.map((node) => node.id).filter((id) => !shown.has(id));
+    const isKept =
+      hasPrevious && !isReshaped && newIds.length <= drawn.nodes.length * MAX_NEW_NODE_SHARE;
     this.laidOutModel = network;
+    this.laidOutView = view;
     const layout = new NetworkLayout(drawn, {
-      previous: hasPrevious ? previousPositions : null,
-      aspectRatio: aspect,
+      previous: hasPrevious && !isReshaped ? previousPositions : null,
+      aspectRatio: view.width / view.height,
     });
+    layout.limitMotionTo(isKept ? new Set(newIds) : null);
     layout.settle();
+    layout.limitMotionTo(null);
+    const tidied = tidyNetwork(drawn, layout.readPositions(), {
+      view,
+      room: EDGE_ROOM_PX,
+      maxScale: MAX_FIT_SCALE,
+      badgeMinPx: this.hubBadgeMinPx(),
+      badgeMaxPx: this.hubBadgeMaxPx(),
+      obstacles: this.isMap() ? findMapObstacles(this.stageSize() ?? EMPTY_STAGE) : [],
+      frame: isKept ? this.settledCircles() : null,
+    });
+    layout.moveTo(tidied.positions);
     this.layout = layout;
     this.isLayoutRunning = false;
     this.draggedId.set(null);
     this.gesture = null;
     const settled = layout.readPositions();
-    this.settledCircles.set(layout.readCircles());
+    this.settledCircles.set(tidied.frame);
+    this.minNodeFit.set(tidied.minNodeFit);
     this.noteArrivals(previousModel, network);
     if (hasPrevious && !this.motion.isReduced() && this.revealState() !== 'waiting') {
       this.glide = {
-        from: this.findGlideStarts(drawn, previousPositions, settled),
+        from: this.findGlideStarts(
+          drawn,
+          seedPositions(drawn, this.foldPlan(), this.positions()),
+          settled,
+        ),
         to: settled,
         frame: 0,
       };
@@ -1477,6 +1513,17 @@ export class NetworkGraph {
       this.positions.set(settled);
     }
     this.frameAwaited();
+  }
+
+  private findShownPositions(): ReadonlyMap<string, StagePoint> {
+    const shown = this.glide?.to ?? this.positions();
+    const before = this.positionsBeforeOpening;
+    if (this.openBundleId() !== null) {
+      this.positionsBeforeOpening = before ?? shown;
+      return shown;
+    }
+    this.positionsBeforeOpening = null;
+    return before === null ? shown : new Map([...shown, ...before]);
   }
 
   private frameAwaited(): void {

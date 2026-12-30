@@ -42,6 +42,15 @@ async function findReachableSignal(page: Page): Promise<Locator> {
   return signals.nth(index);
 }
 
+async function findBox(
+  mark: Locator,
+): Promise<{ x: number; y: number; right: number; bottom: number }> {
+  return mark.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return { x: box.x, y: box.y, right: box.right, bottom: box.bottom };
+  });
+}
+
 test('a loading screen covers the map until every brand is on it', async ({ page }) => {
   let release = (): void => undefined;
   const held = new Promise<void>((resolve) => {
@@ -72,6 +81,26 @@ test('a loading screen covers the map until every brand is on it', async ({ page
   await expect(loading).toHaveCount(0);
   await expectNetworkRevealed(page);
 });
+
+for (const size of [
+  { name: 'wide', width: 1440, height: 900 },
+  { name: 'phone', width: 375, height: 812 },
+]) {
+  test(`every brand is named in full view on a ${size.name} screen`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await openRevealedMap(page);
+    await expect(page.locator('[data-testid="network-hub-label"].is-crowded')).toHaveCount(0);
+    const labels = page.getByTestId('network-hub-label');
+    await expect(labels).toHaveCount(BRAND_COUNT);
+    const panel = page.getByTestId('network-search');
+    const panelRight = size.name === 'wide' ? (await findBox(panel)).right : 0;
+    for (const label of await labels.all()) {
+      const box = await findBox(label);
+      expect(box.x).toBeGreaterThanOrEqual(panelRight);
+      expect(box.right).toBeLessThanOrEqual(size.width);
+    }
+  });
+}
 
 test('the network draws a hub for each brand, every candidate and the shared signals', async ({
   page,
